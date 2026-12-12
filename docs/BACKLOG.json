@@ -2,7 +2,7 @@
   {
     "id": "P00-01",
     "phase": "P00",
-    "status": "BLOCKED",
+    "status": "VERIFY",
     "size": "M",
     "dependencies": [],
     "title": "Repository und Unity-Toolchain",
