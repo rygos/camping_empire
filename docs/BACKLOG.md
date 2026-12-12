@@ -1,13 +1,13 @@
 # Backlog – ausführbare Arbeitspakete
 
-**84 initiale Arbeitspakete**, alle TODO. Reihenfolge verbindlich, Abhängigkeiten sind Mindestvoraussetzungen; zusätzlich muss das vorherige Phasengate bestanden sein. Ein Paket = ein Issue; L-Pakete in kleinere Subissues mit eigenen Tests/Commits zerlegen, Eltern erst schließen wenn alle Kriterien erfüllt sind. Größen S/M/L sind relative Komplexität, keine Zeitangabe. Jede Zeile hat eine spezifische Abnahme; zusätzlich gilt AGENTS.md/Definition of Done.
+**84 initiale Arbeitspakete**, Status siehe jeweiliges Paket. Reihenfolge verbindlich, Abhängigkeiten sind Mindestvoraussetzungen; zusätzlich muss das vorherige Phasengate bestanden sein. Ein Paket = ein Issue; L-Pakete in kleinere Subissues mit eigenen Tests/Commits zerlegen, Eltern erst schließen wenn alle Kriterien erfüllt sind. Größen S/M/L sind relative Komplexität, keine Zeitangabe. Jede Zeile hat eine spezifische Abnahme; zusätzlich gilt AGENTS.md/Definition of Done.
 
 Testpflicht: automatisiere alle deterministischen Kriterien; visuelle, physische und Plattformkriterien zusätzlich mit realen Builds/Screenshots/Profiler-Messungen belegen. Falls eine Prüfung extern blockiert ist, Status BLOCKED/VERIFY, nie DONE.
 
 ## P00 – Gate G00
 
 ### P00-01 – Repository und Unity-Toolchain
-**Status:** TODO · **Größe:** M · **Abhängigkeiten:** —
+**Status:** BLOCKED · **Größe:** M · **Abhängigkeiten:** —
 
 **Umsetzung:** Git initialisieren, Unity 6.7 LTS Patch und Module prüfen, .gitignore/.gitattributes/Meta-Regeln und Projekt erstellen; Windows/Linux-Editorpfad und Lizenzstatus dokumentieren.
 

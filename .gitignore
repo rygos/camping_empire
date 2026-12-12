@@ -1,0 +1,38 @@
+# Unity generated directories (project root)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Bb]uild/
+/[Bb]uilds/
+/TestResults/
+/MemoryCaptures/
+/Recordings/
+# IDE / generated solutions
+/.idea/
+/.vs/
+/.vscode/
+*.csproj
+*.sln
+*.slnx
+*.user
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+# Local credentials and licenses
+.env
+.env.*
+!.env.example
+*.ulf
+*.alf
+*.lic
+UnityEntitlementLicense.xml
+/Secrets/
+/.secrets/
+# OS and tooling
+.DS_Store
+Thumbs.db
+__pycache__/

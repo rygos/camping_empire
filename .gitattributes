@@ -1,0 +1,21 @@
+# Keep Unity serialized assets and metadata reviewable.
+* text=auto
+*.cs text eol=lf
+*.meta text eol=lf
+*.unity text eol=lf
+*.prefab text eol=lf
+*.asset text eol=lf
+*.asmdef text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+*.sh text eol=lf
+*.ps1 text eol=lf
+*.png binary
+*.jpg binary
+*.exr binary
+*.fbx binary
+*.blend binary
+*.wav binary
+*.ogg binary
+# LFS filters intentionally deferred until quota and client are verified.
