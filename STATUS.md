@@ -22,3 +22,5 @@ Konzept bestätigt. Unity-Projekt real erstellt, lokaler EditMode-Smoke 5/5 best
 - 13.12.2026 | P00-01 | DONE | ecf09cc | GitHub Validator 0 Fehler, Python 22/22, Unity 5/5 Exit 0 (Fresh Clone), Status 61426117554 | [CI](https://github.com/rygos/camping_empire/actions/runs/49040198202), [Nachweis](docs/P00-01-EVIDENCE.md) | P00-02 als Nächstes.
 
 - 13.12.2026 | P00-02 | VERIFY | Implementierungscommit siehe git log | 23/23 EditMode, 1/1 grafischer PlayMode, zwei vorläufige PC-Builds; native Starttests noch offen | [Nachweis](docs/P00-02-EVIDENCE.md), Issue #3 | Plattformnachweise und exakte Commit-CI ausstehend.
+
+- 13.12.2026 | P00-02 | VERIFY | b83be8e | GitHub CI 49041937625 success, Fresh Clone EditMode 23/23 und PlayMode 1/1, Status 61426678853, beide Development-Builds erfolgreich mit sauberer Commit-Provenienz | [Nachweis](docs/P00-02-EVIDENCE.md) | Linux-Player durch Allowlist blockiert, nativer Windows-Host erforderlich. Beide Laufzeitnachweise NOT RUN; kein G00.
