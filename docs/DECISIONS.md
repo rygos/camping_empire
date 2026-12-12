@@ -1,0 +1,20 @@
+# Entscheidungen
+
+## Bestätigt durch Marcel am 12.12.2026
+D01 Unity 6/C#; D02 fotorealistischer Grafikstil; D03 sehr umfangreiche und realistische Wirtschaft; D04 freies Bauen mit optionalem Raster; D05 Deutschland/Mitteleuropa; D06 keine persönlichen Bedürfnisse des Spielercharakters; D07 realistische, spielerisch vereinfachte Bürokratie; D08 Insolvenz mit Rettungsoptionen; D09 Singleplayer zuerst, Koop später; D10 Modding von Beginn an architektonisch vorsehen; D11 alle im Konzept beschriebenen Kernsysteme schrittweise entwickeln.
+
+## Planungsvorschläge (umkehrbar; keine eigenständige Betreiberfreigabe behaupten)
+| ID | Vorschlag | Validierung |
+|---|---|---|
+| ADR-001 | Unity 6.7 LTS, zunächst 6000.7.0f1 oder neuer qualifizierter Patch derselben Linie; exakt pinnen | P00-01 Editor-/Paket-/CI-Smoke; bei Inkompatibilität 6.3 LTS als begründete Alternative |
+| ADR-002 | URP als Ausgangspunkt, HDRP-Vergleich für Fotorealismus; Entscheidung vor Content-Produktion | P00-04 gleiche Szene, Kameras, Assets, Hardware; dokumentierte visuelle Bewertung + GPU/CPU/RAM; Betreiber G0 |
+| ADR-003 | Reiner deterministischer C#-Kern, Unity als Adapter, integer Geld und Minuten | P01-01/02/03 |
+| ADR-004 | Native Windows/Linux x86-64, lokal/offline; GitHub Actions mit lizenziertem Runner | P00-02/03; keine Zugangsdaten im Repo |
+| ADR-005 | Ein fiktiver mitteleuropäischer Landkreis, Euro, konfigurierbare Regeln | P02-01; keine exakte Rechtsberatung oder reale Marken |
+| ADR-006 | Lokale versionierte JSON-Saves, atomare Speicherung, stabile IDs | P01-05 |
+| ADR-007 | Datengesteuerte Mods ohne ausführbaren Fremdcode; spätere Koop-Host-Autorität | P01-06/P12-01 |
+| ADR-008 | Zeitmaßstab 1 reale Sekunde = 1 Spielminute bei 1x, konfigurierbar; 2/5/10x, Winter-Skip | P01-01/P03-04, Spieltest und Tuning |
+| ADR-009 | Startkapital/Preise/Anlagengrößen als Szenario-Daten, keine Freischaltung per XP | P02-01/P02-05 |
+| ADR-010 | Kein Cloud-Save, keine Telemetrie, keine Online-Abhängigkeit, keine In-App-Käufe für 1.0 | P00-02/P13-03; Änderungen freigabepflichtig |
+
+Offen bis jeweiligem Gate: konkrete Assetbudgets, Vertriebsplattform, Titel-/Markenprüfung, minimal unterstützte Hardware, finale Renderpipeline, Lizenz der eigenen Quellen, Veröffentlichungspreis, Koop-Protokoll. Kein Hindernis für kostenlose Graybox-Entwicklung; keine kommerzielle Veröffentlichung ohne Klärung.

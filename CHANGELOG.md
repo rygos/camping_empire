@@ -1,0 +1,7 @@
+# Changelog
+
+## 1.0.0-plan – 2026-12-12
+- Freigegebenes Spielkonzept in Entwicklungsdokumentation, Architektur, Datenmodell, Wirtschaft, KI-Verhalten, UX, Assets und Abnahmeregeln überführt.
+- Phasenabhängigkeiten und Arbeitspakete mit individuellen Prüfkriterien definiert.
+- Unity 6.7 LTS als zu qualifizierende Ausgangsversion; fotorealistische Pipeline-Abnahme und Linux-/Windows-Builds eingeplant.
+- Keine Spielimplementierung vorhanden. Erste Entwicklung beginnt bei P00-01.

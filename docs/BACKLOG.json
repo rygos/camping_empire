@@ -1,0 +1,1014 @@
+[
+  {
+    "id": "P00-01",
+    "phase": "P00",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [],
+    "title": "Repository und Unity-Toolchain",
+    "implementation": "Git initialisieren, Unity 6.7 LTS Patch und Module prüfen, .gitignore/.gitattributes/Meta-Regeln und Projekt erstellen; Windows/Linux-Editorpfad und Lizenzstatus dokumentieren.",
+    "acceptance": "Leeres Projekt importiert ohne Compilefehler, EditMode-Smoke läuft, ProjectVersion und Package Lock vorhanden; Garuda-Smoke oder verifizierter Fallback; keine Secrets."
+  },
+  {
+    "id": "P00-02",
+    "phase": "P00",
+    "status": "TODO",
+    "size": "S",
+    "dependencies": [
+      "P00-01"
+    ],
+    "title": "Projektstruktur und Build-Skeleton",
+    "implementation": "Assembly-Grenzen, Bootstrap/MainMenu/World-Szene per Editor, Build-Profile, offline Start, Einstellungen-Grundlage.",
+    "acceptance": "Fresh clone importiert; Bootstrap lädt Menü/Welt, native Windows/Linux Smoke starten; Core referenziert Unity nicht."
+  },
+  {
+    "id": "P00-03",
+    "phase": "P00",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P00-02"
+    ],
+    "title": "CI und Tests",
+    "implementation": "GitHub Actions Pflichtjobs, Lizenz/Runner, XML/Logs/Builds, Validator und Statusworkflow konfigurieren.",
+    "acceptance": "Positiver Testlauf und absichtlich fehlschlagender Fixture-Test weisen Fail-Gate nach; beide Plattformbuilds, keine Token im Log; PR-Checks nachweisbar."
+  },
+  {
+    "id": "P00-04",
+    "phase": "P00",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P00-03"
+    ],
+    "title": "URP/HDRP Fotorealismus-Spike",
+    "implementation": "Identische Referenzszene, Assets, Licht, Wetter, NPCs; Pipeline-Messung, Plattformen, ADR; G0 Betreiberentscheidung.",
+    "acceptance": "Screenshots Tag/Nacht/Innenraum, p95 CPU/GPU/RAM/VRAM, native Builds, dokumentierter Vergleich und tatsächliche Auswahl; kein Kauf ohne Freigabe."
+  },
+  {
+    "id": "P01-01",
+    "phase": "P01",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P00-04"
+    ],
+    "title": "SimClock und RNG",
+    "implementation": "Integer-Ticks, Kalender, Pause/Speed, Subsystem-RNG, deterministische IDs/Iteration.",
+    "acceptance": "30 Tage gleiche Hashes bei 1/2/5/10x; Pause tickt nicht; Monats-/Jahresgrenzen und Seed-Replay geprüft."
+  },
+  {
+    "id": "P01-02",
+    "phase": "P01",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P01-01"
+    ],
+    "title": "Commands und Transaktionen",
+    "implementation": "CommandQueue, Result/ErrorCode, Version, Idempotenz, EventJournal, Snapshots, Rollback.",
+    "acceptance": "Doppelcommand, stale revision, ungültige Ressource und absichtlicher Fehler ändern keinen Teilzustand; Reihenfolge stabil."
+  },
+  {
+    "id": "P01-03",
+    "phase": "P01",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P01-02"
+    ],
+    "title": "Entity Registry und Content",
+    "implementation": "IDs, Definitionen, Katalog, SO-Adapter, Konfigschema, Referenzprüfung.",
+    "acceptance": "Duplikat und fehlende Referenz abgelehnt; SO bleibt unverändert; identischer Kataloghash nach Neustart."
+  },
+  {
+    "id": "P01-04",
+    "phase": "P01",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P01-03"
+    ],
+    "title": "Headless Szenario-Harness",
+    "implementation": "Seeded Fixture Generator, CLI/Editor-Testentry, Hash/CSV, Debug-Trace und Zeitbudget.",
+    "acceptance": "8/150/1000-Platz-Dummyfixture reproduzierbar; ohne Kamera; Hash vergleichbar; Report enthält Seed und Version."
+  },
+  {
+    "id": "P01-05",
+    "phase": "P01",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P01-04"
+    ],
+    "title": "Save, Load und Migration",
+    "implementation": "Header, DTO, atomic temp/backup, Slots, Autosave, Migrationskette, Integritätscheck.",
+    "acceptance": "Roundtrip Hash; simulierte Unterbrechung beim Schreiben rettet Backup; Zukunftsschema/defekter Save ohne Überschreibung; Slot-Isolation."
+  },
+  {
+    "id": "P01-06",
+    "phase": "P01",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P01-05"
+    ],
+    "title": "Mod- und Inhaltsgrenzen",
+    "implementation": "Namespaced IDs, Manifest, Version/Dependency, Datenvalidator, deaktivierte Fremdcodepfade.",
+    "acceptance": "Beispieldefinition über Registry; Konflikt/fehlende Abhängigkeit/Traversal abgelehnt; Save dokumentiert Modliste."
+  },
+  {
+    "id": "P02-01",
+    "phase": "P02",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P01-06"
+    ],
+    "title": "Karriere-Szenario und Grundstücksdaten",
+    "implementation": "8 Parzellen, 25k Startgeld, Pacht, fiktiver Kalender, Startversorgung, Standardtarife, Schwierigkeitsprofil.",
+    "acceptance": "Seed generiert identische Startdaten; Geld/Anlagen werden nur durch Opening-Entries erzeugt; ungültige Szenariodaten abgelehnt."
+  },
+  {
+    "id": "P02-02",
+    "phase": "P02",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P02-01"
+    ],
+    "title": "Doppelte Buchführung",
+    "implementation": "Konten, Journal, Kostenstellen, Rechnung, Payment, Gegenbuchung, Periodenabschluss.",
+    "acceptance": "Jede Buchung saldiert null; Rechnung/Teilzahlung/Refund/Anzahlung/Kurtaxe/Steuer-Beispiele aus ECONOMY; Überlauf und doppelte Zahlung abgelehnt."
+  },
+  {
+    "id": "P02-03",
+    "phase": "P02",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P02-02"
+    ],
+    "title": "Tarife und Quotes",
+    "implementation": "Saison-, Personen-, Fahrzeug-, Hund-, Strom-, Rabatt- und Kanalregeln, Fixpreis, Storno.",
+    "acceptance": "3-Nächte-Beispiel 123 EUR vor Abgaben; Datumsgrenzen/Rabattkappung; bestätigte Quote bleibt nach Preiswechsel unverändert."
+  },
+  {
+    "id": "P02-04",
+    "phase": "P02",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P02-03"
+    ],
+    "title": "Reservierung und Kapazität",
+    "implementation": "Intervallindex, Hold/Expiry, Gruppe, Waitlist, Buchung/Storno/Umbuchung, Anzahlungen.",
+    "acceptance": "Nebeneinanderliegende Intervalle erlaubt, Überlappungen abgelehnt; Gruppenänderung atomar; abgelaufener Hold frei; keine Doppelzahlung."
+  },
+  {
+    "id": "P02-05",
+    "phase": "P02",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P02-04"
+    ],
+    "title": "Nachfrage und Konkurrenz-Basis",
+    "implementation": "Segmente, seeded Kandidaten, Alternativen, Standort/Saison/Preis, Kanalprovision.",
+    "acceptance": "30 Seeds: höhere Preise senken aggregierte Nachfrage; Gäste überschreiten kein Budget; inkompatible Plätze ausgeschlossen."
+  },
+  {
+    "id": "P02-06",
+    "phase": "P02",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P02-05"
+    ],
+    "title": "Betriebsaufwand und Headless-Karriere",
+    "implementation": "Pacht, Energie-/Wassergrundkosten, Wartungsbudget, Tagesumsatz, offene Posten; einfache Check-in/out-Automatik im Harness.",
+    "acceptance": "30 Tage mit echten Belegungen, Buchungen und ausgeglichener Bilanz; Tagessummen = Journal; kein negativer Bestand; Save/Replays gleich."
+  },
+  {
+    "id": "P03-01",
+    "phase": "P03",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P02-06"
+    ],
+    "title": "FPS-Controller und Interaktionssystem",
+    "implementation": "Bewegung, Kamera, Kollision, Interaktionsprompt, Action Maps; keine Spielerbedürfnisse.",
+    "acceptance": "Gehen/Run/Umsehen, FOV/Rebind; Interaktion nur in Reichweite; kein Durchklicken bei UI; kein Hunger-/Schlafsystem."
+  },
+  {
+    "id": "P03-02",
+    "phase": "P03",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P03-01"
+    ],
+    "title": "Terrain und Chunk-Welt",
+    "implementation": "Mitteleuropäischer Graybox, Straße/Wiese/Wald/See, stabile World-IDs, Streaming-Basis.",
+    "acceptance": "Startplatz begehbar; Chunk unload/reload erhält Entitäten/Zustand; Kollision und Koordinaten konsistent."
+  },
+  {
+    "id": "P03-03",
+    "phase": "P03",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P03-02"
+    ],
+    "title": "Freies Bauen und Parzelleneditor",
+    "implementation": "Planner-Kamera, Ghost/Rotation, optionales Raster, Polygon, Land-/Footprint-/Kostenvalidierung.",
+    "acceptance": "Freie 17° Rotation und Rastermodus; Überlappung/außerhalb Land/fehlende Mittel blockiert ohne Abbuchung; gültiger Bau per Command."
+  },
+  {
+    "id": "P03-04",
+    "phase": "P03",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P03-03"
+    ],
+    "title": "Kalender, Licht und Wetter",
+    "implementation": "Saison, Ferien/Feiertagsprofil, Tag/Nacht, seeded Regen/Hitze/Frost/Sturm, Speed UI.",
+    "acceptance": "Jahreswechsel und Wetter-Replay identisch; Pause und 10x sichtbar; Rendering wechselt ohne Simulationseffekt; Winterdaten vorhanden."
+  },
+  {
+    "id": "P03-05",
+    "phase": "P03",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P03-03"
+    ],
+    "title": "Wege, Navigation und Zugriff",
+    "implementation": "Fuß-/Fahrzeuggraph, Splines, dynamischer NavMesh, gesperrte/rollstuhlgerechte Wege.",
+    "acceptance": "Neuer Weg verbindet, Abriss sperrt; unerreichbar wird erkannt, kein Teleport; validierter Rettungs-/Fahrzeugzugang."
+  },
+  {
+    "id": "P03-06",
+    "phase": "P03",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P03-04",
+      "P03-05"
+    ],
+    "title": "Weltzustände und Gebäude-Basis",
+    "implementation": "Betriebsfähige Rezeption, Sanitär, Stellplatzanschlüsse als Definition, Schmutz/Defekt/Pflege-Adapter.",
+    "acceptance": "Zustandswechsel im Core sichtbar in Szene; Chunkwechsel bewahrt Zustand; kein Prefab als zweite Wahrheit."
+  },
+  {
+    "id": "P04-01",
+    "phase": "P04",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P03-06"
+    ],
+    "title": "Gästeprofile und Lebenszyklus",
+    "implementation": "Gruppen, individuelle Bedürfnisse, Budget, Erinnerungen, Arrival/Departure-Plan.",
+    "acceptance": "Familie, Naturcamper, Mobilitätsbedarf und Hund passende Angebote; Budgetgrenze; einmalige Identitäten und Checkout."
+  },
+  {
+    "id": "P04-02",
+    "phase": "P04",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P04-01"
+    ],
+    "title": "Gäste-Navigation und Tagesplan",
+    "implementation": "Utility-Scoring, Ziele, Wegfortschritt, Queue/Slots, Animation-Graybox.",
+    "acceptance": "Gast duscht/ruht, wartet bei voller Kapazität, wählt Alternative bei Sperre; keine Leistung vor Ankunft."
+  },
+  {
+    "id": "P04-03",
+    "phase": "P04",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P04-02"
+    ],
+    "title": "Rezeption und Reservierungs-UI",
+    "implementation": "Kalender, Quote, Gruppen, Check-in/out, Zähler, Anzahlung, Schlüssel und Rechnungen.",
+    "acceptance": "E2E drei Nächte, Anzahlung, Zähler und Schlussrechnung; Doppelbelegung abgelehnt; Abreise räumt Berechtigungen und stößt Reinigung an."
+  },
+  {
+    "id": "P04-04",
+    "phase": "P04",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P04-03"
+    ],
+    "title": "Anreise und Fahrzeuge",
+    "implementation": "Zufahrt, Parkplatz/Parzelle, Wohnwagen/Wohnmobil/Zelt, Route, Stau und Ausreise.",
+    "acceptance": "Zwei Anreisen konkurrieren um Zufahrt ohne Überlappung; falsche Fahrzeuggröße blockiert; No-show und verspätete Anreise korrekt."
+  },
+  {
+    "id": "P04-05",
+    "phase": "P04",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P04-03"
+    ],
+    "title": "Zugang und Gästeverwaltung",
+    "implementation": "Gästekarten, RFID, Zonen, Besucher, Öffnungszeiten, Credential-Expiry, Gastdetail.",
+    "acceptance": "Tagesgast nur gebuchte Zone; Checkout widerruft Karte; abgelaufene Karte abgelehnt; sichtbarer Grund."
+  },
+  {
+    "id": "P04-06",
+    "phase": "P04",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P04-04",
+      "P04-05"
+    ],
+    "title": "Zufriedenheit, Beschwerde, Review",
+    "implementation": "Erlebnisse, Erwartungen, Wartezeit, Hygiene/Lärm/WLAN, Kommentare, Wiederkehr.",
+    "acceptance": "Schlechter Service senkt Wert im Paarvergleich; genau ein Review je Aufenthalt; Beschwerde verlinkt betroffenen Gast/Ort."
+  },
+  {
+    "id": "P05-01",
+    "phase": "P05",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P04-06"
+    ],
+    "title": "WorkOrder-Kern",
+    "implementation": "Generator, Claim, Progress, Skill, Tools/Material, Priorität, Completion, Abbruch/Lease.",
+    "acceptance": "Spieler/NPC Race genau ein Claim; Pause und Save mitten in Arbeit; Reassign bewahrt Progress; keine doppelte Ausgabe."
+  },
+  {
+    "id": "P05-02",
+    "phase": "P05",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P05-01"
+    ],
+    "title": "Mähen und Heckenpflege",
+    "implementation": "Gras-/Heckenwachstum, Flächenarbeit, Handmäher/Heckenschere, Laub/Gießen, Zustandsvisualisierung.",
+    "acceptance": "Gemähte Fläche sichtbar kürzer, Zeit/Verbrauch proportional; nur bearbeitete Fläche ändert sich; gleiches Ergebnis NPC/Spieler."
+  },
+  {
+    "id": "P05-03",
+    "phase": "P05",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P05-01"
+    ],
+    "title": "Reinigung und Müll",
+    "implementation": "WC/Dusche/Unterkunft, Schmutz, Verbrauch, Müll, Reinigungspunkt/Material.",
+    "acceptance": "Schmutz sinkt messbar; ohne Material blockiert; volle Müllkapazität erzeugt Auftrag; keine Doppelreinigungskosten."
+  },
+  {
+    "id": "P05-04",
+    "phase": "P05",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P05-01"
+    ],
+    "title": "Reparatur und Werkzeuge",
+    "implementation": "Lampen, Sicherung, Wasser, Zäune/Wege, Teile und Zustand, sichere Reparaturabstraktion.",
+    "acceptance": "Defekt sichtbar, repariert mit Teil und Zeit; falsches Tool blockiert; keine Reparatur auf Distanz ohne Task."
+  },
+  {
+    "id": "P05-05",
+    "phase": "P05",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P05-02",
+      "P05-03",
+      "P05-04"
+    ],
+    "title": "Arbeitsgeräte und Fahrzeuge",
+    "implementation": "Aufsitzmäher, Motorsense, Hochdruckreiniger, Golfcart, Traktor, Transporter, Anhänger, Schneepflug-Basis.",
+    "acceptance": "Ein-/Aussteigen, Besitz/Reservierung, Verbrauch, Laufzeit, Kollision und Rückgabe; kein doppeltes Tool; LOD/Save-Roundtrip."
+  },
+  {
+    "id": "P05-06",
+    "phase": "P05",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P05-01"
+    ],
+    "title": "Mitarbeiter und Schichten",
+    "implementation": "Bewerber, Verträge, Rollen, Qualifikation, Schichten, Stundenlohn, Krankheit/Urlaub/Pausen.",
+    "acceptance": "Nur qualifizierte verfügbare Kraft arbeitet; doppelte Schicht/Task blockiert; Lohn aus tatsächlichen/vertraglichen Stunden; Ausfall erzeugt Ersatzbedarf."
+  },
+  {
+    "id": "P05-07",
+    "phase": "P05",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P05-05",
+      "P05-06"
+    ],
+    "title": "Arbeits-KI und Delegation",
+    "implementation": "Dispatch, Skill, Navigation, Material, Regeln, Spielerübernahme, Rezeption delegieren.",
+    "acceptance": "Mitarbeiter mäht/reinigt/repariert/checkt ein, Spieler beobachtet; keine doppelten Claims; fehlender Weg/Tool erklärt; 7 Tage ohne Pflicht-Handarbeit."
+  },
+  {
+    "id": "P05-08",
+    "phase": "P05",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P05-07"
+    ],
+    "title": "Vertical Slice und Tutorial",
+    "implementation": "HUD, Aufgabenliste, erste Buchung/Rechnung/Mähen/Reinigung/Mitarbeiter, Save, erste Spielschleife.",
+    "acceptance": "Betreiber spielt neuen Start 30 reale Minuten mit Guide; aktive Steuerung/Managementwechsel; Tutorial überspringbar; G5 Video und Build."
+  },
+  {
+    "id": "P06-01",
+    "phase": "P06",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P05-08"
+    ],
+    "title": "Landkauf/Pacht und Bauaufträge",
+    "implementation": "Grenzen, Verträge, Angebote, Abschläge, Lieferungen, Baufortschritt, Abriss, Inspektion-Hooks.",
+    "acceptance": "Kauf/Pacht nur bei Mitteln; Gebäude erst nach Bau/Anschluss bereit; Storno und Abriss mit Ressourcen-/Gästeprüfung; keine Gratis-Rückerstattung."
+  },
+  {
+    "id": "P06-02",
+    "phase": "P06",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P06-01"
+    ],
+    "title": "Stromnetz und Zähler",
+    "implementation": "Knoten/Leitungen, Leistungskapazität, Anschluss, Lastpriorität, Wh, Abschaltung, Kosten.",
+    "acceptance": "Isolierter Verbraucher ohne Strom; overload priorisiert deterministisch; kWh-/Tarif-Rechnung stimmt; keine Übertragung über getrennte Knoten."
+  },
+  {
+    "id": "P06-03",
+    "phase": "P06",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P06-02"
+    ],
+    "title": "Wasser, Abwasser und Müll",
+    "implementation": "Netze/Volumen, Abwasserstation, Durchfluss, Verbrauch, Müllabfuhrvertrag.",
+    "acceptance": "Verbrauch=Zählerdifferenz, Kapazität begrenzt, fehlendes Abwasser verhindert Betrieb; Müllabholung bucht einmalig."
+  },
+  {
+    "id": "P06-04",
+    "phase": "P06",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P06-03"
+    ],
+    "title": "PV, Speicher, Generator, Wärmepumpe",
+    "implementation": "Wetterabhängige Energie, Lade-/Entladeverluste, Brennstoff, COP, Regenwasser, Ladestationen.",
+    "acceptance": "Energieerhaltung mit Verlusten; kein negativer Tank; Regenwasser nur kompatibel; Ladepunkt konkurriert um Leistung."
+  },
+  {
+    "id": "P06-05",
+    "phase": "P06",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P06-03"
+    ],
+    "title": "Internet/WLAN und Versorgungs-UI",
+    "implementation": "Abdeckung, Kapazität, APs, Störungen, Netzoverlay und Verbrauchsdrilldown.",
+    "acceptance": "Überlast/Entfernung senkt Qualität; neuer AP verbessert Testzone; Kosten je Einheit stimmen mit Ledger; UI verbindet Störung zu Knoten."
+  },
+  {
+    "id": "P06-06",
+    "phase": "P06",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P06-04",
+      "P06-05"
+    ],
+    "title": "Wartung, Winter und Ereignisse",
+    "implementation": "Verschleiß, Wartungsplan, Schnee/Streuen, Frostschutz, Sturm, Rohrbruch, Hitze, Geräteschäden.",
+    "acceptance": "Ungewarteter Zustand erhöht Risiko im Seedvergleich; Winterfest verhindert definierten Frostschaden; Schneepflug räumt; Rettung/Repair Auftrag."
+  },
+  {
+    "id": "P06-07",
+    "phase": "P06",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P06-06"
+    ],
+    "title": "Zeit-Skip und Saisonbetrieb",
+    "implementation": "Öffnungsperioden, kritische Stopps, Winter-Skip, zusammengefasste Ereignisse.",
+    "acceptance": "Skip vs Minutenlauf gleicher Hash in Fixture; kritische Störung unterbricht, Buchungen und Fälligkeiten bleiben erhalten."
+  },
+  {
+    "id": "P07-01",
+    "phase": "P07",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P06-07"
+    ],
+    "title": "Personal vertieft",
+    "implementation": "Urlaub/Krankheit, Überstunden/Ruhezeit, Saisonarbeit, Kündigung, Fortbildung/Beförderung, Sozialräume.",
+    "acceptance": "Schichtregelverletzung sichtbar/verhindert je Profil; Krankheit pausiert Claims; Training erweitert Skill; Lohn und Kündigung korrekt."
+  },
+  {
+    "id": "P07-02",
+    "phase": "P07",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P07-01"
+    ],
+    "title": "Abteilungen und Leitung",
+    "implementation": "Abteilungsleiter/Geschäftsführer, Budgets, Schicht- und Aufgabenautomatik, Overrides, Audit.",
+    "acceptance": "Leiter delegiert nur Bereich/Budget; keine ungefragten Kredite; Regeln erzeugen deduplizierte Tasks; Override/Abschalten wirksam."
+  },
+  {
+    "id": "P07-03",
+    "phase": "P07",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P07-02"
+    ],
+    "title": "Lieferanten und Beschaffung",
+    "implementation": "Angebote, Verträge, Preis/Qualität/ETA, Bestellungen, Teillieferung, Lieferengpass, Lagerannahme.",
+    "acceptance": "Teilmenge einmalig einlagern/abrechnen; verspätete Ware erzeugt Meldung; Lieferantenwechsel respektiert Vertragslaufzeit."
+  },
+  {
+    "id": "P07-04",
+    "phase": "P07",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P07-03"
+    ],
+    "title": "Inventar und Verderb",
+    "implementation": "Lager/Chargen/Reservierung, FEFO, MHD, Transfer, Mindestbestand, Nachbestellung.",
+    "acceptance": "FEFO Reihenfolge, Verderb als Aufwand; concurrent Reservierung verhindert negative Ware; Transfer und Einkauf saldieren."
+  },
+  {
+    "id": "P07-05",
+    "phase": "P07",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P07-04"
+    ],
+    "title": "Kredite, Steuern, Abschreibung",
+    "implementation": "Kreditangebote/Bonität, Zins/Tilgung, Gebühren, Steuerabführung, Abschreibung, Forderungen/Verbindlichkeiten.",
+    "acceptance": "Zahlungsplan bis Null inkl. Schlussrate; Kurtaxe nicht Umsatz; Abschreibung nicht Cash; Fälligkeit einmal pro Periode."
+  },
+  {
+    "id": "P07-06",
+    "phase": "P07",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P07-05"
+    ],
+    "title": "Insolvenz und Rettungsoptionen",
+    "implementation": "Liquiditätsprognose, Warnungen, Stundung, Notkredit, Verkauf, Sanierung, Scheitern/Abwicklung.",
+    "acceptance": "Unterfinanziertes Profil gerät in Verzug; mindestens ein reproduzierbarer Rettungspfad und Scheitern; kein negatives unautorisiertes Konto."
+  },
+  {
+    "id": "P07-07",
+    "phase": "P07",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P07-06"
+    ],
+    "title": "Managementfenster-System",
+    "implementation": "Docking/Resize/Filter, Fokus, Dashboard, Finanz-, Preis-, Personal-, Aufgaben-, Wartungs- und Lieferantenansichten.",
+    "acceptance": "Jede Aktion über Command; Drilldown auf korrekte Entity; Sort/Filter und Input-Fokus bei 1080p/Ultrawide; leere Tabelle und Fehlerzustände."
+  },
+  {
+    "id": "P07-08",
+    "phase": "P07",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P07-07"
+    ],
+    "title": "Reporting und Buchhaltungspersonal",
+    "implementation": "GuV/Bilanz/Cashflow, Kostenstellen, CSV, Prognose, Buchhalterdelegation.",
+    "acceptance": "Bilanzgleichheit und Reportsumme = Ledger; exportierte Werte korrekt; Prognose kennzeichnet Schätzung; Buchhalter kein Geldgenerator."
+  },
+  {
+    "id": "P08-01",
+    "phase": "P08",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P07-08"
+    ],
+    "title": "Shop/Kiosk/Supermarkt",
+    "implementation": "Regal, Ware, Preisschild, Einkauf, Kasse, Bäckerei/Campingzubehör, Verkäufer, Nachschub.",
+    "acceptance": "Gast kauft aus Lager bei Budget, Ware sinkt; Kasse und Zahlung atomar; Laden geschlossen/ausverkauft verweigert korrekt."
+  },
+  {
+    "id": "P08-02",
+    "phase": "P08",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P08-01"
+    ],
+    "title": "Gastronomie",
+    "implementation": "Rezept, Zutaten, Küche/Service, Tisch, Bestellung, Zubereitung, Ausgabe, Kasse; Imbiss/Restaurant/Pizzeria/Bar/Biergarten/Eisdiele.",
+    "acceptance": "Rezeptverbrauch + Zahlung exakt; fehlende Zutat blockiert; Queue/Personal begrenzen Durchsatz; Spieler und Koch/Service delegierbar."
+  },
+  {
+    "id": "P08-03",
+    "phase": "P08",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P08-02"
+    ],
+    "title": "Pool und Bademeister",
+    "implementation": "Außen-/Hallen-/Kinderpool, Whirlpool, Rutschen, Wasserqualität, Filter, Kapazität, Zugang, Reinigung.",
+    "acceptance": "Pool ohne Aufsicht/bei schlechter Qualität geschlossen; Reinigung/Wartung stellt Betrieb wieder her; Wasser/Energie/Kasse korrekt; mehrere Pools unabhängig."
+  },
+  {
+    "id": "P08-04",
+    "phase": "P08",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P08-03"
+    ],
+    "title": "Unterkünfte und Vermietung",
+    "implementation": "Mobilheim, Ferienhaus, Glamping, Schlaffass, Bungalow, Schlüssel, Ausstattung, Reinigung, Buchung.",
+    "acceptance": "Buchung schützt Zeit/Einheit; ungeputzte Unterkunft nicht bezugsbereit; Kaution/Checkout/Reinigung einmalig."
+  },
+  {
+    "id": "P08-05",
+    "phase": "P08",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P08-04"
+    ],
+    "title": "Sanitär-Sonderangebote",
+    "implementation": "Familienbad, Hundedusche, barrierefrei, Wäsche/Trockner, Entsorgungsstation.",
+    "acceptance": "Kapazität, Zugang, Wasser/Strom und Preis stimmen; Besucher mit Zugangsbedarf findet geeignete Einheit; Task-Reinigung."
+  },
+  {
+    "id": "P08-06",
+    "phase": "P08",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P08-05"
+    ],
+    "title": "Sport, Freizeit und Verleih",
+    "implementation": "Spielplatz, Minigolf, Fußball, Tennis, Beachvolleyball, Hundewiese, Fahrräder/Boote, Equipment/Kaution.",
+    "acceptance": "Kapazität und Reservierung je Session; Mietobjekt nicht doppelt verliehen; Rückgabe/Schaden/Kaution korrekt; Wetter sperrt Outdoor."
+  },
+  {
+    "id": "P08-07",
+    "phase": "P08",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P08-06"
+    ],
+    "title": "Wellness und Veranstaltungen",
+    "implementation": "Sauna/Spa/Massage, Animation, Bühne, Festzelt, Veranstaltungsraum, Kino, Eventkalender, Nachfrage/Lärm.",
+    "acceptance": "Session braucht Personal/Ressourcen, Eintritt bucht einmal; Nachtlärm-Beschwerde; Event bei Unwetter storniert/erstattet korrekt."
+  },
+  {
+    "id": "P08-08",
+    "phase": "P08",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P08-07"
+    ],
+    "title": "Facility-UI und Betriebsintegration",
+    "implementation": "Gebäudeübersicht, Öffnungszeiten, Kapazitäten, Rezepte, Personal, Ware, Preise, Auslastung und Ergebnis.",
+    "acceptance": "Zwei Restaurants/Pools und Unterkünfte betreiben; Schließung leitet Gäste um; Versorgung, Personal, Einnahmen und Kosten verlinkt; kein manuelles Pflichtmikromanagement."
+  },
+  {
+    "id": "P09-01",
+    "phase": "P09",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P08-08"
+    ],
+    "title": "Zugangskontrolle und Sicherheitsdienst",
+    "implementation": "Schranke, Kennzeichen, RFID, Zonen, Rundgänge, Nachtregeln, Gäste anspechen/registrieren/verweisen, Vorfall/Audit.",
+    "acceptance": "Nicht registrierter Besucher erkannt, erlaubter nicht bestraft; NPC übernimmt Rundgang; Verwarnung/Abhilfe ohne doppelte Gebühr oder Gewalt."
+  },
+  {
+    "id": "P09-02",
+    "phase": "P09",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P09-01"
+    ],
+    "title": "Dauercamping und Vertragsverwaltung",
+    "implementation": "Jahres-/Saisonvertrag, Kündigung, Stellplatz-/Besucherrecht, Nebenkosten, Verlängerung.",
+    "acceptance": "Vertragsende und Kündigungsfrist; keine kurzfristige Doppelvermietung; wiederkehrende Gebühren einmal; korrekte Endabrechnung."
+  },
+  {
+    "id": "P09-03",
+    "phase": "P09",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P09-02"
+    ],
+    "title": "Genehmigungen und Inspektionen",
+    "implementation": "Bau, Brand, Hygiene, Arbeit, Wasser, Lärm, Umwelt, Barriere, Frist/Verwarnung/Bußgeld/Schließung.",
+    "acceptance": "Fixture erfüllt/violiert je Regelgruppe; fristgerechte Abhilfe verhindert Sanktion; Sperre wirkt auf Betrieb, Reinspektion öffnet."
+  },
+  {
+    "id": "P09-04",
+    "phase": "P09",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P09-03"
+    ],
+    "title": "Versicherung",
+    "implementation": "Policen, Prämie, Deckung, Ausschluss, Selbstbehalt, Antrag/Regulierung.",
+    "acceptance": "Gedeckter Schaden zahlt abzüglich Selbstbehalt; ausgeschlossener abgelehnt; kein doppelter Antrag; Ledger nachvollziehbar."
+  },
+  {
+    "id": "P09-05",
+    "phase": "P09",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P09-04"
+    ],
+    "title": "Marketing, Konkurrenz und Sterne",
+    "implementation": "Portale/Website/Messe, Budget, Touristikpartner, dynamische Wettbewerber, Qualitätsklassifikation.",
+    "acceptance": "Kampagnenkosten einmal; kontrollierter Nachfrageeffekt über Seeds; Sterne nur bei Kriterien; Konkurrenzpreise wirken auf Auswahl."
+  },
+  {
+    "id": "P09-06",
+    "phase": "P09",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P09-05"
+    ],
+    "title": "Gebrauchtmarkt, Konzession und Nebengeschäfte",
+    "implementation": "Kauf/Verkauf Geräte, Pacht Restaurant/Shop, Winterlager, Wohnwagenvermietung, Selbst-Check-in/Automatikschranke.",
+    "acceptance": "Kauf/Verkauf kein Arbitrage-Loophole; Konzession nur Pacht/Anteil statt Doppelumsatz; Reservierung Winterlager/Vermietung; Auto-Check-in validiert."
+  },
+  {
+    "id": "P09-07",
+    "phase": "P09",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P09-06"
+    ],
+    "title": "Ökologie, Natur und dynamische Vorfälle",
+    "implementation": "Tiere/Schädlinge, Mülltrennung, Energie-/Umweltbewertung, Nachbarn, Sonderwünsche, Preisschock, lokale Events.",
+    "acceptance": "Umweltkennzahl reagiert auf gemessenen Verbrauch; Seed-Vorfälle nachvollziehbar; Aufgaben/Abhilfe; kein Effekt auf echte Daten."
+  },
+  {
+    "id": "P09-08",
+    "phase": "P09",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P09-07"
+    ],
+    "title": "Betriebsverwaltung komplett",
+    "implementation": "Verträge/Sicherheit/Behörden/Versicherung/Marketing/Reviews/Ökologie UI, Filter und Meldungen.",
+    "acceptance": "Alle Module öffnen und vollziehen gültige/ungültige Aktionen; Vorfälle, Fristen, Verträge verlinkt; Lärm- und Hygiene-Problem E2E."
+  },
+  {
+    "id": "P10-01",
+    "phase": "P10",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P09-08"
+    ],
+    "title": "Skalierung des Simulationskerns",
+    "implementation": "Indizes, Event-Scheduling, Profiling, Speicher/GC, Stressgenerator mit realen Systemen.",
+    "acceptance": "1.000/3.000/150 Fixture, Tickbudget TESTING, identischer Hash bei Replay; keine Vollscan-Hotpaths ohne Begründung."
+  },
+  {
+    "id": "P10-02",
+    "phase": "P10",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P10-01"
+    ],
+    "title": "Near/Far und Navigation-LOD",
+    "implementation": "Pooling, Hysterese, Chunk, logische Pfade, sichtbare NPCs/Verkehr, Replan.",
+    "acceptance": "Agent 100x Tierwechsel ohne Identitäts-/Claim-/Geldverlust; keine doppelte Darstellung; Resort-Benchmark."
+  },
+  {
+    "id": "P10-03",
+    "phase": "P10",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P10-02"
+    ],
+    "title": "Fotorealistische Kernassets",
+    "implementation": "Alle P0/P1-Assets, PBR, reale Maße, Interieurs, Pflege-/Schmutzvarianten, Lizenzregister.",
+    "acceptance": "Keine Graybox in Kernpalette; LOD/Collider/Interaction validiert; Tag/Nacht/Innenraum menschlich geprüft; Herkunft vollständig."
+  },
+  {
+    "id": "P10-04",
+    "phase": "P10",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P10-03"
+    ],
+    "title": "Fotorealistische Resortpalette",
+    "implementation": "P2 Freizeit/Wellness/Wasserpark, Glamping, zusätzliche Fahrzeuge und Dekor, Wasser, Vegetation.",
+    "acceptance": "Jede Kategorie aus GAME_DESIGN visuell und funktional; Pool/Rutsche/Restaurant ohne Platzhalter; Lizenz/LOD/Performance-Nachweis."
+  },
+  {
+    "id": "P10-05",
+    "phase": "P10",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P10-04"
+    ],
+    "title": "Menschen, Animation und Audio",
+    "implementation": "Gast-/Mitarbeitervarianten, Arbeitsanimationen, Fahrzeuge, Umgebung, Geräte, Wetter, Mixer/Untertitel.",
+    "acceptance": "Keine T-Poses/fehlende Animation bei Kernaufgaben; Audio-Settings wirksam; lizenzierte Sounds; visuelle Sichtprüfung."
+  },
+  {
+    "id": "P10-06",
+    "phase": "P10",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P10-05"
+    ],
+    "title": "Resort-Performance-Gate",
+    "implementation": "Referenzroute, GPU/CPU/RAM/VRAM, Wetter, Nähe/Ferne, Asset-Streaming, Grafikpresets.",
+    "acceptance": "TESTING-Ziele oder ausdrücklich bestätigter ADR; 3 Wiederholungen, echte Contentdichte; keine verlorenen Ticks; G10 Betreiberabnahme."
+  },
+  {
+    "id": "P11-01",
+    "phase": "P11",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P10-06"
+    ],
+    "title": "Spielmodi und Szenarien",
+    "implementation": "Karriere, Sandbox, Hardcore/entspannt, Sanierung/Insolvenz/Sterne, Tutorials, Regelprofil-Speicherung.",
+    "acceptance": "Jeder Modus spielbar, Sandboxoptionen explizit, kein Gratisgeld außerhalb Modus; Szenarioziele und Neustart; kein Spielerbedürfnis."
+  },
+  {
+    "id": "P11-02",
+    "phase": "P11",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P11-01"
+    ],
+    "title": "Karten und Regionen",
+    "implementation": "Erste Karte final, Varianten Land/See/Wald/Gebirge/Küste/Stadt/Fluss über Daten/Content; regionale Wetter/Nachfrage/Risiken.",
+    "acceptance": "Jede Region ladbar mit Land/Wege/Versorgung; unterschiedliche Profile messbar; keine echten Adressen; Save kennt Karte."
+  },
+  {
+    "id": "P11-03",
+    "phase": "P11",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P11-02"
+    ],
+    "title": "DE/EN und Accessibility",
+    "implementation": "Alle Fenster, Tooltip/Fehler, skalierbare Schrift, Kontrast, Tastatur/Rebind, Untertitel, FOV, Ultrawide.",
+    "acceptance": "Keine fehlenden Locale-Keys; 1080p/3440x1440/150% ohne abgeschnittene Pflichtaktionen; Tastaturfokus; Controller optional nicht Pflicht."
+  },
+  {
+    "id": "P11-04",
+    "phase": "P11",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P11-03"
+    ],
+    "title": "Balancing und Langzeitsimulation",
+    "implementation": "30 Seeds × 3 Jahre, Naturplatz/Resort, Preis-/Qualitätssensitivität, Insolvenz, Exploit-Prüfung.",
+    "acceptance": "ECONOMY-Gates mit CSV/Seeds; keine unendliche Arbitrage; nachvollziehbare Tuning-Änderungen und Regressionen."
+  },
+  {
+    "id": "P11-05",
+    "phase": "P11",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P11-04"
+    ],
+    "title": "Onboarding und Beta",
+    "implementation": "Spielerleitfaden, Hilfefenster, Tutorial, Warnungspriorität, Kampagne/Feedback, Beta-Build.",
+    "acceptance": "Betreiber spielt kleine Karriere und Resortfixture; Tasks verständlich, keine blockierende UI; dokumentierte Beta-Fehlertriage G11."
+  },
+  {
+    "id": "P12-01",
+    "phase": "P12",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P11-05"
+    ],
+    "title": "Modding-SDK für Daten",
+    "implementation": "Schemas, Beispielmod (Preis/Gegenstand), Validierungstool, Anleitung, Versionen, Konflikte, Load-Reihenfolge.",
+    "acceptance": "Installieren/Deaktivieren Beispiel, deterministischer Katalog, fehlende Definition verhindert Load ohne Überschreiben; kein DLL-Pfad."
+  },
+  {
+    "id": "P12-02",
+    "phase": "P12",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P12-01"
+    ],
+    "title": "Save-Migration und Mod-Sicherheit",
+    "implementation": "Alte Fixtures, Content-ID-Mapping, Fuzzing, Path-/Size-Limits, Backup/Restore.",
+    "acceptance": "Alte Saves aktualisieren mit Geld/Task/Booking-Erhalt; bösartige Pfade/JSON abgelehnt; korrupte Datei fallback; Security-Tests grün."
+  },
+  {
+    "id": "P12-03",
+    "phase": "P12",
+    "status": "TODO",
+    "size": "S",
+    "dependencies": [
+      "P12-02"
+    ],
+    "title": "Koop- und Ketten-Architektur",
+    "implementation": "ADR für Host-Autorität, actor IDs, command DTOs/snapshots, Multi-Site-Grenze; kein produktiver Netzwerkcode.",
+    "acceptance": "Architekturreview, zwei lokale Actor-Commands validiert, keine Unity-Physics-Lockstep-Annahme; Folgebacklog separat."
+  },
+  {
+    "id": "P13-01",
+    "phase": "P13",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P12-03"
+    ],
+    "title": "Vollständige Produktabnahme",
+    "implementation": "A01–A25 integrieren, E2E neue Karriere, Save/Load, Betrieb und Resort, Fehlertriage.",
+    "acceptance": "Matrix vollständig mit Build SHA/CI/Belegen; keine P0/P1; visuelle Checks aus G10 wiederholen; keine stillen Ausnahmen."
+  },
+  {
+    "id": "P13-02",
+    "phase": "P13",
+    "status": "TODO",
+    "size": "L",
+    "dependencies": [
+      "P13-01"
+    ],
+    "title": "Release-Build und Plattformtest",
+    "implementation": "Native Windows/Linux, fresh install offline, Settings, Crash/Log/Savepfade, Upgrade, Buildmanifest.",
+    "acceptance": "Beide Builds starten und spielen ohne Netzwerk, Save-Upgrade, kein Dev-/Secret-/unlizenzierter Content; SHA256 und Installguide."
+  },
+  {
+    "id": "P13-03",
+    "phase": "P13",
+    "status": "TODO",
+    "size": "M",
+    "dependencies": [
+      "P13-02"
+    ],
+    "title": "Lizenz, Sicherheit und Betreiberfreigabe",
+    "implementation": "ThirdPartyNotices, SBOM, Engine-/Titel-/Assetrechte, Security-Review, Release Notes, bekannte Fehler, finale Entscheidung.",
+    "acceptance": "Keine ungeklärten Rechte, kein P0/P1; Betreiber bestätigt G13 ausdrücklich; keine Veröffentlichung oder Kosten ohne Freigabe."
+  }
+]

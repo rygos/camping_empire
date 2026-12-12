@@ -1,0 +1,9 @@
+# Sicherheit, Datenschutz, Lieferkette
+
+Offline-first Singleplayer; keine Kontoerstellung, Telemetrie, Cloud-Saves oder Netzwerkpflicht. Nur fiktive Namen und Daten in Spiel, Tests, Screenshots. Keine Spieler-PII in Logs; lokale Logs begrenzen und opt-in Diagnoseexport mit Vorschau. Kennzeichen/Kamera sind simulierte Daten. Keine echten Zahlungsmittel. Locale/Regelprofil ist keine Rechtsberatung.
+
+Git: keine Tokens, Lizenzschlüssel, Unity-Accounts, SSH-Schlüssel oder personenbezogene Daten committen. CI-Secrets über vorgesehenen Secret Store, nur minimale Rechte, keine Secrets an Fork-PRs, keine Ausgabe. Drittanbieteraktionen auf geprüfte Version/Commit pinnen, Dependency- und Lizenzprüfung, SBOM/ThirdPartyNotices bei Release; keine blinden curl|sh-Installationen. Prüfe neue Pakete, Herkunft und Rechte. Keine Löschung fremder Daten; sichere Backups vor Migrationen.
+
+Save/Mod: Dateigrößen- und Tiefenlimits, schema validation, bounded strings/arrays, integer bounds, path normalization + canonical root check, keine absoluten Pfade/Traversal/Symlinks außerhalb Mod-/Save-Wurzel; Archive auf Zip Slip/Zip Bomb prüfen; keine beliebigen DLLs oder Skriptausführung, kein Netzwerkzugriff durch Datenmods. Quarantäne ungültiger Inhalte, keine Überschreibung funktionierender Saves. Checksums dienen Korruptionserkennung, nicht Authentizität. Fuzz malformed JSON, extremes Zahlenfeld, unzulässiger Pfad, fehlende Abhängigkeit. Mod-Konflikte sichtbar, disable/re-enable ohne stillen Datenverlust. Nutzer darf lokale Mods bewusst aktivieren.
+
+Späterer Koop: Host autoritativ, Command-Validation, Rollen/Rate Limits, sichere Transportentscheidung, keine Client-Geldhoheit; separates Threat Model und Freigabe. Kein Netzwerkcode in 1.0 nötig. Vor Release: Rechte am Titel/Assets/Font/Musik, Engine-Lizenz/Vertrieb prüfen, Datenschutzhinweise falls erforderlich, Save-/Log-Pfade dokumentieren. Sicherheitskritische Fehler blockieren Release.

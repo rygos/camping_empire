@@ -1,0 +1,33 @@
+# Wirtschaft – Berechnungs- und Balancing-Spezifikation
+
+Alle Zahlen sind initiale Spielparameter, keine realen Branchenstatistiken. Preise, Löhne, Steuern, Regelprofile und Wahrscheinlichkeiten müssen per Datenkatalog veränderbar sein. Euro/Cent als `long`, Einheiten explizit, `checked`, Rundung je Rechnungszeile kaufmännisch (Vorzeichen symmetrisch), Rundungsreste nachvollziehbar. Kein Geld aus Gleitkommawerten, kein negativer Bestand. Separate Brutto-/Nettoansicht.
+
+## Ledger
+Doppelte Buchführung: Aktivkonten Bank/Kasse/Forderungen/Lager/Anlagen; Passiva Darlehen/Verbindlichkeiten/Anzahlungen/Steuern/Kurtaxe; Eigenkapital; Ertrags-/Aufwandskonten pro Kostenstelle. Jede Transaktion saldiert auf null. Cashflow und GuV getrennt: Darlehen ist kein Umsatz, Tilgung kein Aufwand, Abschreibung kein Geldabfluss. Beispiel ohne Steuer: 100 EUR Anzahlung Bank +100 / erhaltene Anzahlungen -100; bei erbrachter Leistung Anzahlung +100 / Umsatz -100. Rechnung über 150 EUR: Forderung +150 / Umsatz -150; Zahlung Bank +150 / Forderung -150. Bei brutto 119 EUR mit illustrativen 19 %: Forderung 119, Umsatz -100, Steuerverbindlichkeit -19. Kurtaxe als Durchlaufposten, später Abführung. Rückerstattung per Gegenbuchung; Buchungskorrekturen nicht löschen. Idempotenz per Geschäftsvorfall-ID. Tages-/Monatsabschluss mit Nebenbuchabstimmung; monatliche Zahlungstermine und jährliche Abschreibung. Bank/Kasse getrennt, kein unbegrenzter Kontokorrent ohne Vertrag.
+
+## Nachfrage und Preise
+Kandidaten pro Segment/Tag ~ seeded Poisson oder deterministisch gewichtete stochastische Ganzzahl aus Basisnachfrage * Saison * Wetterprognose * Ereignis * Marketing * Reputation * Standort. Bewertung eines passenden Platzes/Angebots: `utility = qualityWeight*quality + featureMatch - priceSensitivity*ln(quotedPrice/referencePrice) - distancePenalty - expectedQueuePenalty`. Inkompatible Größe, Budget, Verfügbarkeit, Barrierefreiheit sind harte Filter entsprechend Gastanforderung. Wettbewerber und Nichtbuchung als Alternativen. Softmax oder gewichtete Auswahl mit begrenzten Werten, RNG-Stream pro Nachfrage. Keine Nachfrage allein aus vorhandenen Stellplätzen erzeugen. Quote pro Nacht/Saison, Person/Fahrzeug/Hund/Ausstattung, Rabattregeln (Priorität, Kappung, nicht ungeprüft stapeln), Abgaben, Provision. Fixierter Preis bei bestätigter Buchung, Zählerverbrauch separat. Beispiel 28 EUR/Nacht + 2 Erwachsene je 5 EUR + 1 Hund 3 EUR = 41 EUR/Nacht vor konfigurierter Steuer/Kurtaxe, 3 Nächte = 123 EUR. Stornogebühr/No-show nach Quote/Vertrag; kein Doppelumsatz aus Anzahlung. Auslastung = belegte Stellplatznächte / verfügbare Stellplatznächte; getrennt von belegten Personenbetten, geschlossene Kapazität separat.
+
+## Kapazität, Service und Konsum
+Warteschlangen mit Ankunft, Bedienungsdauer, Personal/Ressourcen, Abbruchzeit. Gast kauft nur bei Budget, offenem Betrieb und Bestand; kein negativer Kontostand. Restaurant: Rezeptverbrauch, Wareneinsatz, Zubereitung, Ausgabe, Tisch, Zahlung; fehlende Zutat blockiert Gericht. Lager FEFO, Einstandskosten je Charge, Verderb als Aufwand; Teillieferung und Ersatzartikel nachvollziehbar. Mietgeräte sind reserviert, Rückgabe/Kaution/Schaden getrennt. Konzession: Betreiber erhält vertraglich feste Pacht und ggf. Umsatzanteil, nicht parallel vollen Einzelhandelsumsatz. Personal: planbare Stunden, Lohn je Stunde/Monat, Zuschläge, Arbeitgeberkosten als konfigurierbarer Satz; Ausfall senkt Kapazität. Keine Lohnbuchung pro Frame.
+
+## Versorgung und Anlagen
+Strom Wh pro Verbraucher und Tick, Kapazität W pro Knoten/Leitung, Energie = Leistung * Minuten / 60 mit Restakkumulator; Wasser/Abwasser Volumen pro Tick und Durchflusslimit; Verbrauchskosten = gemessene Menge * Tarif, fixe Anschlusskosten periodisch. Allokation bei Engpass deterministisch (kritische Anlagen zuerst, dann definierte Priorität/ID), Unterversorgung sichtbar; keine Lieferung durch getrennte Netze. PV-Erzeugung nach Wetter/Tageslicht, Speicher mit Kapazität, Leistung, Wirkungsgrad, kein Perpetuum mobile; Generator braucht Kraftstoff, Wärmepumpe COP als Datenwert; Regenwasserspeicher nur für zugelassene Verbraucher. WLAN-Abdeckung nach Entfernung/Hindernissen und Bandbreitenbudget abstrakt. Gerätezustand sinkt mit Laufzeit/Belastung, Reparatur kostet Teile/Arbeitszeit, Wartung reduziert Ausfallrisiko. Gebäudeabschreibung linear über Nutzungsdauer, Restwert und Verkaufserlös getrennt.
+
+## Finanzplanung und Insolvenz
+Kredit Annuität oder feste Tilgung: monatlicher Zins aus Restschuld * vereinbarter Periodenrate, Tilgung = min(Restschuld, Rate - Zins), Schlussrate mit Restkorrektur; Gebühren getrennt. Bonität aus Cashflow, Schuldendienst, Sicherheiten, Zahlungsverzug. Liquiditätsprognose mit verbindlichen Buchungen, fixen Fälligkeiten und klar gekennzeichneten geschätzten Einnahmen. Bei fälliger Unterdeckung: Zahlung nicht fälschen; Forderung offen, Warnung, Frist/Verzug, Rettungsmenü (Stundung, Kreditangebot, Verkauf, Kündigung unter Bedingungen, Kostenstopp, Sanierungsplan). Wenn Frist abläuft und keine tragfähige Rettung: Abwicklung/Neustart; Sandbox kann per expliziter Einstellung abweichen. Versicherung Prämie, Ereignisdeckung, Selbstbehalt, Auszahlung zeitverzögert, keine Mehrfachforderung.
+
+## Startprofil (Tuning, nicht fest im Code)
+| Parameter | Beispiel |
+|---|---:|
+| Bank / Land | 25.000 EUR / 1 ha gepachtet |
+| Einfache Plätze / Basisrate | 8 / 28 EUR pro Nacht |
+| Saisonfaktoren Winter/Frühling/Sommer/Herbst | 0,15 / 0,65 / 1,3 / 0,55 |
+| Pacht / Monat | 600 EUR |
+| Stundenlohn Basiskraft / Arbeitgeberfaktor | 16 EUR / 1,25 |
+| Strom / Wasser inkl. Abwasser | 0,32 EUR/kWh / 5 EUR/m³ |
+| Buchungsprovision / Anzahlung | 10 % / 20 % |
+| Reinigung Standard / Mähen | 15 Spielmin / 30 m² pro Spielminute als initiale Interaktionsrate, separat von realer Zeit kalibrieren |
+
+## Balancing-Gates
+Seed-Suite mindestens 30 Seeds, 3 Jahre je Seed, Policies sparsam/ausgewogen/überexpansiv/luxus; keine versteckten Zuschüsse. Ziel: ausgewogenes kleines Unternehmen in mindestens 24/30 Seeds nach Jahr 2 operativ profitabel und zahlungsfähig; überexpansive Policy erleidet nachvollziehbare Liquiditätsprobleme in gezielt unterfinanziertem Stressprofil; Naturplatz und Resort beide viable, keine unendliche Arbitrage durch Kauf/Verkauf, Storno, Zeitsprung oder Sandboxwechsel. Vergleich: hohe Preise reduzieren Nachfrage ceteris paribus im statistischen Test, bessere Hygiene erhöht Zufriedenheit; nicht notwendigerweise jede einzelne Ziehung. Export CSV pro Szenario (Umsatz, GuV, Cash, Auslastung, Beschwerden, Personal, Schulden), menschliches Balancing-Gate. Werte nach Tests versioniert anpassen, niemals Tests nur für grünes Ergebnis lockern.
