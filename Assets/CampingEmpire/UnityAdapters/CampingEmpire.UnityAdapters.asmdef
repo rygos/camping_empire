@@ -1,0 +1,10 @@
+{
+  "name": "CampingEmpire.UnityAdapters",
+  "rootNamespace": "CampingEmpire.UnityAdapters",
+  "references": [
+    "CampingEmpire.Core",
+    "CampingEmpire.Application",
+    "CampingEmpire.Infrastructure",
+    "CampingEmpire.UI"
+  ]
+}

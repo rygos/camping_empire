@@ -14,7 +14,7 @@ Testpflicht: automatisiere alle deterministischen Kriterien; visuelle, physische
 **Tests und Abnahme:** Leeres Projekt importiert ohne Compilefehler, EditMode-Smoke läuft, ProjectVersion und Package Lock vorhanden; Garuda-Smoke oder verifizierter Fallback; keine Secrets.
 
 ### P00-02 – Projektstruktur und Build-Skeleton
-**Status:** TODO · **Größe:** S · **Abhängigkeiten:** P00-01
+**Status:** VERIFY · **Größe:** S · **Abhängigkeiten:** P00-01
 
 **Umsetzung:** Assembly-Grenzen, Bootstrap/MainMenu/World-Szene per Editor, Build-Profile, offline Start, Einstellungen-Grundlage.
 

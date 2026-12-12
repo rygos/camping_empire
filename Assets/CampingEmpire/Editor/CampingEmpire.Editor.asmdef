@@ -1,0 +1,12 @@
+{
+  "name": "CampingEmpire.Editor",
+  "rootNamespace": "CampingEmpire.Editor",
+  "references": [
+    "CampingEmpire.Application",
+    "CampingEmpire.UnityAdapters",
+    "CampingEmpire.UI"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

@@ -1,0 +1,121 @@
+using System;
+using CampingEmpire.Application;
+using CampingEmpire.UI;
+using CampingEmpire.UnityAdapters;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
+
+namespace CampingEmpire.Editor
+{
+    /// <summary>Creates only missing skeleton assets. Never overwrites existing scenes.</summary>
+    public static class ProjectSkeletonGenerator
+    {
+        private const string PanelPath = "Assets/CampingEmpire/UI/OfflinePanelSettings.asset";
+        private const string ThemePath = "Assets/CampingEmpire/UI/RuntimeTheme.tss";
+        private const string GroundPath = "Assets/CampingEmpire/Scenes/DevelopmentGround.mat";
+
+        [MenuItem("Camping Empire/Generate Missing Skeleton Assets")]
+        public static void Generate()
+        {
+            if (SceneManager.GetActiveScene().isDirty)
+                throw new InvalidOperationException("Save or close the dirty scene before generating the skeleton.");
+
+            var panel = LoadOrCreatePanel();
+            CreateSceneIfMissing(SceneCatalog.Bootstrap, () =>
+            {
+                AddCamera(new Vector3(0, 0, -10), Quaternion.identity);
+                new GameObject("Bootstrap").AddComponent<BootstrapEntry>();
+            });
+            CreateSceneIfMissing(SceneCatalog.MainMenu, () =>
+            {
+                AddCamera(new Vector3(0, 0, -10), Quaternion.identity);
+                AddScreen(panel, false);
+            });
+            CreateSceneIfMissing(SceneCatalog.World, () =>
+            {
+                AddCamera(new Vector3(0, 12, -16), Quaternion.Euler(30, 0, 0));
+                var sun = new GameObject("Development Sun").AddComponent<Light>();
+                sun.type = LightType.Directional;
+                sun.intensity = 1.2f;
+                sun.transform.rotation = Quaternion.Euler(45, -35, 0);
+                var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+                ground.name = "Development Ground";
+                ground.transform.localScale = new Vector3(5, 1, 5);
+                ground.GetComponent<Renderer>().sharedMaterial = LoadOrCreateGround();
+                AddScreen(panel, true);
+            });
+
+            EditorBuildSettings.scenes = new[]
+            {
+                new EditorBuildSettingsScene(SceneCatalog.PathFor(SceneCatalog.Bootstrap), true),
+                new EditorBuildSettingsScene(SceneCatalog.PathFor(SceneCatalog.MainMenu), true),
+                new EditorBuildSettingsScene(SceneCatalog.PathFor(SceneCatalog.World), true)
+            };
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("Camping Empire skeleton assets ready.");
+        }
+
+        private static PanelSettings LoadOrCreatePanel()
+        {
+            var panel = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelPath);
+            if (panel != null)
+                return panel;
+            var theme = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(ThemePath);
+            if (theme == null)
+                throw new InvalidOperationException("Runtime theme not imported: " + ThemePath);
+            panel = ScriptableObject.CreateInstance<PanelSettings>();
+            panel.themeStyleSheet = theme;
+            panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            panel.referenceResolution = new Vector2Int(1920, 1080);
+            AssetDatabase.CreateAsset(panel, PanelPath);
+            return panel;
+        }
+
+        private static Material LoadOrCreateGround()
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(GroundPath);
+            if (material != null)
+                return material;
+            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null)
+                throw new InvalidOperationException("Provisional URP Lit shader is unavailable.");
+            material = new Material(shader) { color = new Color(0.23f, 0.35f, 0.17f) };
+            AssetDatabase.CreateAsset(material, GroundPath);
+            return material;
+        }
+
+        private static void CreateSceneIfMissing(string name, Action populate)
+        {
+            string path = SceneCatalog.PathFor(name);
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) != null)
+                return;
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            populate();
+            if (!EditorSceneManager.SaveScene(scene, path))
+                throw new InvalidOperationException("Could not save scene: " + path);
+        }
+
+        private static void AddCamera(Vector3 position, Quaternion rotation)
+        {
+            var cameraObject = new GameObject("Main Camera");
+            cameraObject.tag = "MainCamera";
+            cameraObject.transform.SetPositionAndRotation(position, rotation);
+            var camera = cameraObject.AddComponent<Camera>();
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0.16f, 0.23f, 0.29f);
+            cameraObject.AddComponent<AudioListener>();
+        }
+
+        private static void AddScreen(PanelSettings panel, bool world)
+        {
+            var root = new GameObject(world ? "World Entry" : "Main Menu Entry");
+            root.AddComponent<UIDocument>().panelSettings = panel;
+            root.AddComponent<OfflineScreen>();
+            root.AddComponent<OfflineEntry>().ConfigureAsWorld(world);
+        }
+    }
+}

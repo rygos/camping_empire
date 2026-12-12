@@ -7,5 +7,10 @@
   "optionalUnityReferences": [
     "TestAssemblies"
   ],
-  "autoReferenced": false
+  "autoReferenced": false,
+  "references": [
+    "CampingEmpire.Core",
+    "CampingEmpire.Application",
+    "CampingEmpire.Infrastructure"
+  ]
 }

@@ -1,13 +1,13 @@
 # Camping Empire – From Grass to Resort
 
-**Entwicklungsauftrag v1.0 | 12.12.2026 | Konzept freigegeben, Implementierung noch nicht begonnen**
+**Entwicklungsauftrag v1.0 | 12.12.2026 | Konzept freigegeben, technische Implementierung begonnen**
 
 Singleplayer-PC-Spiel: eine tiefgreifende Wirtschaftssimulation mit frei begehbarem, fotorealistischem Campingplatz und vollständig delegierbaren Betriebsarbeiten. Von einer kleinen Wiese bis zur Ferienanlage mit mehreren Pools, Restaurants und hunderten Parzellen. Arbeitstitel, keine Markenfreigabe.
 
 ## Einstieg für den Betreiber
-1. ZIP entpacken und den Inhalt in ein neues, leeres Git-Repository übernehmen. Noch kein Unity-Projekt enthalten.
+1. Repository klonen und mit Unity 6000.7.0f1 öffnen. Das Unity-Projekt ist enthalten.
 2. Coding-Agent im Repository starten (mit Zugriff auf Dateien, Terminal und nach Möglichkeit Unity Editor). `AGENTS.md` verbindlich lesen lassen und `START_PROMPT.md` als erste Anweisung verwenden.
-3. P00-01 beginnen. Unity-Lizenz/Editor und CI-Runner müssen verfügbar sein; der Agent darf fehlende Rechte nicht vortäuschen. Alle Ergebnisse als Commits, Tests und Nachweise festhalten.
+3. Aktives Arbeitspaket in STATUS.md prüfen. Die Hybrid-CI ist in docs/P00-03-CI.md dokumentiert. Alle Ergebnisse als Commits, Tests und Nachweise festhalten.
 4. Regelmäßig spielbare Builds lokal abnehmen; Rückmeldungen über Issues. Keine kostenpflichtigen Assets ohne Zustimmung kaufen.
 
 ## Verbindliche Dokumente

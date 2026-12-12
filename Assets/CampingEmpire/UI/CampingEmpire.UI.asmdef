@@ -1,0 +1,8 @@
+{
+  "name": "CampingEmpire.UI",
+  "rootNamespace": "CampingEmpire.UI",
+  "references": [
+    "CampingEmpire.Core",
+    "CampingEmpire.Application"
+  ]
+}

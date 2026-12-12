@@ -6,7 +6,13 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/CampingEmpire/Scenes/Bootstrap.unity
+    guid: fd23180716537e62b9c2b2557e2447bb
+  - enabled: 1
+    path: Assets/CampingEmpire/Scenes/MainMenu.unity
+    guid: 90df79a23c6fec1ad806189d9c993c5d
+  - enabled: 1
+    path: Assets/CampingEmpire/Scenes/World.unity
+    guid: 448e9540f4114ea7ab291e1ec3435c4b
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

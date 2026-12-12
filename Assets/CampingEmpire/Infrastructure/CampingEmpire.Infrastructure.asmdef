@@ -1,0 +1,9 @@
+{
+  "name": "CampingEmpire.Infrastructure",
+  "rootNamespace": "CampingEmpire.Infrastructure",
+  "references": [
+    "CampingEmpire.Core",
+    "CampingEmpire.Application"
+  ],
+  "noEngineReferences": true
+}

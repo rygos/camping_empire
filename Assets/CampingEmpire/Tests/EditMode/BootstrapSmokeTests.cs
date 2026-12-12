@@ -11,13 +11,13 @@ namespace CampingEmpire.Tests
         [Test]
         public void EditorMatchesPinnedVersion()
         {
-            Assert.That(Application.unityVersion, Is.EqualTo("6000.7.0f1"));
+            Assert.That(UnityEngine.Application.unityVersion, Is.EqualTo("6000.7.0f1"));
         }
 
         [Test]
         public void ProjectHasResolvedPackages()
         {
-            string root = Path.GetDirectoryName(Application.dataPath);
+            string root = Path.GetDirectoryName(UnityEngine.Application.dataPath);
             Assert.That(File.Exists(Path.Combine(root, "Packages", "manifest.json")), Is.True);
             Assert.That(File.Exists(Path.Combine(root, "Packages", "packages-lock.json")), Is.True);
         }
@@ -29,7 +29,7 @@ namespace CampingEmpire.Tests
             Assert.That(UnityEditor.VersionControl.Provider.isActive, Is.False);
             string guid = AssetDatabase.AssetPathToGUID("Assets/CampingEmpire/Tests/EditMode/BootstrapSmokeTests.cs");
             Assert.That(guid, Is.Not.Empty);
-            Assert.That(File.Exists(Path.Combine(Application.dataPath, "CampingEmpire/Tests/EditMode/BootstrapSmokeTests.cs.meta")), Is.True);
+            Assert.That(File.Exists(Path.Combine(UnityEngine.Application.dataPath, "CampingEmpire/Tests/EditMode/BootstrapSmokeTests.cs.meta")), Is.True);
         }
 
         [Test]
@@ -42,7 +42,7 @@ namespace CampingEmpire.Tests
         [Test]
         public void ProductIdentityIsConfigured()
         {
-            Assert.That(Application.productName, Is.EqualTo("Camping Empire"));
+            Assert.That(UnityEngine.Application.productName, Is.EqualTo("Camping Empire"));
         }
     }
 }

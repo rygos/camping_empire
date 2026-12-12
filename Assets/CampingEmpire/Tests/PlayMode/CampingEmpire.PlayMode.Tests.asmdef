@@ -1,0 +1,13 @@
+{
+  "name": "CampingEmpire.PlayMode.Tests",
+  "rootNamespace": "CampingEmpire.Tests",
+  "references": [
+    "CampingEmpire.Application",
+    "CampingEmpire.UnityAdapters",
+    "CampingEmpire.UI"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false
+}
