@@ -2,6 +2,7 @@
 
 ## Unreleased
 - P00-01: Git-Regeln und lokaler Toolchain-Nachweis; Editor- und CI-Abnahme BLOCKED.
+- P00-01: Unity CLI 1.3.0, beide Buildmodule, .NET und Git LFS verifiziert; erneuter Editorstart scheitert weiterhin an fehlendem HOME.
 
 ## 1.0.0-plan – 2026-12-12
 - Freigegebenes Spielkonzept in Entwicklungsdokumentation, Architektur, Datenmodell, Wirtschaft, KI-Verhalten, UX, Assets und Abnahmeregeln überführt.
