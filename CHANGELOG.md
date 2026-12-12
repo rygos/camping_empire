@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- P00-03: CI-Infrastruktur auf Betreiberfreigabe vorgezogen; GitHub-Workflow, Repository- und NUnit-Validator mit Negativtests. Lizenzierte Remote-Ausführung offen.
 - P00-01: tatsächliches Unity-6.7-Projekt erstellt; Projektimport und 5/5 EditMode-Smoke-Tests bestanden. Status VERIFY bis CI/Freigabe.
 - P00-01: Git-Regeln und lokaler Toolchain-Nachweis; Editor- und CI-Abnahme BLOCKED.
 - P00-01: Unity CLI 1.3.0, beide Buildmodule, .NET und Git LFS verifiziert; erneuter Editorstart scheitert weiterhin an fehlendem HOME.

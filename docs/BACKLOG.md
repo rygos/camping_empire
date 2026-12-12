@@ -21,7 +21,7 @@ Testpflicht: automatisiere alle deterministischen Kriterien; visuelle, physische
 **Tests und Abnahme:** Fresh clone importiert; Bootstrap lädt Menü/Welt, native Windows/Linux Smoke starten; Core referenziert Unity nicht.
 
 ### P00-03 – CI und Tests
-**Status:** TODO · **Größe:** M · **Abhängigkeiten:** P00-02
+**Status:** BLOCKED · **Größe:** M · **Abhängigkeiten:** P00-02
 
 **Umsetzung:** GitHub Actions Pflichtjobs, Lizenz/Runner, XML/Logs/Builds, Validator und Statusworkflow konfigurieren.
 

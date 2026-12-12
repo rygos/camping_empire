@@ -18,3 +18,6 @@ D01 Unity 6/C#; D02 fotorealistischer Grafikstil; D03 sehr umfangreiche und real
 | ADR-010 | Kein Cloud-Save, keine Telemetrie, keine Online-Abhängigkeit, keine In-App-Käufe für 1.0 | P00-02/P13-03; Änderungen freigabepflichtig |
 
 Offen bis jeweiligem Gate: konkrete Assetbudgets, Vertriebsplattform, Titel-/Markenprüfung, minimal unterstützte Hardware, finale Renderpipeline, Lizenz der eigenen Quellen, Veröffentlichungspreis, Koop-Protokoll. Kein Hindernis für kostenlose Graybox-Entwicklung; keine kommerzielle Veröffentlichung ohne Klärung.
+
+## Betreiberentscheidung 12.12.2026 – CI vor P00-02
+Marcel genehmigt öffentliches Repository und Push. CI wird zuerst eingerichtet. Abhängigkeitsausnahme: ausschließlich der unabhängige Infrastrukturteil von P00-03 (Repository-Validator, Testberichtprüfung und Remote-EditMode für P00-01) darf vor P00-02 umgesetzt werden; Szenen/Build- und PlayMode-Abnahmen bleiben in den regulären Paketen. Kein Gate als bestanden behandeln. Keine Lizenzkäufe und keine Registrierung des Betreiber-PCs als Runner für das öffentliche Repository. Hosted CI benötigt eine zulässige unbeaufsichtigte Editorlizenz; Alternativen erfordern separate Betreiberentscheidung.
