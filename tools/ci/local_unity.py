@@ -1,0 +1,184 @@
+"""Run a trusted revision in a fresh checkout and optionally publish its status.
+
+No unattended PR execution. Run only after reviewing the selected commit.
+The status is an authenticated operator assertion, not a hardware attestation.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+
+from check_results import validate_report
+from validate import PIN, REVISION
+
+REPOSITORY = "rygos/camping_empire"
+ORIGIN = "https://github.com/" + REPOSITORY + ".git"
+CONTEXT = "camping-empire/local-unity-editmode"
+REF = re.compile(r"refs/heads/[A-Za-z0-9][A-Za-z0-9._/-]*")
+SHA = re.compile(r"[0-9a-f]{40}")
+# Unity rewrites empty YAML scalar whitespace in this generated setting.
+EDITOR_WHITESPACE_FILE = "ProjectSettings/ProjectAuditorSettings.asset"
+
+
+def run(args, cwd, **kwargs):
+    return subprocess.run(args, cwd=cwd, check=True, text=True,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, **kwargs).stdout.strip()
+
+
+def git(root, *args):
+    return run(["git", *args], root)
+
+
+def require_clean(root):
+    if git(root, "status", "--porcelain", "--untracked-files=all"):
+        raise ValueError("Commit or remove tracked/untracked changes first")
+
+
+def remote_sha(root, ref):
+    if not REF.fullmatch(ref):
+        raise ValueError("Only a reviewed origin branch is allowed")
+    if git(root, "remote", "get-url", "origin") != ORIGIN:
+        raise ValueError("Unexpected origin URL")
+    line = git(root, "ls-remote", "--exit-code", "origin", ref).split()
+    if len(line) != 2 or line[1] != ref or not SHA.fullmatch(line[0]):
+        raise ValueError("Cannot establish exact remote revision")
+    return line[0]
+
+
+def publish(root, sha, state, description):
+    if not SHA.fullmatch(sha) or state not in {"pending", "success", "failure", "error"}:
+        raise ValueError("Invalid status")
+    result = run(["gh", "api", "--method", "POST",
+                  f"repos/{REPOSITORY}/statuses/{sha}",
+                  "-f", f"state={state}", "-f", f"context={CONTEXT}",
+                  "-f", f"description={description}", "--jq",
+                  "{id, state, context}"], root)
+    status = json.loads(result)
+    if status["state"] != state or status["context"] != CONTEXT or not status["id"]:
+        raise ValueError("GitHub did not acknowledge the requested status")
+    return status["id"]
+
+
+def check_checkout(root, sha):
+    if git(root, "rev-parse", "HEAD") != sha:
+        raise ValueError("Checkout revision changed")
+    changed = git(root, "status", "--porcelain", "--untracked-files=all")
+    if changed:
+        # Only the documented generated whitespace change is tolerated;
+        # no new source file, package lock, project change or staged edit.
+        if changed != "M " + EDITOR_WHITESPACE_FILE and changed != " M " + EDITOR_WHITESPACE_FILE:
+            raise ValueError("Unity changed tracked or untracked project inputs")
+        git(root, "diff", "--exit-code", "--ignore-space-at-eol", "HEAD", "--", EDITOR_WHITESPACE_FILE)
+
+
+def editor_environment():
+    # Keep only application/session variables needed by the licensed local
+    # editor. No GitHub token or CI signing credentials passed to Unity.
+    allowed = {"PATH", "HOME", "USER", "LOGNAME", "LANG", "LC_ALL",
+               "DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY", "DBUS_SESSION_BUS_ADDRESS",
+               "XDG_RUNTIME_DIR", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME",
+               "TMPDIR"}
+    return {key: value for key, value in os.environ.items() if key in allowed}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--publish", action="store_true", help="Publish status for reviewed origin branch")
+    parser.add_argument("--ref", default="refs/heads/main")
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parents[2]
+    require_clean(root)
+    sha = git(root, "rev-parse", "HEAD")
+    if not SHA.fullmatch(sha):
+        raise ValueError("Invalid HEAD")
+    if args.publish and remote_sha(root, args.ref) != sha:
+        raise ValueError("HEAD is not the reviewed remote branch tip")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    evidence = root / "TestResults" / "local-ci" / sha / stamp
+    evidence.mkdir(parents=True, exist_ok=False)
+    report = evidence / "edit.xml"
+    log = evidence / "edit.log"
+    summary = {"commit": sha, "context": CONTEXT, "editor": PIN,
+               "revision": REVISION, "started_utc": stamp, "result": "error",
+               "published": False}
+    pending = False
+    try:
+        if args.publish:
+            summary["pending_status_id"] = publish(root, sha, "pending", f"Local Unity {PIN} EditMode running")
+            pending = True
+        temp_root = root / "Temp"
+        temp_root.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="local-ci-", dir=temp_root) as folder:
+            checkout = Path(folder) / "project"
+            git(root, "clone", "--no-local", "--no-hardlinks", "--no-checkout", str(root), str(checkout))
+            git(checkout, "checkout", "--detach", sha)
+            require_clean(checkout)
+            version = (checkout / "ProjectSettings/ProjectVersion.txt").read_text()
+            if f"{PIN} ({REVISION})" not in version:
+                raise ValueError("Unexpected project editor revision")
+            summary["manifest_sha256"] = hashlib.sha256((checkout / "Packages/manifest.json").read_bytes()).hexdigest()
+            summary["lock_sha256"] = hashlib.sha256((checkout / "Packages/packages-lock.json").read_bytes()).hexdigest()
+            command = ["unity", "test", ".", "--editor-version", PIN, "--mode", "EditMode",
+                       "--output", str(report), "--timeout", "1200", "--", "-nographics",
+                       "-logFile", str(log)]
+            summary["command"] = command
+            with (evidence / "cli.log").open("w") as stream:
+                proc = subprocess.run(command, cwd=checkout, env=editor_environment(),
+                                      stdout=stream, stderr=subprocess.STDOUT, timeout=1260)
+            summary["exit_code"] = proc.returncode
+            if proc.returncode:
+                raise ValueError("Unity process failed")
+            count = validate_report(report)
+            if count < 5:
+                raise ValueError("Bootstrap regression: fewer than five tests")
+            if not log.is_file():
+                raise ValueError("Missing Unity editor log")
+            log_text = log.read_text(errors="replace")
+            if f"Unity Editor version:    {PIN} ({REVISION})" not in log_text:
+                raise ValueError("Actual editor revision not confirmed")
+            if re.search(r"error CS\d+|Caught fatal signal", log_text):
+                raise ValueError("Compiler error or fatal editor signal")
+            if "Test run completed. Exiting with code 0" not in log_text:
+                raise ValueError("Missing successful Unity test completion")
+            check_checkout(checkout, sha)
+            summary.update(passed=count, xml_sha256=hashlib.sha256(report.read_bytes()).hexdigest(),
+                           log_sha256=hashlib.sha256(log.read_bytes()).hexdigest())
+        if args.publish:
+            require_clean(root)
+            if git(root, "rev-parse", "HEAD") != sha or remote_sha(root, args.ref) != sha:
+                raise ValueError("Reviewed revision changed during test")
+            description = f"Local Unity {PIN}: {count}/{count} passed XML {summary['xml_sha256'][:16]}"
+            summary["status_id"] = publish(root, sha, "success", description)
+            summary["published"] = True
+        summary["result"] = "passed"
+        print(f"Local Unity {sha}: {count}/{count} passed")
+    except (OSError, ValueError, KeyError, ET.ParseError, subprocess.SubprocessError) as exc:
+        summary["error_type"] = type(exc).__name__
+        summary["result"] = "failed"
+        if pending:
+            try:
+                summary["status_id"] = publish(root, sha, "failure", "Local Unity verification failed; see private evidence")
+                summary["published"] = True
+            except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+                summary["status_publication_failed"] = True
+        print(f"Local Unity verification failed: {type(exc).__name__}", file=sys.stderr)
+    finally:
+        summary["finished_utc"] = datetime.now(timezone.utc).isoformat()
+        (evidence / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+        print(f"Private evidence: {evidence}")
+    return 0 if summary["result"] == "passed" else 1
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        print(f"Preflight failed: {type(exc).__name__}", file=sys.stderr)
+        sys.exit(1)
