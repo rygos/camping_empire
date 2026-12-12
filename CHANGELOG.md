@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- P00-02: nativer Linux-Development-Player erfolgreich getestet; Windows-Laufzeitabnahme mangels Host offen.
 - P00-02: Assembly-Grenzen, editorerzeugte Szenen, Offline-Menü, DE/EN-Einstellungen, native Buildprofile und Development-Smoke-Einstieg; Plattformabnahme offen.
 - P00-01: Hybrid-CI und Fresh-Clone-Unity-Smoke erfolgreich auf identischer SHA; Toolchain-Paket technisch abgenommen.
 - P00-03: freigegebene Hybrid-CI mit GitHub-hosted Repository-Checks und SHA-gebundenem lokalem Unity-Nachweis statt Hosted-Lizenzierung.
