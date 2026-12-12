@@ -17,4 +17,4 @@ Konzept bestätigt. Unity-Projekt real erstellt, lokaler EditMode-Smoke 5/5 best
 
 - 12.12.2026 | P00-03 Infrastruktur | BLOCKED | eb639b3 + Nachweis-Folgecommit | Python NOT RUN (Shell-Policy), Push abgelehnt (workflow-Scope), CI NOT RUN | [CI-Nachweis](docs/P00-03-CI.md), Issues #1/#2 | OAuth-Scope klären; P00-02 nicht begonnen.
 
-- 13.12.2026 | P00-03 Infrastruktur | BLOCKED | Hybrid-CI umgesetzt; Nachweis-Commit siehe git log | Remote-Push/Status und lokale Python-Ausführung offen | [Hybrid-CI](docs/P00-03-CI.md) | P00-02 erst nach P00-01 DONE.
+- 13.12.2026 | P00-03 Infrastruktur | BLOCKED | a3ab870 + Nachweis-Folgecommit | Fresh-clone EditMode 5/5 PASS (a3ab870), Python/Remote-CI NOT RUN, Push workflow-Scope fehlt | [Hybrid-CI](docs/P00-03-CI.md) | P00-02 erst nach P00-01 DONE.

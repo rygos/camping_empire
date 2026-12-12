@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 from local_unity import (
-    CONTEXT, ORIGIN, EDITOR_WHITESPACE_FILE, check_checkout,
+    CONTEXT, ORIGIN, EDITOR_WHITESPACE_FILES, check_checkout,
     editor_environment, publish, remote_sha, require_clean,
 )
 
@@ -43,7 +43,7 @@ class LocalUnityTests(unittest.TestCase):
 
     @patch("local_unity.git")
     def test_checkout_change_rejected(self, git):
-        git.side_effect = [SHA, "M Packages/packages-lock.json"]
+        git.side_effect = [SHA, "", "", "Packages/packages-lock.json\0"]
         with self.assertRaises(ValueError):
             check_checkout(ROOT, SHA)
 
@@ -55,10 +55,23 @@ class LocalUnityTests(unittest.TestCase):
 
     @patch("local_unity.git")
     def test_only_generated_whitespace_checked(self, git):
-        git.side_effect = [SHA, "M " + EDITOR_WHITESPACE_FILE, ""]
+        files = sorted(EDITOR_WHITESPACE_FILES)
+        git.side_effect = [SHA, "", "", "\0".join(files) + "\0", ""]
         check_checkout(ROOT, SHA)
         git.assert_called_with(ROOT, "diff", "--exit-code", "--ignore-space-at-eol",
-                               "HEAD", "--", EDITOR_WHITESPACE_FILE)
+                               "HEAD", "--", *files)
+
+    @patch("local_unity.git")
+    def test_staged_changes_rejected(self, git):
+        git.side_effect = [SHA, "ProjectSettings/ShaderGraphSettings.asset\0"]
+        with self.assertRaises(ValueError):
+            check_checkout(ROOT, SHA)
+
+    @patch("local_unity.git")
+    def test_untracked_changes_rejected(self, git):
+        git.side_effect = [SHA, "", "Assets/Unexpected.cs\0"]
+        with self.assertRaises(ValueError):
+            check_checkout(ROOT, SHA)
 
     @patch("local_unity.run")
     def test_status_acknowledged(self, run):

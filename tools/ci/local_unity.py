@@ -23,13 +23,18 @@ ORIGIN = "https://github.com/" + REPOSITORY + ".git"
 CONTEXT = "camping-empire/local-unity-editmode"
 REF = re.compile(r"refs/heads/[A-Za-z0-9][A-Za-z0-9._/-]*")
 SHA = re.compile(r"[0-9a-f]{40}")
-# Unity rewrites empty YAML scalar whitespace in this generated setting.
-EDITOR_WHITESPACE_FILE = "ProjectSettings/ProjectAuditorSettings.asset"
+# Unity rewrites empty YAML scalar whitespace in these generated settings.
+EDITOR_WHITESPACE_FILES = frozenset({
+    "ProjectSettings/ProjectAuditorSettings.asset",
+    "ProjectSettings/ShaderGraphSettings.asset",
+    "Assets/Settings/UniversalRenderPipelineGlobalSettings.asset",
+})
 
 
 def run(args, cwd, **kwargs):
-    return subprocess.run(args, cwd=cwd, check=True, text=True,
-                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, **kwargs).stdout.strip()
+    output = subprocess.run(args, cwd=cwd, check=True, text=True,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, **kwargs).stdout
+    return output if "-z" in args else output.strip()
 
 
 def git(root, *args):
@@ -69,13 +74,15 @@ def publish(root, sha, state, description):
 def check_checkout(root, sha):
     if git(root, "rev-parse", "HEAD") != sha:
         raise ValueError("Checkout revision changed")
-    changed = git(root, "status", "--porcelain", "--untracked-files=all")
+    if git(root, "diff", "--cached", "--name-only", "-z"):
+        raise ValueError("Staged changes in verification checkout")
+    if git(root, "ls-files", "--others", "--exclude-standard", "-z"):
+        raise ValueError("Untracked changes in verification checkout")
+    changed = set(filter(None, git(root, "diff", "--name-only", "-z", "HEAD").split("\0")))
+    if not changed <= EDITOR_WHITESPACE_FILES:
+        raise ValueError("Unity changed tracked project inputs")
     if changed:
-        # Only the documented generated whitespace change is tolerated;
-        # no new source file, package lock, project change or staged edit.
-        if changed != "M " + EDITOR_WHITESPACE_FILE and changed != " M " + EDITOR_WHITESPACE_FILE:
-            raise ValueError("Unity changed tracked or untracked project inputs")
-        git(root, "diff", "--exit-code", "--ignore-space-at-eol", "HEAD", "--", EDITOR_WHITESPACE_FILE)
+        git(root, "diff", "--exit-code", "--ignore-space-at-eol", "HEAD", "--", *sorted(changed))
 
 
 def editor_environment():
