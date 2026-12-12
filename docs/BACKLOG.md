@@ -619,4 +619,3 @@ Testpflicht: automatisiere alle deterministischen Kriterien; visuelle, physische
 **Umsetzung:** ThirdPartyNotices, SBOM, Engine-/Titel-/Assetrechte, Security-Review, Release Notes, bekannte Fehler, finale Entscheidung.
 
 **Tests und Abnahme:** Keine ungeklärten Rechte, kein P0/P1; Betreiber bestätigt G13 ausdrücklich; keine Veröffentlichung oder Kosten ohne Freigabe.
-
