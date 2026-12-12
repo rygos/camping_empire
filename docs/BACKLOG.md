@@ -7,7 +7,7 @@ Testpflicht: automatisiere alle deterministischen Kriterien; visuelle, physische
 ## P00 – Gate G00
 
 ### P00-01 – Repository und Unity-Toolchain
-**Status:** VERIFY · **Größe:** M · **Abhängigkeiten:** —
+**Status:** DONE · **Größe:** M · **Abhängigkeiten:** —
 
 **Umsetzung:** Git initialisieren, Unity 6.7 LTS Patch und Module prüfen, .gitignore/.gitattributes/Meta-Regeln und Projekt erstellen; Windows/Linux-Editorpfad und Lizenzstatus dokumentieren.
 

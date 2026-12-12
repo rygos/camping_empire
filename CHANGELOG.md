@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- P00-01: Hybrid-CI und Fresh-Clone-Unity-Smoke erfolgreich auf identischer SHA; Toolchain-Paket technisch abgenommen.
 - P00-03: freigegebene Hybrid-CI mit GitHub-hosted Repository-Checks und SHA-gebundenem lokalem Unity-Nachweis statt Hosted-Lizenzierung.
 - P00-03: CI-Infrastruktur auf Betreiberfreigabe vorgezogen; GitHub-Workflow, Repository- und NUnit-Validator mit Negativtests. Lizenzierte Remote-Ausführung offen.
 - P00-01: tatsächliches Unity-6.7-Projekt erstellt; Projektimport und 5/5 EditMode-Smoke-Tests bestanden. Status VERIFY bis CI/Freigabe.

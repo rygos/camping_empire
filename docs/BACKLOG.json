@@ -2,7 +2,7 @@
   {
     "id": "P00-01",
     "phase": "P00",
-    "status": "VERIFY",
+    "status": "DONE",
     "size": "M",
     "dependencies": [],
     "title": "Repository und Unity-Toolchain",
