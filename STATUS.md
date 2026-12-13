@@ -7,7 +7,7 @@ Konzept bestätigt. Unity-Projekt real erstellt, lokaler EditMode-Smoke 5/5 best
 | Branch / SHA | main (protected); Nachweis-Commit siehe git log |
 | Editor / Pipeline | 6000.7.0f1 (ea2b73bb28cf); URP 17.7.0 vorläufig |
 | Aktives Paket | P00-04 IN_PROGRESS; P00-02 VERIFY (ADR-011) |
-| Nächstes Paket | P00-04f GC-Allokationsmessung, danach weitere Grafikqualität und volle Benchmarks; Windows-Nachweise nachholen gemäß ADR-011 |
+| Nächstes Paket | P00-04g Vegetationsreferenz, danach weitere Grafikqualität und volle Benchmarks; Windows-Nachweise nachholen gemäß ADR-011 |
 | Blocker | Windows-Laufzeitnachweis verschoben (ADR-011); lokales Python per MCP gesperrt, Betreiber-Automatisierung nachgewiesen; sporadische Unity-Exit-SIGSEGV/SIGILL dokumentiert |
 | Letzte Abnahme | P00-03: 2b8c39e, CI 49044819538, automatisierte Status 61427711372 / 61427764564 grün; kein G00 |
 
@@ -58,4 +58,5 @@ Konzept bestätigt. Unity-Projekt real erstellt, lokaler EditMode-Smoke 5/5 best
 - 13.12.2026 | P00-04d | DONE (Subissue #14) | bca4958 -> 0a7e495 | PR #15, main 49053646035 success, vier neue Builds und vier native Linux-Messqualifikationen Betreiber/CSV verifiziert | Keine finale Pipelinewahl, Windows runtime verschoben.
 - 13.12.2026 | P00-04e | DONE (Subissue #16) | 3f5c594 -> b822961 | PR #17, main 49056297177 success, vier neue Builds und vier native Linux-Messqualifikationen verifiziert | Keine finale Pipelinewahl, Windows runtime verschoben.
 - 13.12.2026 | P00-04f | IN_PROGRESS | ebbdebc | PR #19, 82/82 EditMode (retry), 1/1 PlayMode, vier Builds, vier native Qualifikationen INCOMPLETE (GC-Bytes vollständig, Mono-Harness-Byteprobe fehlgeschlagen) | Issue #18.
-- 13.12.2026 | P00-04f | IN_PROGRESS | Korrektur siehe git log | 90/90 EditMode, 1/1 PlayMode vor Commit | Unity GC.Alloc-Ereigniszähler ersetzt nicht verfügbare Harness-Bytezählung; native v2-Abnahme offen.
+- 13.12.2026 | P00-04f | DONE (Subissue #18) | 5819e04 -> 94f60b9 | PR #19, main 49135255638 success, 90/90 EditMode und 1/1 PlayMode, vier Builds, vier native v2-Qualifikationen PASS mit 33995 vollständigen Frames | Keine isolierten Harness-Bytes, kein Gate.
+- 13.12.2026 | P00-04g | IN_PROGRESS | Issue #20, Implementierungscommit siehe git log | 20 Vulkan-PNGs verifiziert, 20 kombinierte Renderer, 151540 Vertices, 222912 Dreiecke, 94/94 EditMode und 1/1 PlayMode vor Commit | Fresh-Clone-, Build-/Native-Nachweise und weitere visuelle Abnahme offen.
