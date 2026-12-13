@@ -34,3 +34,33 @@ Zwei getrennte EditMode-Editorprozesse prüfen den gleichen Referenzhash.
 PlayMode deckt den bisherigen Offline-Menüfluss ab. Native Builds,
 Plattform-Smokes und Sichtabnahme für P01-03 sind NOT RUN. Der Adapter nutzt
 ein ScriptableObject für Daten ohne Änderung an Plattformcode, Szenen oder UI.
+
+## Prüfergebnisse
+
+Implementierung `53656d74245a5edc683324d5332f69d0f04e29ae`, Prüffix
+`2638abf8897fe697cba2db22c75643dd884d6635`, [PR #43](https://github.com/rygos/camping_empire/pull/43).
+Der erste Unity-EditMode-Lauf meldete 156/157 mit Exit 8 und Fehlerstatus
+61471579556. Der JSON-Reader akzeptierte ein zweites Objekt nach dem
+gültigen Katalog. Der Prüffix prüft zusätzlich den Abschluss des einzigen
+Wurzelobjekts und deckt leere Eingabe sowie UTF-8-BOM und abschließenden
+Leerraum ab. Das gespeicherte ScriptableObject blieb im Test unverändert.
+
+Auf dem Prüffix bestanden Unity 6000.7.0f1 EditMode 159/159 und PlayMode
+1/1 jeweils mit Exit 0 (Status 61471707227 und 61471744733).
+[PR-CI 49176102127](https://github.com/rygos/camping_empire/actions/runs/49176102127)
+und [Push-CI 49176097992](https://github.com/rygos/camping_empire/actions/runs/49176097992)
+waren grün. Der Repository-Validator meldete 0 Fehler und Python bestand
+52/52. Der Draft-2020-12-Validator der vorhandenen Python-Umgebung unter
+`/opt/anaconda/bin/python` prüfte Schema und Referenzkatalog erfolgreich.
+
+Zwei getrennte Unity-Prozesse auf Implementierung und Prüffix protokollierten
+denselben Referenzhash `0d7ed93caa586211df0f0c3d9bdd13e3044b4612040d37de93bf8f576b8e7c95`.
+Der Wert stimmt mit der unabhängigen Berechnung anhand des Binärformats aus
+ADR-015 überein. 10.000 Registry-Lookups der EditMode-Probe dauerten auf dem
+Prüffix 0,801 ms. Die Messung enthält keine volle Spiellast. In einem
+privaten .NET-Nachweis unter `Temp/p01-03-probe` schlug der Duplicate-ID-Test
+bei gezielt zugelassenen doppelten Einträgen wie erwartet fehl. Die
+Störung betraf nur eine temporäre Kopie.
+
+Private Unity-Berichte und Logs liegen unter `TestResults/local-ci/<SHA>/`.
+Folgestände werden mit ihrer eigenen SHA geprüft. [Aktuelle PR-Prüfungen](https://github.com/rygos/camping_empire/pull/43/checks)
