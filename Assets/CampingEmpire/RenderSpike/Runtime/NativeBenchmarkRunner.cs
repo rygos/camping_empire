@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using CampingEmpire.RenderSpike.Benchmark;
 using UnityEngine;
@@ -128,6 +129,24 @@ namespace CampingEmpire.RenderSpike.Runtime
             public MemorySummary residentRam, unityGraphicsDriverAllocation, drmVramAllocated, drmVramResident;
         }
 
+        [Serializable]
+        private sealed class NativeCaptureEntry
+        {
+            public string name, file, sha256;
+            public int width, height, camera, lighting, rainParticles, wetSurfaces, bytes;
+            public bool rain;
+        }
+
+        [Serializable]
+        private sealed class NativeCaptureManifest
+        {
+            public string scope = "native-framebuffer-not-benchmark";
+            public string editor, pipeline, graphicsApi, driver, gpu, quality, normalRevision, lightingRevision, weatherRevision;
+            public int width, height, proceduralNormalTextures, detailedSurfaces;
+            public float dynamicWidthScale, dynamicHeightScale;
+            public NativeCaptureEntry[] captures;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void StartDedicatedPlayer()
         {
@@ -192,6 +211,11 @@ namespace CampingEmpire.RenderSpike.Runtime
                 Fail(new InvalidOperationException("Requested framebuffer resolution was not obtained."));
                 yield break;
             }
+            if (options.CaptureOnly)
+            {
+                yield return CaptureOnly();
+                yield break;
+            }
             try
             {
                 // Non-wrapping counter: an unchanged count cannot masquerade as a
@@ -238,6 +262,111 @@ namespace CampingEmpire.RenderSpike.Runtime
             nextMemory = options.WarmupSeconds;
             running = true;
             Debug.Log("CE_BENCHMARK_START " + options.Name + " " + Screen.width + "x" + Screen.height);
+        }
+
+        private IEnumerator CaptureOnly()
+        {
+            // Dedicated mode: never start recorders, measurement clock or Update sampling.
+            // Fixed seeded rain, and allow several actual rendered frames for SRP history.
+            var entries = new List<NativeCaptureEntry>();
+            foreach (var item in BenchmarkRunOptions.CaptureCases)
+            {
+                try
+                {
+                    var selected = cameras[item.Camera];
+                    foreach (var camera in cameras) camera.enabled = camera == selected;
+                    lighting.Apply(item.Lighting, selected);
+                    weather.SetRain(item.Rain, false);
+                }
+                catch (Exception ex)
+                {
+                    Fail(ex);
+                    yield break;
+                }
+
+                double until = Time.realtimeSinceStartupAsDouble + 1;
+                int settledFrames = 0;
+                var endOfFrame = new WaitForEndOfFrame();
+                do
+                {
+                    yield return endOfFrame;
+                    settledFrames++;
+                } while (settledFrames < 32 || Time.realtimeSinceStartupAsDouble < until);
+
+                try
+                {
+                    entries.Add(CaptureFrame(item));
+                }
+                catch (Exception ex)
+                {
+                    Fail(ex);
+                    yield break;
+                }
+            }
+
+            try
+            {
+                var manifest = new NativeCaptureManifest
+                {
+                    editor = UnityEngine.Application.unityVersion,
+                    pipeline = GraphicsSettings.currentRenderPipeline.GetType().Name,
+                    graphicsApi = SystemInfo.graphicsDeviceType.ToString(),
+                    driver = SystemInfo.graphicsDeviceVersion,
+                    gpu = SystemInfo.graphicsDeviceName,
+                    quality = QualitySettings.names[QualitySettings.GetQualityLevel()],
+                    dynamicWidthScale = ScalableBufferManager.widthScaleFactor,
+                    dynamicHeightScale = ScalableBufferManager.heightScaleFactor,
+                    normalRevision = SurfacePattern.NormalRevision,
+                    lightingRevision = ReferenceLighting.Revision,
+                    weatherRevision = ReferenceWeather.Revision,
+                    width = Screen.width, height = Screen.height,
+                    proceduralNormalTextures = detail.NormalTextureCount,
+                    detailedSurfaces = detail.SurfaceCount,
+                    captures = entries.ToArray()
+                };
+                File.WriteAllText(Path.Combine(output, "capture-manifest.json"),
+                    JsonUtility.ToJson(manifest, true) + "\n");
+                Debug.Log("CE_NATIVE_CAPTURES_READY " + options.Name + " " + entries.Count);
+                UnityEngine.Application.Quit(0);
+            }
+            catch (Exception ex)
+            {
+                Fail(ex);
+            }
+        }
+
+        private NativeCaptureEntry CaptureFrame(BenchmarkRunOptions.CaptureCase item)
+        {
+            if (Screen.width != options.Run.Width || Screen.height != options.Run.Height ||
+                ScalableBufferManager.widthScaleFactor != 1f || ScalableBufferManager.heightScaleFactor != 1f)
+                throw new InvalidOperationException("Capture framebuffer resolution or scale changed.");
+            int particles = weather.ParticleCount;
+            if (weather.IsRainVisible != item.Rain || (item.Rain ? particles <= 0 : particles != 0))
+                throw new InvalidOperationException("Capture rain state is incorrect.");
+            Texture2D texture = ScreenCapture.CaptureScreenshotAsTexture();
+            try
+            {
+                if (texture == null || texture.width != options.Run.Width || texture.height != options.Run.Height)
+                    throw new InvalidOperationException("Native screenshot has incorrect dimensions.");
+                byte[] png = texture.EncodeToPNG();
+                if (png == null || png.Length == 0)
+                    throw new InvalidOperationException("Native PNG encoding failed.");
+                string file = item.Name + ".png";
+                File.WriteAllBytes(Path.Combine(output, file), png);
+                using var sha = SHA256.Create();
+                return new NativeCaptureEntry
+                {
+                    name = item.Name, file = file,
+                    sha256 = BitConverter.ToString(sha.ComputeHash(png)).Replace("-", "").ToLowerInvariant(),
+                    width = texture.width, height = texture.height, bytes = png.Length,
+                    camera = item.Camera, lighting = item.Lighting, rain = item.Rain,
+                    rainParticles = particles, wetSurfaces = item.Rain ? weather.WetSurfaceCount : 0
+                };
+            }
+            finally
+            {
+                if (texture != null) Destroy(texture);
+            }
         }
 
         private void Update()

@@ -30,6 +30,32 @@ namespace CampingEmpire.Tests
             Assert.That(shortRun.RouteSegment(6), Is.EqualTo(0));
         }
 
+        [Test]
+        public void CaptureOnlyHasFixedCasesAndNoMeasurementWindow()
+        {
+            var capture = BenchmarkRunOptions.Parse(Args().Concat(new[] { "--ce-capture-only" }).ToArray());
+            Assert.That(capture.CaptureOnly, Is.True);
+            Assert.That(capture.Qualification, Is.False);
+            Assert.That(capture.IsMeasurementTime(60), Is.False);
+            Assert.That(BenchmarkRunOptions.Parse(Args()).CaptureOnly, Is.False);
+            var cases = BenchmarkRunOptions.CaptureCases;
+            Assert.That(cases.Select(c => c.Name), Is.EqualTo(new[] { "day", "night", "interior", "pitch-dry", "pitch-rain" }));
+            Assert.That(cases.Select(c => c.Camera), Is.EqualTo(new[] { 0, 0, 2, 1, 1 }));
+            Assert.That(cases.Select(c => c.Lighting), Is.EqualTo(new[] { 0, 1, 2, 0, 0 }));
+            Assert.That(cases.Select(c => c.Rain), Is.EqualTo(new[] { false, false, false, false, true }));
+        }
+
+        [Test]
+        public void CaptureOnlyRejectsQualificationRepetitionAndDuplicateFlags()
+        {
+            Assert.Throws<ArgumentException>(() => BenchmarkRunOptions.Parse(Args().Concat(new[]
+                { "--ce-capture-only", "--ce-qualification" }).ToArray()));
+            Assert.Throws<ArgumentException>(() => BenchmarkRunOptions.Parse(Args(repeat: "2").Concat(new[]
+                { "--ce-capture-only" }).ToArray()));
+            Assert.Throws<ArgumentException>(() => BenchmarkRunOptions.Parse(Args().Concat(new[]
+                { "--ce-capture-only", "--ce-capture-only" }).ToArray()));
+        }
+
         [TestCase("../escape", "2560", "1")]
         [TestCase("normal", "1920", "1")]
         [TestCase("normal", "2560", "0")]
