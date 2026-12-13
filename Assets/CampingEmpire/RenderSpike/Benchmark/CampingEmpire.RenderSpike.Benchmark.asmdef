@@ -1,0 +1,7 @@
+{
+  "name": "CampingEmpire.RenderSpike.Benchmark",
+  "rootNamespace": "CampingEmpire.RenderSpike.Benchmark",
+  "references": [],
+  "noEngineReferences": true,
+  "autoReferenced": false
+}

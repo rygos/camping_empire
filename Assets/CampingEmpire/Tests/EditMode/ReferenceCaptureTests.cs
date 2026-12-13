@@ -1,0 +1,63 @@
+using System;
+using System.Linq;
+using CampingEmpire.RenderSpike;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace CampingEmpire.Tests
+{
+    public sealed class ReferenceCaptureTests
+    {
+        [Test]
+        public void MatrixContainsUniqueMatchedCases()
+        {
+            var cases = ReferenceCapture.Cases().ToArray();
+            Assert.That(cases.Length, Is.EqualTo(6));
+            Assert.That(cases.Select(c => c.FileName).Distinct().Count(), Is.EqualTo(6));
+            foreach (int width in new[] { 2560, 3440 })
+            {
+                var group = cases.Where(c => c.Width == width).ToArray();
+                Assert.That(group.Select(c => c.Name), Is.EquivalentTo(new[] { "day", "night", "interior" }));
+                Assert.That(group.All(c => c.Height == 1440), Is.True);
+                Assert.That(group.Single(c => c.Night).Name, Is.EqualTo("night"));
+                Assert.That(group.Single(c => c.Name == "interior").CameraName, Is.EqualTo("Interior"));
+                Assert.That(group.Where(c => c.Name != "interior").All(c => c.CameraName == "Overview"), Is.True);
+            }
+        }
+
+        [TestCase("capture-01", true)]
+        [TestCase("A_3", true)]
+        [TestCase("../other", false)]
+        [TestCase("a/b", false)]
+        [TestCase("a\\b", false)]
+        [TestCase("", false)]
+        [TestCase(null, false)]
+        public void RunNameIsRestricted(string name, bool expected)
+        {
+            Assert.That(ReferenceCapture.IsValidRunName(name), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void UniformImageHasNoContrast()
+        {
+            var data = Enumerable.Repeat(new Color32(20, 20, 20, 255), 194).ToArray();
+            var result = ReferenceCapture.MeasureContrast(data);
+            Assert.That(result.Minimum, Is.EqualTo(20));
+            Assert.That(result.Maximum, Is.EqualTo(20));
+            Assert.That(result.SampleCount, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void ContrastingImageReturnsExpectedRange()
+        {
+            var data = new Color32[194];
+            data[0] = new Color32(0, 0, 0, 255);
+            data[97] = new Color32(255, 255, 255, 255);
+            var result = ReferenceCapture.MeasureContrast(data);
+            Assert.That(result.Minimum, Is.Zero);
+            Assert.That(result.Maximum, Is.EqualTo(255));
+            Assert.That(result.SampleCount, Is.EqualTo(2));
+            Assert.Throws<ArgumentException>(() => ReferenceCapture.MeasureContrast(Array.Empty<Color32>()));
+        }
+    }
+}
