@@ -38,6 +38,20 @@ namespace CampingEmpire.Tests
         }
 
         [Test]
+        public void LuminanceDistributionReportsClippingAndNearestRank()
+        {
+            var data = new Color32[194];
+            data[0] = new Color32(0, 0, 0, 255);
+            data[97] = new Color32(255, 255, 255, 255);
+            var result = ReferenceCapture.MeasureLuminance(data);
+            Assert.That(result.Mean, Is.EqualTo(127.5));
+            Assert.That(result.P50, Is.Zero);
+            Assert.That(result.P95, Is.EqualTo(255));
+            Assert.That(result.BrightFraction, Is.EqualTo(.5));
+            Assert.Throws<ArgumentException>(() => ReferenceCapture.MeasureLuminance(Array.Empty<Color32>()));
+        }
+
+        [Test]
         public void UniformImageHasNoContrast()
         {
             var data = Enumerable.Repeat(new Color32(20, 20, 20, 255), 194).ToArray();

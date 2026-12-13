@@ -22,7 +22,7 @@ namespace CampingEmpire.RenderSpike.Runtime
         private BenchmarkRunOptions options;
         private string output;
         private Camera[] cameras;
-        private Light sun;
+        private ReferenceLighting lighting;
         private int segment = -1;
         private double start;
         private double previous;
@@ -66,7 +66,7 @@ namespace CampingEmpire.RenderSpike.Runtime
             public string editor, pipeline, graphicsApi, driver, gpu, cpuModel, os;
             public int width, height, repetition, warmupSeconds, measurementSeconds, vsyncCount, targetFrameRate;
             public float dynamicWidthScale, dynamicHeightScale;
-            public string quality, timingWindow, drmDevice;
+            public string quality, timingWindow, drmDevice, lightingRevision;
             public bool frameTimingEnabled, routeComplete, telemetryComplete;
             public int uniqueTimingSamples, repeatedTimingSamples, memorySamples;
             public int[] routeSamples;
@@ -101,9 +101,12 @@ namespace CampingEmpire.RenderSpike.Runtime
                 var anchors = scene.GetRootGameObjects().Single(o => o.name == "Camera Anchors").transform;
                 cameras = new[] { anchors.Find("Overview").GetComponent<Camera>(),
                     anchors.Find("Pitch Eye Level").GetComponent<Camera>(), anchors.Find("Interior").GetComponent<Camera>() };
-                sun = scene.GetRootGameObjects().Single(o => o.name == "Reference Sun").GetComponent<Light>();
+                var sun = scene.GetRootGameObjects().Single(o => o.name == "Reference Sun").GetComponent<Light>();
+                var interior = scene.GetRootGameObjects().Single(o => o.name == "Reference Site").transform
+                    .Find("Sanitary Interior/Interior Light").GetComponent<Light>();
                 if (SystemInfo.graphicsDeviceType != GraphicsDeviceType.Vulkan || GraphicsSettings.currentRenderPipeline == null)
                     throw new InvalidOperationException("Vulkan graphics device and SRP required.");
+                lighting = new ReferenceLighting(GraphicsSettings.currentRenderPipeline.GetType().Name, sun, interior);
                 QualitySettings.vSyncCount = 0;
                 UnityEngine.Application.targetFrameRate = -1;
                 UnityEngine.Application.runInBackground = true;
@@ -204,16 +207,10 @@ namespace CampingEmpire.RenderSpike.Runtime
             if (segment == next)
                 return;
             segment = next;
-            bool night = next == 1;
             var selected = next == 2 ? cameras[2] : cameras[0];
             foreach (var camera in cameras)
                 camera.enabled = camera == selected;
-            selected.backgroundColor = night ? new Color(.028f, .04f, .075f) : new Color(.47f, .63f, .79f);
-            sun.transform.rotation = night ? Quaternion.Euler(18, 140, 0) : Quaternion.Euler(42, -38, 0);
-            sun.intensity = night ? .08f : 1.2f;
-            sun.color = night ? new Color(.45f, .58f, 1f) : new Color(1f, .94f, .84f);
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = night ? new Color(.025f, .035f, .06f) : new Color(.32f, .35f, .4f);
+            lighting.Apply(next, selected);
         }
 
         private void SampleMemory(double elapsed)
@@ -279,7 +276,7 @@ namespace CampingEmpire.RenderSpike.Runtime
         {
             var result = new Summary
             {
-                qualification = options.Qualification ? "short-qualification-not-gate" : "full-duration-uncalibrated-proxy",
+                qualification = options.Qualification ? "short-qualification-not-gate" : "full-duration-reference-proxy",
                 editor = UnityEngine.Application.unityVersion,
                 pipeline = GraphicsSettings.currentRenderPipeline.GetType().Name,
                 graphicsApi = SystemInfo.graphicsDeviceType.ToString(), driver = SystemInfo.graphicsDeviceVersion,
@@ -289,6 +286,7 @@ namespace CampingEmpire.RenderSpike.Runtime
                 vsyncCount = QualitySettings.vSyncCount, targetFrameRate = UnityEngine.Application.targetFrameRate,
                 dynamicWidthScale = ScalableBufferManager.widthScaleFactor, dynamicHeightScale = ScalableBufferManager.heightScaleFactor,
                 quality = QualitySettings.names[QualitySettings.GetQualityLevel()],
+                lightingRevision = ReferenceLighting.Revision,
                 timingWindow = "wall frames fully within measurement; asynchronous native timings retrieved within window, boundary latency possible",
                 frameTimingEnabled = FrameTimingManager.IsFeatureEnabled(),
                 uniqueTimingSamples = uniqueTimingSamples, repeatedTimingSamples = repeatedTimingSamples,
@@ -318,6 +316,8 @@ namespace CampingEmpire.RenderSpike.Runtime
                 " wall=" + frames.Count + " cpu=" + cpu.Count + " gpu=" + gpu.Count + " memory=" + memorySamples);
             UnityEngine.Application.Quit(result.telemetryComplete ? 0 : 2);
         }
+
+        private void OnDestroy() => lighting?.Dispose();
 
         private static TimingSummary Describe(List<double> values)
         {

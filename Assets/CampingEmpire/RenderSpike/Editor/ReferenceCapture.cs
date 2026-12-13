@@ -6,6 +6,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using CampingEmpire.RenderSpike.Runtime;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -63,12 +64,17 @@ namespace CampingEmpire.RenderSpike
             public int minLuminance;
             public int maxLuminance;
             public int sampledPixels;
+            public string lighting;
+            public double meanLuminance;
+            public int p50Luminance, p95Luminance;
+            public double clippedBrightFraction;
         }
 
         [Serializable]
         private sealed class RunEvidence
         {
             public string pipeline;
+            public string lightingRevision;
             public string editor;
             public string graphicsApi;
             public string gpu;
@@ -106,6 +112,7 @@ namespace CampingEmpire.RenderSpike
                     throw new InvalidOperationException("Save or close the untitled scene before capture.");
             var captures = new List<CaptureEvidence>();
             RunEvidence evidence = null;
+            ReferenceLighting lighting = null;
             try
             {
                 Scene scene = EditorSceneManager.OpenScene(ReferenceFixture.ScenePath, OpenSceneMode.Single);
@@ -118,20 +125,26 @@ namespace CampingEmpire.RenderSpike
                 var sun = scene.GetRootGameObjects().Single(o => o.name == "Reference Sun").GetComponent<Light>();
                 var anchors = scene.GetRootGameObjects().Single(o => o.name == "Camera Anchors").transform;
                 string snapshot = ReferenceSnapshot.Describe(scene);
+                var interior = scene.GetRootGameObjects().Single(o => o.name == "Reference Site").transform
+                    .Find("Sanitary Interior/Interior Light").GetComponent<Light>();
+                lighting = new ReferenceLighting(pipelineName, sun, interior);
                 Directory.CreateDirectory(output);
                 File.WriteAllText(Path.Combine(output, "layout.txt"), snapshot, new UTF8Encoding(false));
                 foreach (var item in Cases())
                 {
-                    ConfigureLight(sun, item.Night);
                     var camera = anchors.Find(item.CameraName).GetComponent<Camera>();
                     foreach (var other in anchors.GetComponentsInChildren<Camera>())
                         other.enabled = other == camera;
-                    camera.backgroundColor = item.Night ? new Color(.028f, .04f, .075f) : new Color(.47f, .63f, .79f);
-                    captures.Add(CaptureOne(camera, item, output));
+                    int segment = item.Night ? 1 : item.Name == "interior" ? 2 : 0;
+                    lighting.Apply(segment, camera);
+                    var captured = CaptureOne(camera, item, output);
+                    captured.lighting = lighting.Describe(segment);
+                    captures.Add(captured);
                 }
                 evidence = new RunEvidence
                 {
                     pipeline = pipelineName,
+                    lightingRevision = ReferenceLighting.Revision,
                     editor = UnityEngine.Application.unityVersion,
                     graphicsApi = SystemInfo.graphicsDeviceType.ToString(),
                     gpu = SystemInfo.graphicsDeviceName,
@@ -145,6 +158,7 @@ namespace CampingEmpire.RenderSpike
             }
             finally
             {
+                lighting?.Dispose();
                 // Restore saved scenes from disk, discarding only transient capture modifications.
                 if (setup.Length == 0)
                     EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -153,15 +167,6 @@ namespace CampingEmpire.RenderSpike
             }
             File.WriteAllText(Path.Combine(output, "summary.json"), JsonUtility.ToJson(evidence, true) + "\n");
             Debug.Log("CE_REFERENCE_CAPTURES_READY " + evidence.pipeline + " " + captures.Count + " " + args[index + 1]);
-        }
-
-        private static void ConfigureLight(Light sun, bool night)
-        {
-            sun.transform.rotation = night ? Quaternion.Euler(18, 140, 0) : Quaternion.Euler(42, -38, 0);
-            sun.intensity = night ? .08f : 1.2f;
-            sun.color = night ? new Color(.45f, .58f, 1f) : new Color(1f, .94f, .84f);
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = night ? new Color(.025f, .035f, .06f) : new Color(.32f, .35f, .4f);
         }
 
         private static CaptureEvidence CaptureOne(Camera camera, CaptureCase item, string output)
@@ -184,7 +189,9 @@ namespace CampingEmpire.RenderSpike
                 RenderTexture.active = target;
                 pixels.ReadPixels(new Rect(0, 0, item.Width, item.Height), 0, 0, false);
                 pixels.Apply(false, false);
-                var contrast = MeasureContrast(pixels.GetPixels32());
+                var data = pixels.GetPixels32();
+                var contrast = MeasureContrast(data);
+                var luminance = MeasureLuminance(data);
                 if (contrast.SampleCount < 1000 || contrast.Maximum - contrast.Minimum < 8)
                     throw new InvalidOperationException("Capture lacks measurable image contrast: " + item.FileName);
                 byte[] png = pixels.EncodeToPNG();
@@ -195,7 +202,9 @@ namespace CampingEmpire.RenderSpike
                 {
                     file = item.FileName, scenario = item.Name, camera = item.CameraName,
                     width = item.Width, height = item.Height, sha256 = Hash(png),
-                    minLuminance = contrast.Minimum, maxLuminance = contrast.Maximum, sampledPixels = contrast.SampleCount
+                    minLuminance = contrast.Minimum, maxLuminance = contrast.Maximum, sampledPixels = contrast.SampleCount,
+                    meanLuminance = luminance.Mean, p50Luminance = luminance.P50,
+                    p95Luminance = luminance.P95, clippedBrightFraction = luminance.BrightFraction
                 };
             }
             finally
@@ -222,6 +231,35 @@ namespace CampingEmpire.RenderSpike
                 sampled++;
             }
             return (minimum, maximum, sampled);
+        }
+
+        public static (double Mean, int P50, int P95, double BrightFraction) MeasureLuminance(Color32[] data)
+        {
+            if (data == null || data.Length == 0)
+                throw new ArgumentException("Expected a nonempty image.", nameof(data));
+            var histogram = new int[256];
+            long sum = 0;
+            int samples = 0, bright = 0;
+            for (int i = 0; i < data.Length; i += 97)
+            {
+                Color32 c = data[i];
+                int value = (54 * c.r + 183 * c.g + 19 * c.b) / 256;
+                histogram[value]++;
+                sum += value;
+                samples++;
+                if (value >= 250) bright++;
+            }
+            int Rank(double fraction)
+            {
+                int target = (int)Math.Ceiling(samples * fraction), cumulative = 0;
+                for (int i = 0; i < histogram.Length; i++)
+                {
+                    cumulative += histogram[i];
+                    if (cumulative >= target) return i;
+                }
+                throw new InvalidOperationException("Invalid luminance histogram.");
+            }
+            return ((double)sum / samples, Rank(.5), Rank(.95), (double)bright / samples);
         }
 
         private static string Hash(byte[] bytes)

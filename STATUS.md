@@ -7,7 +7,7 @@ Konzept bestätigt. Unity-Projekt real erstellt, lokaler EditMode-Smoke 5/5 best
 | Branch / SHA | main (protected); Nachweis-Commit siehe git log |
 | Editor / Pipeline | 6000.7.0f1 (ea2b73bb28cf); URP 17.7.0 vorläufig |
 | Aktives Paket | P00-04 IN_PROGRESS; P00-02 VERIFY (ADR-011) |
-| Nächstes Paket | P00-04c native Benchmark-Builds und Messqualifikation, Exposure-/Art-Kalibrierung; Windows-Nachweise nachholen gemäß ADR-011 |
+| Nächstes Paket | P00-04d Licht-/Materialkalibrierung, Wetter und neue native Nachweise; Windows-Nachweise nachholen gemäß ADR-011 |
 | Blocker | Windows-Laufzeitnachweis verschoben (ADR-011); lokales Python per MCP gesperrt, Betreiber-Automatisierung nachgewiesen; sporadische Unity-Exit-SIGSEGV/SIGILL dokumentiert |
 | Letzte Abnahme | P00-03: 2b8c39e, CI 49044819538, automatisierte Status 61427711372 / 61427764564 grün; kein G00 |
 
@@ -49,3 +49,7 @@ Konzept bestätigt. Unity-Projekt real erstellt, lokaler EditMode-Smoke 5/5 best
 
 - 13.12.2026 | P00-04b | DONE (Subissue #10) | 418bb52 -> 1d0018a | PR #11 49047912302 und main 49048169770 grün, 48/48 EditMode Wiederholung, 1/1 PlayMode. Erster HID-SIGSEGV korrekt rot. 12 echte PNGs; Kalibrierung offen.
 - 13.12.2026 | P00-04c | IN_PROGRESS | Implementierungscommit siehe git log | 61/61 EditMode vor Commit, vorläufiger URP Linux Benchmark-Build erstellt | [Nachweis](docs/P00-04-EVIDENCE.md), Issue #12 | native Player-Start wegen Allowlist noch nicht erfolgt; Clean Builds, CI, Messqualifikation offen.
+
+
+- 13.12.2026 | P00-04c | DONE (Subissue #12) | 8d8ea66 -> a6772ab | PR #13, main 49050685705 grün, alle vier Builds, vier native Linux-Messqualifikationen PASS, CSV unabhängig geprüft | Windows native verschoben, volle Benchmarks offen.
+- 13.12.2026 | P00-04d | IN_PROGRESS | Implementierungscommit siehe git log | zwölf echte v2-Aufnahmen, Hashes geprüft, 63/63 EditMode und 1/1 PlayMode vor Commit | Issue #14, weitere Kalibrierung und neue native Builds/Qualifikation offen.
