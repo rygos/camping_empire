@@ -5,6 +5,7 @@ from unittest.mock import patch
 from local_unity import (
     CONTEXT, ORIGIN, EDITOR_WHITESPACE_FILES, check_checkout,
     editor_environment, publish, remote_sha, require_clean, PLAY_CONTEXT, test_command,
+    PreflightError, preflight_error_message,
 )
 
 ROOT = Path(".")
@@ -12,6 +13,21 @@ SHA = "a" * 40
 
 
 class LocalUnityTests(unittest.TestCase):
+    def test_preflight_mismatch_explains_explicit_ref(self):
+        message = preflight_error_message(PreflightError("mismatch"))
+        self.assertIn("--ref refs/heads/<branch>", message)
+
+    def test_preflight_known_reasons_are_actionable(self):
+        for reason in ("dirty", "ref", "origin", "remote", "head"):
+            with self.subTest(reason=reason):
+                self.assertNotEqual(preflight_error_message(PreflightError(reason)),
+                                    "Unknown preflight check.")
+
+    def test_preflight_unknown_errors_do_not_expose_details(self):
+        self.assertEqual(preflight_error_message(ValueError("secret fixture")), "ValueError")
+        self.assertEqual(preflight_error_message(PreflightError("secret fixture")),
+                         "Unknown preflight check.")
+
     @patch("local_unity.git")
     def test_remote_revision_exact(self, git):
         git.side_effect = [ORIGIN, SHA + "\trefs/heads/main"]
