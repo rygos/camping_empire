@@ -115,8 +115,8 @@ namespace CampingEmpire.Core
             foreach (var change in staged)
                 resources[change.Key] = change.Value;
 
-            foreach (ResourceTransfer transfer in command.Transfers)
-                journal.Add(new ResourceTransferred(command, transfer, ElapsedMinutes, nextRevision));
+            for (int i = 0; i < command.Transfers.Count; i++)
+                journal.Add(new ResourceTransferred(command, command.Transfers[i], ElapsedMinutes, nextRevision));
 
             revision = nextRevision;
         }
