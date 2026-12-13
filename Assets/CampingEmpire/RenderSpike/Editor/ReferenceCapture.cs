@@ -84,8 +84,8 @@ namespace CampingEmpire.RenderSpike
             public string pipeline;
             public string lightingRevision;
             public string weatherRevision;
-            public string surfaceRevision;
-            public int detailedSurfaces, proceduralTextures;
+            public string surfaceRevision, normalRevision;
+            public int detailedSurfaces, proceduralTextures, proceduralNormalTextures;
             public string vegetationRevision;
             public int vegetationRenderers, vegetationVertices, vegetationTriangles, vegetationMaterials;
             public string sanitaryRevision;
@@ -202,6 +202,7 @@ namespace CampingEmpire.RenderSpike
                     weatherRevision = ReferenceWeather.Revision,
                     surfaceRevision = SurfacePattern.Revision, detailedSurfaces = detail.SurfaceCount,
                     proceduralTextures = detail.TextureCount,
+                    normalRevision = SurfacePattern.NormalRevision, proceduralNormalTextures = detail.NormalTextureCount,
                     vegetationRevision = VegetationLayout.Revision, vegetationRenderers = vegetation.RendererCount,
                     vegetationVertices = vegetation.VertexCount, vegetationTriangles = vegetation.TriangleCount,
                     vegetationMaterials = vegetation.MaterialCount,

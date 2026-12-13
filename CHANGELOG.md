@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- P00-04: Sanitärraumreferenz nativ qualifiziert; gemeinsame prozedurale Normalmaps für Gras, Kies und Asphalt ergänzt.
 - P00-04: Gäste- und Wohnwagenreferenz nativ qualifiziert; gemeinsame Waschbecken-, Armaturen- und Spiegelrahmengeometrie für Sanitärraum ergänzt.
 - P00-04: Wasserreferenz nativ qualifiziert; statische Gäste- und Wohnwagendetails mit begrenztem Meshbudget, variierter Kleidung und neuen Detailkameras ergänzt.
 - P00-04: Vegetationsreferenz nativ qualifiziert; gemeinsame statische Wasserwellen-Geometrie und Wasser-Nahaufnahmen ergänzt.
