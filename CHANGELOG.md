@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- P00-04: Vegetationsreferenz nativ qualifiziert; gemeinsame statische Wasserwellen-Geometrie und Wasser-Nahaufnahmen ergänzt.
 - P00-04: GC-Telemetrie nativ qualifiziert; reproduzierbare Vegetationsgeometrie mit begrenztem Meshbudget, Ästen und variierter Kronen-/Heckenpalette ergänzt.
 - P00-04: Wetterreferenz nativ qualifiziert; verwaltete GC-Frame-Allokationen und separate Harness-Telemetrie ergänzt, native Abnahme offen.
 - P00-04: erste Lichtkalibrierung nativ qualifiziert; reproduzierbare Regenpartikel, nasse Oberflächen, drei prozedurale Bodentexturen und Vier-Segment-Benchmarkroute ergänzt.

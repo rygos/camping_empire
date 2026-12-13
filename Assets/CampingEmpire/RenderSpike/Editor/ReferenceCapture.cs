@@ -49,6 +49,7 @@ namespace CampingEmpire.RenderSpike
                 yield return new CaptureCase("interior", "Interior", false, width, 1440);
                 yield return new CaptureCase("pitch-dry", "Pitch Eye Level", false, width, 1440);
                 yield return new CaptureCase("pitch-rain", "Pitch Eye Level", false, width, 1440);
+                yield return new CaptureCase("water-detail", "Water Detail", false, width, 1440);
             }
         }
 
@@ -85,6 +86,8 @@ namespace CampingEmpire.RenderSpike
             public int detailedSurfaces, proceduralTextures;
             public string vegetationRevision;
             public int vegetationRenderers, vegetationVertices, vegetationTriangles, vegetationMaterials;
+            public string waterRevision;
+            public int waterRenderers, waterVertices, waterTriangles;
             public string editor;
             public string graphicsApi;
             public string gpu;
@@ -126,6 +129,8 @@ namespace CampingEmpire.RenderSpike
             ReferenceWeather weather = null;
             ReferenceSurfaceDetail detail = null;
             ReferenceVegetation vegetation = null;
+            ReferenceWater water = null;
+            GameObject waterCamera = null;
             try
             {
                 Scene scene = EditorSceneManager.OpenScene(ReferenceFixture.ScenePath, OpenSceneMode.Single);
@@ -144,6 +149,13 @@ namespace CampingEmpire.RenderSpike
                 var site = scene.GetRootGameObjects().Single(o => o.name == "Reference Site").transform;
                 detail = new ReferenceSurfaceDetail(site, pipelineName);
                 vegetation = new ReferenceVegetation(site);
+                water = new ReferenceWater(site);
+                // Clone the pipeline-configured overview camera without changing saved anchors.
+                waterCamera = UnityEngine.Object.Instantiate(anchors.Find("Overview").gameObject, anchors);
+                waterCamera.name = "Water Detail";
+                var pond = site.Find("Water Feature");
+                waterCamera.transform.position = pond.TransformPoint(new Vector3(6f, 4f, -7f));
+                waterCamera.transform.LookAt(pond.TransformPoint(new Vector3(0f, .12f, 0f)));
                 weather = new ReferenceWeather(site);
                 Directory.CreateDirectory(output);
                 File.WriteAllText(Path.Combine(output, "layout.txt"), snapshot, new UTF8Encoding(false));
@@ -173,6 +185,8 @@ namespace CampingEmpire.RenderSpike
                     vegetationRevision = VegetationLayout.Revision, vegetationRenderers = vegetation.RendererCount,
                     vegetationVertices = vegetation.VertexCount, vegetationTriangles = vegetation.TriangleCount,
                     vegetationMaterials = vegetation.MaterialCount,
+                    waterRevision = ReferenceWater.Revision, waterRenderers = water.RendererCount,
+                    waterVertices = water.VertexCount, waterTriangles = water.TriangleCount,
                     editor = UnityEngine.Application.unityVersion,
                     graphicsApi = SystemInfo.graphicsDeviceType.ToString(),
                     gpu = SystemInfo.graphicsDeviceName,
@@ -187,6 +201,8 @@ namespace CampingEmpire.RenderSpike
             finally
             {
                 weather?.Dispose();
+                if (waterCamera != null) UnityEngine.Object.DestroyImmediate(waterCamera);
+                water?.Dispose();
                 vegetation?.Dispose();
                 detail?.Dispose();
                 lighting?.Dispose();

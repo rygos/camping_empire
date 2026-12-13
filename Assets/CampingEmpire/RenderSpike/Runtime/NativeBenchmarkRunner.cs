@@ -27,6 +27,7 @@ namespace CampingEmpire.RenderSpike.Runtime
         private ReferenceWeather weather;
         private ReferenceSurfaceDetail detail;
         private ReferenceVegetation vegetation;
+        private ReferenceWater water;
         private int segment = -1;
         private double start;
         private double previous;
@@ -104,6 +105,8 @@ namespace CampingEmpire.RenderSpike.Runtime
             public int detailedSurfaces, proceduralTextures;
             public string vegetationRevision;
             public int vegetationRenderers, vegetationVertices, vegetationTriangles, vegetationMaterials;
+            public string waterRevision;
+            public int waterRenderers, waterVertices, waterTriangles;
             public bool frameTimingEnabled, routeComplete, telemetryComplete;
             public int uniqueTimingSamples, repeatedTimingSamples, memorySamples;
             public int[] routeSamples;
@@ -154,6 +157,7 @@ namespace CampingEmpire.RenderSpike.Runtime
                 var site = scene.GetRootGameObjects().Single(o => o.name == "Reference Site").transform;
                 detail = new ReferenceSurfaceDetail(site, GraphicsSettings.currentRenderPipeline.GetType().Name);
                 vegetation = new ReferenceVegetation(site);
+                water = new ReferenceWater(site);
                 weather = new ReferenceWeather(site);
                 QualitySettings.vSyncCount = 0;
                 UnityEngine.Application.targetFrameRate = -1;
@@ -431,6 +435,8 @@ namespace CampingEmpire.RenderSpike.Runtime
                 vegetationRevision = VegetationLayout.Revision, vegetationRenderers = vegetation.RendererCount,
                 vegetationVertices = vegetation.VertexCount, vegetationTriangles = vegetation.TriangleCount,
                 vegetationMaterials = vegetation.MaterialCount,
+                waterRevision = ReferenceWater.Revision, waterRenderers = water.RendererCount,
+                waterVertices = water.VertexCount, waterTriangles = water.TriangleCount,
                 rainParticleSamples = rainParticleSamples, minimumRainParticles = rainParticleSamples > 0 ? minimumRainParticles : 0,
                 timingWindow = "wall frames fully within measurement; asynchronous native timings retrieved within window, boundary latency possible",
                 frameTimingEnabled = FrameTimingManager.IsFeatureEnabled(),
@@ -483,6 +489,7 @@ namespace CampingEmpire.RenderSpike.Runtime
             if (allocationRecorder.Valid) allocationRecorder.Dispose();
             if (harnessRecorder.Valid) harnessRecorder.Dispose();
             weather?.Dispose();
+            water?.Dispose();
             vegetation?.Dispose();
             detail?.Dispose();
             lighting?.Dispose();
