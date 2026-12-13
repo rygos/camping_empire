@@ -11,6 +11,7 @@
   "references": [
     "CampingEmpire.Core",
     "CampingEmpire.Application",
+    "CampingEmpire.Editor",
     "CampingEmpire.Infrastructure",
     "CampingEmpire.UnityAdapters",
     "CampingEmpire.RenderSpike.Editor",

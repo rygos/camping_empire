@@ -2,7 +2,9 @@
   "name": "CampingEmpire.Editor",
   "rootNamespace": "CampingEmpire.Editor",
   "references": [
+    "CampingEmpire.Core",
     "CampingEmpire.Application",
+    "CampingEmpire.Infrastructure",
     "CampingEmpire.UnityAdapters",
     "CampingEmpire.UI"
   ],
