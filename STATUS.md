@@ -7,7 +7,7 @@ Konzept bestätigt. Unity-Projekt real erstellt, lokaler EditMode-Smoke 5/5 best
 | Branch / SHA | main (protected); Nachweis-Commit siehe git log |
 | Editor / Pipeline | 6000.7.0f1 (ea2b73bb28cf); URP 17.7.0 vorläufig |
 | Aktives Paket | P00-04 IN_PROGRESS; P00-02 VERIFY (ADR-011) |
-| Nächstes Paket | P00-04 Capture-/Benchmark-Harness und Art-Kalibrierung; Windows-Nachweise nachholen gemäß ADR-011 |
+| Nächstes Paket | P00-04 native Benchmark-Harness, Exposure-/Art-Kalibrierung; Windows-Nachweise nachholen gemäß ADR-011 |
 | Blocker | Windows-Laufzeitnachweis verschoben (ADR-011); lokales Python per MCP gesperrt, Betreiber-Automatisierung nachgewiesen; sporadische Unity-Exit-SIGSEGV/SIGILL dokumentiert |
 | Letzte Abnahme | P00-03: 2b8c39e, CI 49044819538, automatisierte Status 61427711372 / 61427764564 grün; kein G00 |
 
@@ -41,3 +41,7 @@ Konzept bestätigt. Unity-Projekt real erstellt, lokaler EditMode-Smoke 5/5 best
 
 
 - 13.12.2026 | P00-04a | VERIFY | Implementierungscommit siehe git log | URP/HDRP 17.7.0: gemeinsame Editor-generierte Szene, 222 identische Snapshot-Zeilen, 26/26 EditMode und 1/1 PlayMode vor Commit | [Nachweis](docs/P00-04-EVIDENCE.md), Issues #7/#8 | PR-CI und Commitregression offen. Keine Pipelinewahl/Visuallauf/BENCHMARK behauptet.
+
+
+- 13.12.2026 | P00-04a | DONE (Subissue #8) | 11f29c3 -> 4c8f1e6 | PR #9 49046756060 und main 49046968527 grün, Fresh Clone EditMode 26/26, PlayMode 1/1 | gemeinsamer Snapshot 222/222.
+- 13.12.2026 | P00-04b | VERIFY | Implementierungscommit siehe git log | 12 reale Vulkan-PNGs, SHA256 geprüft, 48/48 EditMode, 1/1 PlayMode vor Commit, reine Benchmark-Protokolltests | [Nachweis](docs/P00-04-EVIDENCE.md), Issue #10 | PR-CI offen. HDRP Nacht überbelichtet, Kalibrierung nötig; native Performance-Messung NOT RUN.

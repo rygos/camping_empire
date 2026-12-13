@@ -12,6 +12,7 @@
     "CampingEmpire.Core",
     "CampingEmpire.Application",
     "CampingEmpire.Infrastructure",
-    "CampingEmpire.RenderSpike.Editor"
+    "CampingEmpire.RenderSpike.Editor",
+    "CampingEmpire.RenderSpike.Benchmark"
   ]
 }
