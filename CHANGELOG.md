@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- P00-04: dedizierter nativer Development-Benchmark-Runner mit separater CPU/GPU-Zeit und Linux-DRM-Speichererfassung, Laufzeitqualifikation offen.
 - P00-04: reale URP/HDRP-Referenzaufnahmen in 1440p und Ultrawide, Capture-Provenienz und deterministisches Benchmark-Protokoll mit Tests.
 - P00-04: gemeinsame reproduzierbare Render-Referenzszene in URP/HDRP 17.7.0 und maschinenlesbarer Gleichheitsnachweis, keine Pipelineentscheidung.
 - P00-03: Betreiber-Automatisierung auf main nachgewiesen, tatsächliche Build-Provenienz erneut verifiziert, Hybrid-CI abgenommen.
