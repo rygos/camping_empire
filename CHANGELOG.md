@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- P01-03: Entity Registry mit fortsetzbaren IDs und ein versionierter Content-Katalog mit JSON- und ScriptableObject-Import, Referenzprüfung und kanonischem SHA-256-Hash.
 - P01-02: deterministische Command-Warteschlange mit Versions- und Doppelprüfung, atomaren Ressourcentransfers, Snapshots und Ereignisjournal ergänzt.
 - P01-01: Minutenuhr mit Kalender, Pause und 1×/2×/5×/10×, reproduzierbare Zufallsströme sowie fortsetzbare weltlokale IDs für den Simulationskern ergänzt.
 - P00-04: URP 17.7.0 nach nativem Vergleich als Produktionspipeline gewählt. Reservierte Messpuffer in vier kurzen nativen Läufen verifiziert. Betreiber-Sichtprüfung und Windows-Laufzeitabnahme offen.

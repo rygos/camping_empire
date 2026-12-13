@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Camping Empire Content Catalog v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "definitions"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "definitions": {
+      "type": "array",
+      "maxItems": 4096,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "version", "references"],
+        "properties": {
+          "id": { "$ref": "#/$defs/definitionId" },
+          "version": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+          "references": {
+            "type": "array",
+            "maxItems": 128,
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/definitionId" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "definitionId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,62}:[a-z0-9][a-z0-9._-]{0,62}(?![\\s\\S])"
+    }
+  }
+}

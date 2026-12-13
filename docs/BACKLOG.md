@@ -53,7 +53,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 **Tests und Abnahme:** Doppelcommand, stale revision, ungültige Ressource und absichtlicher Fehler ändern keinen Teilzustand; Reihenfolge stabil.
 
 ### P01-03 – Entity Registry und Content
-**Status:** TODO · **Größe:** M · **Abhängigkeiten:** P01-02
+**Status:** VERIFY · **Größe:** M · **Abhängigkeiten:** P01-02
 
 **Umsetzung:** IDs, Definitionen, Katalog, SO-Adapter, Konfigschema, Referenzprüfung.
 
