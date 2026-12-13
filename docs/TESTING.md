@@ -34,3 +34,7 @@ Die Betreiberentscheidung in DECISIONS.md ersetzt die Anforderung eines lizenzie
 
 ## ADR-011 – Plattformnachweise
 Linux ist primäre Testplattform. Windows-Cross-Builds bei plattformrelevanten Paketen und Gates verpflichtend. Native Windows-Tests bei fehlendem Host explizit NOT RUN; Nachweise je Issue nachholen. Keine Gleichsetzung von Wine, Cross-Build oder Editor-PlayMode mit nativem Windows. Nachfolgende Arbeit nach [ADR-011](adr/ADR-011-linux-first-windows-runtime-deferral.md) zulässig, kein Abnahmeverzicht.
+
+
+## Operational hybrid CI (P00-03)
+Protected main requires repository-validation, camping-empire/local-unity-editmode and camping-empire/local-unity-playmode on each reviewed PR head. After a squash merge, new SHA is distinct; repeat relevant checks for the new revision. Platform-affecting changes and gates require clean-source Linux and Windows builds and native Linux smoke; native Windows smoke deferred only under ADR-011. No false Windows status. For private local Unity jobs use fresh clones and installed package cache, not shared Library cache or artifacts from public PRs. Hosted jobs have no Unity license or binaries; local XML/log/build evidence is archived privately with hashes and fixed authenticated statuses. Manual equivalent evidence validation is permitted as documented; automated test bridge proven on 2b8c39e. The standalone build checker CLI is supplemental and its real local CLI invocation remains to be verified; actual build evidence independently validated.
