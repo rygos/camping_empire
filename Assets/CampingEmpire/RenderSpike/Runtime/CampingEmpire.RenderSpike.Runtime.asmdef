@@ -2,6 +2,7 @@
   "name": "CampingEmpire.RenderSpike.Runtime",
   "rootNamespace": "CampingEmpire.RenderSpike.Runtime",
   "references": [
-    "CampingEmpire.RenderSpike.Benchmark"
+    "CampingEmpire.RenderSpike.Benchmark",
+    "Unity.RenderPipelines.Core.Runtime"
   ]
 }

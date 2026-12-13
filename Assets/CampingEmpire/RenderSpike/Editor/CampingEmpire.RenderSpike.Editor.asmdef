@@ -4,5 +4,7 @@
   "includePlatforms": [
     "Editor"
   ],
-  "references": []
+  "references": [
+    "CampingEmpire.RenderSpike.Runtime"
+  ]
 }
