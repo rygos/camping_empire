@@ -37,11 +37,13 @@ Testpflicht: automatisiere alle deterministischen Kriterien; visuelle, physische
 ## P01 – Gate G01
 
 ### P01-01 – SimClock und RNG
-**Status:** TODO · **Größe:** M · **Abhängigkeiten:** P00-04
+**Status:** VERIFY · **Größe:** M · **Abhängigkeiten:** P00-04
 
 **Umsetzung:** Integer-Ticks, Kalender, Pause/Speed, Subsystem-RNG, deterministische IDs/Iteration.
 
 **Tests und Abnahme:** 30 Tage gleiche Hashes bei 1/2/5/10x; Pause tickt nicht; Monats-/Jahresgrenzen und Seed-Replay geprüft.
+
+Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection.md) dokumentiert.
 
 ### P01-02 – Commands und Transaktionen
 **Status:** TODO · **Größe:** M · **Abhängigkeiten:** P01-01

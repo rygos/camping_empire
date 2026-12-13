@@ -1,13 +1,13 @@
 # Status – 13.12.2026
 
-Konzept bestätigt. Unity-Projekt real erstellt. 80 Pakete TODO, P00-01 und P00-03 DONE, P00-02 und P00-04 VERIFY. G00–G13 offen.
+Konzept bestätigt. Unity-Projekt real erstellt. 79 Pakete TODO, P00-01 und P00-03 DONE, P00-02, P00-04 und P01-01 VERIFY. G00–G13 offen.
 
 | Feld | Wert |
 |---|---|
 | Branch / SHA | main (protected); Nachweis-Commit siehe git log |
 | Editor / Pipeline | 6000.7.0f1 (ea2b73bb28cf); URP 17.7.0 nach Betreiberfreigabe in ADR-012 |
-| Aktives Paket | P00-04 VERIFY; P00-02 VERIFY (ADR-011) |
-| Nächstes Paket | P01-01 SimClock und RNG (#38), vom Betreiber nach URP-Auswahl freigegeben |
+| Aktives Paket | P01-01 SimClock und RNG VERIFY (#38), vom Betreiber nach URP-Auswahl freigegeben |
+| Nächstes Paket | P01-02 Commands und Transaktionen nach Abnahme von P01-01 |
 | Blocker | G00 wartet auf Betreiber-Sichtprüfung und nativen Windows-Nachweis (ADR-011). Sporadische Unity-Exit-SIGSEGV/SIGILL dokumentiert. |
 | Letzte Abnahme | P00-03: 2b8c39e, CI 49044819538, automatisierte Status 61427711372 / 61427764564 grün; kein G00 |
 
@@ -79,3 +79,5 @@ Konzept bestätigt. Unity-Projekt real erstellt. 80 Pakete TODO, P00-01 und P00-
 - 13.12.2026 | P00-04n | IN_PROGRESS (#36) | Implementierungscommit siehe git log | GC-Spitze in allen sechs URP-Läufen bei CSV-Zeile 65539, Messpuffer vor Warmup reserviert, Wachstum macht Telemetrie unvollständig | Unity-Tests, neue Builds und native Wiederholungen offen.
 - 13.12.2026 | P00-04n | VERIFY (#36, PR #37) | 6ba1b95 | Python 52/52, EditMode 108/108 nach zwei Editor-Abstürzen, PlayMode 1/1, GitHub CI 49170286668 und 49170294124, vier Builds, vier kurze native Läufe mit 27751 Messframes ohne Pufferwachstum, 20/20 PNGs | [Nachweis und Befehle](docs/P00-04-GC-BUFFER.md). V3-Langzeitwiederholung auf Betreiberentscheidung ausgelassen, natives Windows NOT RUN.
 - 13.12.2026 | P00-04 | VERIFY (#7) | Betreiberfreigabe URP 17.7.0 und Fortsetzung mit P01-01 | [ADR-012](docs/adr/ADR-012-urp-selection.md), [native Vergleichsbasis](docs/P00-04-FULL-BENCHMARK.md) | Betreiber-Sichtprüfung und nativer Windows-Nachweis offen.
+- 13.12.2026 | P01-01 | VERIFY (#38) | Implementierungscommit siehe git log | Kalender, Echtzeitakkumulator, fünf Zufallsströme und weltlokale IDs implementiert | [Testplan und Nachweis](docs/P01-01-EVIDENCE.md), [ADR-013](docs/adr/ADR-013-simulation-time-and-random-state.md) | Weltanbindung folgt mit dem Simulationshost.
+- 13.12.2026 | P01-01 | VERIFY (#38, PR #39) | 5a2fdae | GitHub CI 49172692062 und 49172729479, Python 52/52, EditMode 120/120 nach Editor-Exit-Absturz, PlayMode 1/1, identischer 30-Tage-Hash bei 1×/2×/5×/10× | [Befehle und Nachweise](docs/P01-01-EVIDENCE.md) | PR #39 hängt an #37. Nächste ID P01-02.
