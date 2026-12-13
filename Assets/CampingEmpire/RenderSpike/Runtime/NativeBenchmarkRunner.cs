@@ -29,6 +29,7 @@ namespace CampingEmpire.RenderSpike.Runtime
         private ReferenceVegetation vegetation;
         private ReferenceWater water;
         private ReferenceOccupants occupants;
+        private ReferenceSanitary sanitary;
         private int segment = -1;
         private double start;
         private double previous;
@@ -106,6 +107,8 @@ namespace CampingEmpire.RenderSpike.Runtime
             public int detailedSurfaces, proceduralTextures;
             public string vegetationRevision;
             public int vegetationRenderers, vegetationVertices, vegetationTriangles, vegetationMaterials;
+            public string sanitaryRevision;
+            public int sanitaryRenderers, sanitaryVertices, sanitaryTriangles;
             public string waterRevision;
             public int waterRenderers, waterVertices, waterTriangles;
             public string occupantRevision;
@@ -162,6 +165,7 @@ namespace CampingEmpire.RenderSpike.Runtime
                 vegetation = new ReferenceVegetation(site);
                 water = new ReferenceWater(site);
                 occupants = new ReferenceOccupants(site);
+                sanitary = new ReferenceSanitary(site);
                 weather = new ReferenceWeather(site);
                 QualitySettings.vSyncCount = 0;
                 UnityEngine.Application.targetFrameRate = -1;
@@ -444,6 +448,8 @@ namespace CampingEmpire.RenderSpike.Runtime
                 occupantRevision = ReferenceOccupants.Revision, occupantRenderers = occupants.RendererCount,
                 occupantVertices = occupants.VertexCount, occupantTriangles = occupants.TriangleCount,
                 occupantMaterials = occupants.MaterialCount,
+                sanitaryRevision = ReferenceSanitary.Revision, sanitaryRenderers = sanitary.RendererCount,
+                sanitaryVertices = sanitary.VertexCount, sanitaryTriangles = sanitary.TriangleCount,
                 rainParticleSamples = rainParticleSamples, minimumRainParticles = rainParticleSamples > 0 ? minimumRainParticles : 0,
                 timingWindow = "wall frames fully within measurement; asynchronous native timings retrieved within window, boundary latency possible",
                 frameTimingEnabled = FrameTimingManager.IsFeatureEnabled(),
@@ -496,6 +502,7 @@ namespace CampingEmpire.RenderSpike.Runtime
             if (allocationRecorder.Valid) allocationRecorder.Dispose();
             if (harnessRecorder.Valid) harnessRecorder.Dispose();
             weather?.Dispose();
+            sanitary?.Dispose();
             occupants?.Dispose();
             water?.Dispose();
             vegetation?.Dispose();
