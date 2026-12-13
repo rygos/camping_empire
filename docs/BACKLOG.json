@@ -24,7 +24,7 @@
   {
     "id": "P00-03",
     "phase": "P00",
-    "status": "BLOCKED",
+    "status": "IN_PROGRESS",
     "size": "M",
     "dependencies": [
       "P00-02"

@@ -1,6 +1,6 @@
 # Backlog – ausführbare Arbeitspakete
 
-**84 initiale Arbeitspakete**, Status siehe jeweiliges Paket. Reihenfolge verbindlich, Abhängigkeiten sind Mindestvoraussetzungen; zusätzlich muss das vorherige Phasengate bestanden sein. Ein Paket = ein Issue; L-Pakete in kleinere Subissues mit eigenen Tests/Commits zerlegen, Eltern erst schließen wenn alle Kriterien erfüllt sind. Größen S/M/L sind relative Komplexität, keine Zeitangabe. Jede Zeile hat eine spezifische Abnahme; zusätzlich gilt AGENTS.md/Definition of Done.
+**84 initiale Arbeitspakete**, Status siehe jeweiliges Paket. Reihenfolge verbindlich, Abhängigkeiten sind Mindestvoraussetzungen; zusätzlich muss das vorherige Phasengate bestanden sein. Einzige plattformbezogene Ausnahme: [ADR-011](adr/ADR-011-linux-first-windows-runtime-deferral.md) erlaubt Folgearbeit bei ausschließlich verschobenen Windows-Hostnachweisen; keine DONE-Fiktion. Ein Paket = ein Issue; L-Pakete in kleinere Subissues mit eigenen Tests/Commits zerlegen, Eltern erst schließen wenn alle Kriterien erfüllt sind. Größen S/M/L sind relative Komplexität, keine Zeitangabe. Jede Zeile hat eine spezifische Abnahme; zusätzlich gilt AGENTS.md/Definition of Done.
 
 Testpflicht: automatisiere alle deterministischen Kriterien; visuelle, physische und Plattformkriterien zusätzlich mit realen Builds/Screenshots/Profiler-Messungen belegen. Falls eine Prüfung extern blockiert ist, Status BLOCKED/VERIFY, nie DONE.
 
@@ -21,7 +21,7 @@ Testpflicht: automatisiere alle deterministischen Kriterien; visuelle, physische
 **Tests und Abnahme:** Fresh clone importiert; Bootstrap lädt Menü/Welt, native Windows/Linux Smoke starten; Core referenziert Unity nicht.
 
 ### P00-03 – CI und Tests
-**Status:** BLOCKED · **Größe:** M · **Abhängigkeiten:** P00-02
+**Status:** IN_PROGRESS · **Größe:** M · **Abhängigkeiten:** P00-02
 
 **Umsetzung:** GitHub Actions Pflichtjobs, Lizenz/Runner, XML/Logs/Builds, Validator und Statusworkflow konfigurieren.
 

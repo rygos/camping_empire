@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 from local_unity import (
     CONTEXT, ORIGIN, EDITOR_WHITESPACE_FILES, check_checkout,
-    editor_environment, publish, remote_sha, require_clean,
+    editor_environment, publish, remote_sha, require_clean, PLAY_CONTEXT, test_command,
 )
 
 ROOT = Path(".")
@@ -84,6 +84,32 @@ class LocalUnityTests(unittest.TestCase):
         run.return_value = '{"id":42,"state":"pending","context":"' + CONTEXT + '"}'
         with self.assertRaises(ValueError):
             publish(ROOT, SHA, "success", "5 passed")
+
+    def test_editmode_is_headless(self):
+        cmd = test_command("EditMode", Path("results.xml"), Path("editor.log"))
+        self.assertIn("-nographics", cmd)
+        self.assertIn("EditMode", cmd)
+
+    def test_playmode_preserves_graphics(self):
+        cmd = test_command("PlayMode", Path("results.xml"), Path("editor.log"))
+        self.assertNotIn("-nographics", cmd)
+        self.assertIn("PlayMode", cmd)
+
+    def test_unknown_test_mode_rejected(self):
+        with self.assertRaises(ValueError):
+            test_command("Unknown", Path("results.xml"), Path("editor.log"))
+
+    @patch("local_unity.run")
+    def test_playmode_status_separate(self, run):
+        run.return_value = '{"id":42,"state":"success","context":"' + PLAY_CONTEXT + '"}'
+        self.assertEqual(publish(ROOT, SHA, "success", "1 passed", PLAY_CONTEXT), 42)
+        self.assertIn("context=" + PLAY_CONTEXT, run.call_args.args[0])
+
+    @patch("local_unity.run")
+    def test_unknown_context_rejected(self, run):
+        with self.assertRaises(ValueError):
+            publish(ROOT, SHA, "success", "1 passed", "arbitrary")
+        run.assert_not_called()
 
     @patch.dict(os.environ, {"HOME": "/home/test", "GH_TOKEN": "fixture",
                              "GITHUB_TOKEN": "fixture", "UNITY_LICENSE_SERIAL": "fixture"}, clear=True)

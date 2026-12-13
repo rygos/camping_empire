@@ -24,3 +24,7 @@ Marcel genehmigt öffentliches Repository und Push. CI wird zuerst eingerichtet.
 
 ## Betreiberentscheidung 13.12.2026 – Hybrid-CI
 Marcel wählt GitHub-hosted Repository-Prüfung plus lokale Unity-Tests mit vertrauenswürdigem Statusnachweis. Der nicht nutzbare Hosted-Unity-Job wird durch den authentifizierten, SHA-gebundenen lokalen Status `camping-empire/local-unity-editmode` ersetzt. Dieser ist ein Betreiber-Nachweis, keine unabhängige Hardware-Attestierung; Remote-Repository-Prüfung und lokale Unity-Prüfung sind beide erforderlich. Keine privaten Lizenzdaten in GitHub, kein Self-hosted Runner am öffentlichen Repository, keine automatisierte Ausführung fremder PRs. Die CI-Vorziehung bleibt auf unabhängige Infrastruktur begrenzt. PlayMode und native Build-/Smoke-Nachweise werden später nach demselben Prinzip ergänzt. P00-01 kann erst nach bestätigten Prüfungen der freigegebenen Variante DONE werden.
+
+
+## ADR-011 – Linux-first / verschobene Windows-Laufzeitnachweise
+Betreiberfreigabe 13.12.2026: [verbindliche Entscheidung](adr/ADR-011-linux-first-windows-runtime-deferral.md). Windows bleibt Pflichtziel; nur native Windows-Hostnachweise sind verschiebbar. Abhängigkeitserlaubnis bei sonst vollständig nachgewiesenen Kriterien, keine vorgetäuschte Abnahme. Keine Veröffentlichung vor vollständiger Windows-Abnahme.

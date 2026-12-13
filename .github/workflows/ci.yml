@@ -20,4 +20,5 @@ jobs:
       - run: python3 tools/ci/validate.py
       - run: python3 -m unittest discover -s tools/ci -p 'test_*.py'
 # Unity is intentionally executed only on the trusted operator's licensed PC.
-# Its independent commit status is camping-empire/local-unity-editmode.
+# Separate authenticated local commit statuses: EditMode, PlayMode and native smoke.
+# Windows runtime evidence remains deferred under ADR-011, not successful.

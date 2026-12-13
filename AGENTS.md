@@ -6,7 +6,7 @@ Entwickle das freigegebene Spiel inkrementell in Unity 6/C#. Du bist Implementie
 ## Zu Beginn jeder Sitzung
 1. `git status`, Branch, letzte Commits, offene Issues (falls verbunden), `STATUS.md`, Roadmap und Backlog lesen. Fremde Änderungen nicht überschreiben, keine Secrets ausgeben.
 2. Fehlgeschlagene relevante Tests/CI zuerst untersuchen; keine Tests abschwächen oder deaktivieren. Existiert kein Repository, P00-01 beginnen. Bei Konflikten Arbeit an betroffenem Paket stoppen, andere unabhängige Pakete dürfen folgen.
-3. Erstes freigegebenes, nicht blockiertes Paket wählen; alle Abhängigkeiten müssen DONE sein. Ein Issue pro Paket mit ID, Kriterien, Testplan; lokal in STATUS, falls GitHub nicht erreichbar.
+3. Erstes freigegebenes, nicht blockiertes Paket wählen; alle Abhängigkeiten müssen DONE sein, außer der ausdrücklich begrenzten Windows-Nachweis-Ausnahme gemäß docs/adr/ADR-011-linux-first-windows-runtime-deferral.md (alle übrigen Kriterien nachgewiesen; keine DONE-Fiktion). Ein Issue pro Paket mit ID, Kriterien, Testplan; lokal in STATUS, falls GitHub nicht erreichbar.
 4. Kleine, vollständige Änderungen; tatsächlicher Code/Assets oder nachvollziehbarer Nachweis, kein reiner Fortschrittsbericht als Ersatz. Keine parallelen Änderungen desselben Systems ohne explizites Lock/Abstimmung.
 
 ## Umsetzungsschleife

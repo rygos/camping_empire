@@ -30,3 +30,7 @@ Same seed+commands bei 1x/10x/headless: kanonischer Hash nach 30 Spieltagen iden
 
 ## Bestätigte Hybrid-CI-Ausnahme (13.12.2026)
 Die Betreiberentscheidung in DECISIONS.md ersetzt die Anforderung eines lizenzierten GitHub-hosted Unity-Editors durch zwei erforderliche Nachweise auf identischer SHA: gehosteter Repository-Check und authentifizierter lokaler Unity-Status. Lokal nur ausdrücklich geprüfte Origin-Commits ausführen; kein öffentlicher Desktop-Runner. Automatisierte Statusbrücke siehe P00-03-CI.md, vorübergehend dokumentierter manueller Nachweis mit identischen Prüfungen zulässig. Keine Rohlogs oder Lizenzdaten öffentlich. Die vollständigen PlayMode-, Plattform-, PR- und Gate-Kriterien bleiben unverändert.
+
+
+## ADR-011 – Plattformnachweise
+Linux ist primäre Testplattform. Windows-Cross-Builds bei plattformrelevanten Paketen und Gates verpflichtend. Native Windows-Tests bei fehlendem Host explizit NOT RUN; Nachweise je Issue nachholen. Keine Gleichsetzung von Wine, Cross-Build oder Editor-PlayMode mit nativem Windows. Nachfolgende Arbeit nach [ADR-011](adr/ADR-011-linux-first-windows-runtime-deferral.md) zulässig, kein Abnahmeverzicht.

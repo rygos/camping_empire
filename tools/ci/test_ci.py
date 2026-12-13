@@ -1,4 +1,6 @@
 import tempfile
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -36,6 +38,26 @@ class ReportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             with self.assertRaises(FileNotFoundError):
                 validate_report(Path(folder) / "missing.xml")
+
+    def test_failed_report_cli_exit_is_nonzero(self):
+        checker = Path(__file__).with_name("check_results.py")
+        with tempfile.TemporaryDirectory() as folder:
+            fixture = Path(folder) / "failed.xml"
+            fixture.write_text('<test-run result="Failed" total="1" passed="0" failed="1" skipped="0" inconclusive="0"><test-case result="Failed"/></test-run>')
+            process = subprocess.run([sys.executable, str(checker), str(fixture)],
+                                     capture_output=True, text=True, check=False)
+            self.assertEqual(process.returncode, 1)
+            self.assertIn("NUnit validation failed", process.stderr)
+
+    def test_passed_report_cli_exit_is_zero(self):
+        checker = Path(__file__).with_name("check_results.py")
+        with tempfile.TemporaryDirectory() as folder:
+            fixture = Path(folder) / "passed.xml"
+            fixture.write_text('<test-run result="Passed" total="1" passed="1" failed="0" skipped="0" inconclusive="0"><test-case result="Passed"/></test-run>')
+            process = subprocess.run([sys.executable, str(checker), str(fixture)],
+                                     capture_output=True, text=True, check=False)
+            self.assertEqual(process.returncode, 0)
+            self.assertIn("NUnit: 1 passed", process.stdout)
 
     def test_license_paths(self):
         for path in ("UnityEntitlementLicense.xml", "Secrets/account.json", "Assets/test.ulf", ".env"):

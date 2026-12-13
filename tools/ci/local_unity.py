@@ -21,12 +21,15 @@ from validate import PIN, REVISION
 REPOSITORY = "rygos/camping_empire"
 ORIGIN = "https://github.com/" + REPOSITORY + ".git"
 CONTEXT = "camping-empire/local-unity-editmode"
+PLAY_CONTEXT = "camping-empire/local-unity-playmode"
+MODES = {"EditMode": (CONTEXT, 5), "PlayMode": (PLAY_CONTEXT, 1)}
 REF = re.compile(r"refs/heads/[A-Za-z0-9][A-Za-z0-9._/-]*")
 SHA = re.compile(r"[0-9a-f]{40}")
 # Unity rewrites empty YAML scalar whitespace in these generated settings.
 EDITOR_WHITESPACE_FILES = frozenset({
     "ProjectSettings/ProjectAuditorSettings.asset",
     "ProjectSettings/ShaderGraphSettings.asset",
+    "ProjectSettings/ProjectSettings.asset",
     "Assets/Settings/UniversalRenderPipelineGlobalSettings.asset",
 })
 
@@ -57,16 +60,17 @@ def remote_sha(root, ref):
     return line[0]
 
 
-def publish(root, sha, state, description):
-    if not SHA.fullmatch(sha) or state not in {"pending", "success", "failure", "error"}:
+def publish(root, sha, state, description, context=CONTEXT):
+    if (not SHA.fullmatch(sha) or state not in {"pending", "success", "failure", "error"}
+            or context not in {CONTEXT, PLAY_CONTEXT}):
         raise ValueError("Invalid status")
     result = run(["gh", "api", "--method", "POST",
                   f"repos/{REPOSITORY}/statuses/{sha}",
-                  "-f", f"state={state}", "-f", f"context={CONTEXT}",
+                  "-f", f"state={state}", "-f", f"context={context}",
                   "-f", f"description={description}", "--jq",
                   "{id, state, context}"], root)
     status = json.loads(result)
-    if status["state"] != state or status["context"] != CONTEXT or not status["id"]:
+    if status["state"] != state or status["context"] != context or not status["id"]:
         raise ValueError("GitHub did not acknowledge the requested status")
     return status["id"]
 
@@ -95,11 +99,22 @@ def editor_environment():
     return {key: value for key, value in os.environ.items() if key in allowed}
 
 
+def test_command(mode, report, log):
+    if mode not in MODES:
+        raise ValueError("Unsupported test mode")
+    flags = ["-nographics"] if mode == "EditMode" else []
+    return ["unity", "test", ".", "--editor-version", PIN, "--mode", mode,
+            "--output", str(report), "--timeout", "1200", "--", *flags,
+            "-logFile", str(log)]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--publish", action="store_true", help="Publish status for reviewed origin branch")
     parser.add_argument("--ref", default="refs/heads/main")
+    parser.add_argument("--mode", choices=tuple(MODES), default="EditMode")
     args = parser.parse_args()
+    context, minimum = MODES[args.mode]
     root = Path(__file__).resolve().parents[2]
     require_clean(root)
     sha = git(root, "rev-parse", "HEAD")
@@ -110,15 +125,15 @@ def main():
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     evidence = root / "TestResults" / "local-ci" / sha / stamp
     evidence.mkdir(parents=True, exist_ok=False)
-    report = evidence / "edit.xml"
-    log = evidence / "edit.log"
-    summary = {"commit": sha, "context": CONTEXT, "editor": PIN,
+    report = evidence / "results.xml"
+    log = evidence / "editor.log"
+    summary = {"commit": sha, "context": context, "mode": args.mode, "editor": PIN,
                "revision": REVISION, "started_utc": stamp, "result": "error",
                "published": False}
     pending = False
     try:
         if args.publish:
-            summary["pending_status_id"] = publish(root, sha, "pending", f"Local Unity {PIN} EditMode running")
+            summary["pending_status_id"] = publish(root, sha, "pending", f"Local Unity {PIN} {args.mode} running", context)
             pending = True
         temp_root = root / "Temp"
         temp_root.mkdir(exist_ok=True)
@@ -132,9 +147,7 @@ def main():
                 raise ValueError("Unexpected project editor revision")
             summary["manifest_sha256"] = hashlib.sha256((checkout / "Packages/manifest.json").read_bytes()).hexdigest()
             summary["lock_sha256"] = hashlib.sha256((checkout / "Packages/packages-lock.json").read_bytes()).hexdigest()
-            command = ["unity", "test", ".", "--editor-version", PIN, "--mode", "EditMode",
-                       "--output", str(report), "--timeout", "1200", "--", "-nographics",
-                       "-logFile", str(log)]
+            command = test_command(args.mode, report, log)
             summary["command"] = command
             with (evidence / "cli.log").open("w") as stream:
                 proc = subprocess.run(command, cwd=checkout, env=editor_environment(),
@@ -143,8 +156,8 @@ def main():
             if proc.returncode:
                 raise ValueError("Unity process failed")
             count = validate_report(report)
-            if count < 5:
-                raise ValueError("Bootstrap regression: fewer than five tests")
+            if count < minimum:
+                raise ValueError("Fewer than the required minimum tests")
             if not log.is_file():
                 raise ValueError("Missing Unity editor log")
             log_text = log.read_text(errors="replace")
@@ -161,8 +174,8 @@ def main():
             require_clean(root)
             if git(root, "rev-parse", "HEAD") != sha or remote_sha(root, args.ref) != sha:
                 raise ValueError("Reviewed revision changed during test")
-            description = f"Local Unity {PIN}: {count}/{count} passed XML {summary['xml_sha256'][:16]}"
-            summary["status_id"] = publish(root, sha, "success", description)
+            description = f"Local Unity {PIN} {args.mode}: {count}/{count} passed XML {summary['xml_sha256'][:16]}"
+            summary["status_id"] = publish(root, sha, "success", description, context)
             summary["published"] = True
         summary["result"] = "passed"
         print(f"Local Unity {sha}: {count}/{count} passed")
@@ -171,7 +184,7 @@ def main():
         summary["result"] = "failed"
         if pending:
             try:
-                summary["status_id"] = publish(root, sha, "failure", "Local Unity verification failed; see private evidence")
+                summary["status_id"] = publish(root, sha, "failure", "Local Unity verification failed; see private evidence", context)
                 summary["published"] = True
             except (OSError, ValueError, KeyError, subprocess.SubprocessError):
                 summary["status_publication_failed"] = True

@@ -20,3 +20,6 @@ Keine Kalendertermine versprochen. Sequenzielle Gates, innerhalb einer Phase Abh
 | P13 | G13 Release Candidate / 1.0 | vollständige Akzeptanzmatrix, Builds, Lizenzen, manuelle Betreiberfreigabe |
 
 Pro Gate: alle Pflichtpakete der Phase DONE, bestehende Gates regressionsfrei, Nachweis in `docs/gates/Gxx.md` (Vorlage), offene Fehler klassifiziert, manuelle Abnahme explizit dokumentieren. P00/P05/P10/P11/P13 brauchen Betreiber-Spiel-/Sichtprüfung; übrige technische Gates können mit automatisierten Belegen geschlossen werden. Nicht blockierte Folgearbeit nur nach expliziter dokumentierter Ausnahme ohne Gate-Abhängigkeit, Gate bleibt offen. Bei rot gewordener CI Korrektur vor Features. Post-1.0 separat planen: Koop, mehrere Plätze/Kette, erweiterte Karteneditoren, Workshop, dynamische LLM-Dialoge (optional/offline), weitere Länder. Keine Arbeit daran auf Kosten der Kernmechaniken.
+
+
+ADR-011 (Betreiberfreigabe 13.12.2026): Windows-hostabhängige Nachweise dürfen bei fehlendem Host verschoben werden. Nachfolgearbeit erst bei erfüllten übrigen Kriterien, einschließlich sonstiger Gate- und Betreiberfreigaben. Betroffene Gates bleiben offen; Windows-Builds bleiben Pflicht, kein Release ohne Windows-Abnahme. Siehe [ADR-011](adr/ADR-011-linux-first-windows-runtime-deferral.md).
