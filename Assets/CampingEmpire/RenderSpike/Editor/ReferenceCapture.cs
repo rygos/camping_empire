@@ -83,6 +83,8 @@ namespace CampingEmpire.RenderSpike
             public string weatherRevision;
             public string surfaceRevision;
             public int detailedSurfaces, proceduralTextures;
+            public string vegetationRevision;
+            public int vegetationRenderers, vegetationVertices, vegetationTriangles, vegetationMaterials;
             public string editor;
             public string graphicsApi;
             public string gpu;
@@ -123,6 +125,7 @@ namespace CampingEmpire.RenderSpike
             ReferenceLighting lighting = null;
             ReferenceWeather weather = null;
             ReferenceSurfaceDetail detail = null;
+            ReferenceVegetation vegetation = null;
             try
             {
                 Scene scene = EditorSceneManager.OpenScene(ReferenceFixture.ScenePath, OpenSceneMode.Single);
@@ -140,6 +143,7 @@ namespace CampingEmpire.RenderSpike
                 lighting = new ReferenceLighting(pipelineName, sun, interior);
                 var site = scene.GetRootGameObjects().Single(o => o.name == "Reference Site").transform;
                 detail = new ReferenceSurfaceDetail(site, pipelineName);
+                vegetation = new ReferenceVegetation(site);
                 weather = new ReferenceWeather(site);
                 Directory.CreateDirectory(output);
                 File.WriteAllText(Path.Combine(output, "layout.txt"), snapshot, new UTF8Encoding(false));
@@ -166,6 +170,9 @@ namespace CampingEmpire.RenderSpike
                     weatherRevision = ReferenceWeather.Revision,
                     surfaceRevision = SurfacePattern.Revision, detailedSurfaces = detail.SurfaceCount,
                     proceduralTextures = detail.TextureCount,
+                    vegetationRevision = VegetationLayout.Revision, vegetationRenderers = vegetation.RendererCount,
+                    vegetationVertices = vegetation.VertexCount, vegetationTriangles = vegetation.TriangleCount,
+                    vegetationMaterials = vegetation.MaterialCount,
                     editor = UnityEngine.Application.unityVersion,
                     graphicsApi = SystemInfo.graphicsDeviceType.ToString(),
                     gpu = SystemInfo.graphicsDeviceName,
@@ -180,6 +187,7 @@ namespace CampingEmpire.RenderSpike
             finally
             {
                 weather?.Dispose();
+                vegetation?.Dispose();
                 detail?.Dispose();
                 lighting?.Dispose();
                 // Restore saved scenes from disk, discarding only transient capture modifications.
