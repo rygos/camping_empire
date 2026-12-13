@@ -36,7 +36,7 @@
   {
     "id": "P00-04",
     "phase": "P00",
-    "status": "IN_PROGRESS",
+    "status": "VERIFY",
     "size": "L",
     "dependencies": [
       "P00-03"
