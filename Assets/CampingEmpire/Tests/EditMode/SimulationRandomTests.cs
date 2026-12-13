@@ -23,8 +23,10 @@ namespace CampingEmpire.Tests
             var guests = SimulationRandom.ForSubsystem(417, RandomStreamId.GuestDemand);
             var referenceGuests = SimulationRandom.ForSubsystem(417, RandomStreamId.GuestDemand);
 
-            Assert.That(weather.NextUInt64(), Is.Not.EqualTo(guests.NextUInt64()));
-            Assert.That(weather.NextUInt64(), Is.Not.EqualTo(SimulationRandom.ForSubsystem(418, RandomStreamId.Weather).NextUInt64()));
+            ulong weatherFirst = weather.NextUInt64();
+            Assert.That(weatherFirst, Is.Not.EqualTo(guests.NextUInt64()));
+            Assert.That(weatherFirst, Is.Not.EqualTo(SimulationRandom.ForSubsystem(418, RandomStreamId.Weather).NextUInt64()));
+            weather.NextUInt64();
             referenceGuests.NextUInt64();
             var restored = SimulationRandom.Restore(guests.State);
             ulong expected = referenceGuests.NextUInt64();
