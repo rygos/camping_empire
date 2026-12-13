@@ -29,3 +29,6 @@ Konzept bestätigt. Unity-Projekt real erstellt, lokaler EditMode-Smoke 5/5 best
 
 
 - 13.12.2026 | ADR-011 | ACCEPTED | Betreiberfreigabe | Linux primär; Windows-Builds Pflicht, native Windows-Tests deferred/NOT RUN | [ADR](docs/adr/ADR-011-linux-first-windows-runtime-deferral.md) | P00-03 freigegeben, P00-02 bleibt VERIFY.
+
+
+- 13.12.2026 | P00-03 | IN_PROGRESS | e22f9ec | hosted CI 49043473241 success, 29/29 Python, Fresh Clone EditMode 23/23 / PlayMode 1/1, authenticated statuses 61427238459 / 61427239635 | [CI-Nachweis](docs/P00-03-CI.md) | PR #4 absichtlich fehlgeschlagene Fixture, Run 49043789703 rot wie erwartet. Fixture entfernt. Branchschutz und lokale Automatisierung offen. Windows-Laufzeitnachweise verschoben (ADR-011).
