@@ -88,6 +88,8 @@ namespace CampingEmpire.RenderSpike
             public int detailedSurfaces, proceduralTextures;
             public string vegetationRevision;
             public int vegetationRenderers, vegetationVertices, vegetationTriangles, vegetationMaterials;
+            public string sanitaryRevision;
+            public int sanitaryRenderers, sanitaryVertices, sanitaryTriangles;
             public string waterRevision;
             public int waterRenderers, waterVertices, waterTriangles;
             public string occupantRevision;
@@ -135,6 +137,7 @@ namespace CampingEmpire.RenderSpike
             ReferenceVegetation vegetation = null;
             ReferenceWater water = null;
             ReferenceOccupants occupants = null;
+            ReferenceSanitary sanitary = null;
             GameObject waterCamera = null, guestCamera = null, caravanCamera = null;
             try
             {
@@ -156,6 +159,7 @@ namespace CampingEmpire.RenderSpike
                 vegetation = new ReferenceVegetation(site);
                 water = new ReferenceWater(site);
                 occupants = new ReferenceOccupants(site);
+                sanitary = new ReferenceSanitary(site);
                 // Clone the pipeline-configured overview camera without changing saved anchors.
                 waterCamera = UnityEngine.Object.Instantiate(anchors.Find("Overview").gameObject, anchors);
                 waterCamera.name = "Water Detail";
@@ -206,6 +210,8 @@ namespace CampingEmpire.RenderSpike
                     occupantRevision = ReferenceOccupants.Revision, occupantRenderers = occupants.RendererCount,
                     occupantVertices = occupants.VertexCount, occupantTriangles = occupants.TriangleCount,
                     occupantMaterials = occupants.MaterialCount,
+                    sanitaryRevision = ReferenceSanitary.Revision, sanitaryRenderers = sanitary.RendererCount,
+                    sanitaryVertices = sanitary.VertexCount, sanitaryTriangles = sanitary.TriangleCount,
                     editor = UnityEngine.Application.unityVersion,
                     graphicsApi = SystemInfo.graphicsDeviceType.ToString(),
                     gpu = SystemInfo.graphicsDeviceName,
@@ -223,6 +229,7 @@ namespace CampingEmpire.RenderSpike
                 if (caravanCamera != null) UnityEngine.Object.DestroyImmediate(caravanCamera);
                 if (guestCamera != null) UnityEngine.Object.DestroyImmediate(guestCamera);
                 if (waterCamera != null) UnityEngine.Object.DestroyImmediate(waterCamera);
+                sanitary?.Dispose();
                 occupants?.Dispose();
                 water?.Dispose();
                 vegetation?.Dispose();

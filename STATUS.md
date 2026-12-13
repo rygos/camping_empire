@@ -7,7 +7,7 @@ Konzept bestätigt. Unity-Projekt real erstellt, lokaler EditMode-Smoke 5/5 best
 | Branch / SHA | main (protected); Nachweis-Commit siehe git log |
 | Editor / Pipeline | 6000.7.0f1 (ea2b73bb28cf); URP 17.7.0 vorläufig |
 | Aktives Paket | P00-04 IN_PROGRESS; P00-02 VERIFY (ADR-011) |
-| Nächstes Paket | P00-04i Gäste- und Wohnwagendetail, danach weitere Grafikqualität und volle Benchmarks; Windows-Nachweise nachholen gemäß ADR-011 |
+| Nächstes Paket | P00-04j Sanitärraumdetail, danach weitere Grafikqualität und volle Benchmarks; Windows-Nachweise nachholen gemäß ADR-011 |
 | Blocker | Windows-Laufzeitnachweis verschoben (ADR-011); lokales Python per MCP gesperrt, Betreiber-Automatisierung nachgewiesen; sporadische Unity-Exit-SIGSEGV/SIGILL dokumentiert |
 | Letzte Abnahme | P00-03: 2b8c39e, CI 49044819538, automatisierte Status 61427711372 / 61427764564 grün; kein G00 |
 
@@ -64,3 +64,5 @@ Konzept bestätigt. Unity-Projekt real erstellt, lokaler EditMode-Smoke 5/5 best
 - 13.12.2026 | P00-04h | IN_PROGRESS | Issue #22, Implementierungscommit siehe git log | 97/97 EditMode, 1/1 PlayMode, 24/24 Vulkan-PNGs verifiziert, 6321 Vertices und 12296 Dreiecke | Fresh Clone, Builds und native Qualifikation offen; statische Wasserreferenz, keine finale Wasserphysik.
 - 13.12.2026 | P00-04h | DONE (Subissue #22) | bd12cb5 -> 6174586 | PR #23, main CI 49149675713, 97/97 EditMode, 1/1 PlayMode, vier Builds, vier native Qualifikationen PASS, 30533 Frames | [Nachweis](docs/P00-04-EVIDENCE.md), kein G00.
 - 13.12.2026 | P00-04i | IN_PROGRESS | Issue #24, Implementierungscommit siehe git log | 99/99 EditMode, 1/1 PlayMode, 32/32 Vulkan-PNGs verifiziert, 12 Renderer, 77056 Vertices, 114792 Dreiecke | Fresh Clone, Builds und native Qualifikation offen; statische Referenzmodelle.
+- 13.12.2026 | P00-04i | DONE (Subissue #24) | e2d5354 -> 6d78a41 | PR #25, main CI 49152732237, 99/99 EditMode, 1/1 PlayMode, vier Builds, vier native Qualifikationen PASS, 29933 Frames | [Nachweis](docs/P00-04-EVIDENCE.md), kein G00.
+- 13.12.2026 | P00-04j | IN_PROGRESS | Issue #26, Implementierungscommit siehe git log | 101/101 EditMode, 1/1 PlayMode, 32/32 Vulkan-PNGs verifiziert, 6 Renderer, 2637 Vertices, 2928 Dreiecke | Fresh Clone, Builds und native Qualifikation offen; statische Referenzmodelle.
