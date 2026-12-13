@@ -1,13 +1,13 @@
 # Status – 13.12.2026
 
-Konzept bestätigt. Unity-Projekt real erstellt. 79 Pakete TODO, P00-01 und P00-03 DONE, P00-02, P00-04 und P01-01 VERIFY. G00–G13 offen.
+Konzept bestätigt. Unity-Projekt real erstellt. 78 Pakete TODO, P00-01 und P00-03 DONE, P00-02, P00-04, P01-01 und P01-02 VERIFY. G00–G13 offen.
 
 | Feld | Wert |
 |---|---|
 | Branch / SHA | main (protected); Nachweis-Commit siehe git log |
 | Editor / Pipeline | 6000.7.0f1 (ea2b73bb28cf); URP 17.7.0 nach Betreiberfreigabe in ADR-012 |
-| Aktives Paket | P01-01 SimClock und RNG VERIFY (#38), vom Betreiber nach URP-Auswahl freigegeben |
-| Nächstes Paket | P01-02 Commands und Transaktionen nach Abnahme von P01-01 |
+| Aktives Paket | P01-02 Commands und Transaktionen VERIFY (#40), Betreiberfreigabe zur Weiterentwicklung auf dem geprüften P01-01-Stand |
+| Nächstes Paket | P01-03 Entity Registry und Content nach Abnahme von P01-02 |
 | Blocker | G00 wartet auf Betreiber-Sichtprüfung und nativen Windows-Nachweis (ADR-011). Sporadische Unity-Exit-SIGSEGV/SIGILL dokumentiert. |
 | Letzte Abnahme | P00-03: 2b8c39e, CI 49044819538, automatisierte Status 61427711372 / 61427764564 grün; kein G00 |
 
@@ -81,3 +81,5 @@ Konzept bestätigt. Unity-Projekt real erstellt. 79 Pakete TODO, P00-01 und P00-
 - 13.12.2026 | P00-04 | VERIFY (#7) | Betreiberfreigabe URP 17.7.0 und Fortsetzung mit P01-01 | [ADR-012](docs/adr/ADR-012-urp-selection.md), [native Vergleichsbasis](docs/P00-04-FULL-BENCHMARK.md) | Betreiber-Sichtprüfung und nativer Windows-Nachweis offen.
 - 13.12.2026 | P01-01 | VERIFY (#38) | Implementierungscommit siehe git log | Kalender, Echtzeitakkumulator, fünf Zufallsströme und weltlokale IDs implementiert | [Testplan und Nachweis](docs/P01-01-EVIDENCE.md), [ADR-013](docs/adr/ADR-013-simulation-time-and-random-state.md) | Weltanbindung folgt mit dem Simulationshost.
 - 13.12.2026 | P01-01 | VERIFY (#38, PR #39) | 5a2fdae | GitHub CI 49172692062 und 49172729479, Python 52/52, EditMode 120/120 nach Editor-Exit-Absturz, PlayMode 1/1, identischer 30-Tage-Hash bei 1×/2×/5×/10× | [Befehle und Nachweise](docs/P01-01-EVIDENCE.md) | PR #39 hängt an #37. Nächste ID P01-02.
+- 13.12.2026 | P01-02 | VERIFY (#40) | Implementierungscommit siehe git log | Command-Reihenfolge, Versionsprüfung, Idempotenz, atomare Ressourcentransfers, Snapshots und Ereignisjournal | [Akzeptanz und Prüfablauf](docs/P01-02-EVIDENCE.md), [ADR-014](docs/adr/ADR-014-command-transactions.md) | Entwicklung auf geprüftem P01-01-Stand `c7115c4` fortgesetzt. G00 bleibt offen. Nächste ID P01-03.
+- 13.12.2026 | P01-02 | VERIFY (#40, PR #41) | `5879a00` | GitHub CI 49174421282 und 49174458542, Python 52/52, EditMode 134/134, PlayMode 1/1. Gezielte Störungen bestätigen Rollback- und Reihenfolgentests. | [Befehle und Nachweise](docs/P01-02-EVIDENCE.md) | PR #41 hängt an #39. Spielanbindung und Persistenz folgen in späteren Paketen. Nächste ID P01-03.

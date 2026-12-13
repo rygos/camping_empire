@@ -46,7 +46,7 @@ Testpflicht: automatisiere alle deterministischen Kriterien; visuelle, physische
 Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection.md) dokumentiert.
 
 ### P01-02 – Commands und Transaktionen
-**Status:** TODO · **Größe:** M · **Abhängigkeiten:** P01-01
+**Status:** VERIFY · **Größe:** M · **Abhängigkeiten:** P01-01
 
 **Umsetzung:** CommandQueue, Result/ErrorCode, Version, Idempotenz, EventJournal, Snapshots, Rollback.
 
