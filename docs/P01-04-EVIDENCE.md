@@ -80,3 +80,11 @@ Private CLI-Logs und Berichte bleiben im separaten Checkout unter
 `TestResults/cli-logs` und `TestResults/HeadlessScenarios`. Die Unity-
 Testberichte liegen unter `TestResults/local-ci/<SHA>/` im Hauptcheckout.
 Folgestände werden mit ihrer eigenen SHA geprüft. [Aktuelle PR-Prüfungen](https://github.com/rygos/camping_empire/pull/45/checks)
+
+Der Nachweiscommit `237d316265a413f6f3da5ac386cdf2d6b13fc3e6` bestand
+PlayMode 1/1 mit Exit 0, Status 61472644995. Der erste EditMode-Prozess
+schrieb 175/175 bestandene XML-Fälle und endete danach mit SIGSEGV, CLI-Exit
+6, Status 61472609571. Die Wiederholung bestand EditMode 175/175 mit Exit 0.
+XML-SHA-256 `2e43fc633bd7bb4b17f71a212874cd1627248f4ba1d756ed27201afe2dbecdf8`,
+Status 61473117142. Privater Bericht:
+`TestResults/local-ci/237d316265a413f6f3da5ac386cdf2d6b13fc3e6/20261213T233902017297Z`.
