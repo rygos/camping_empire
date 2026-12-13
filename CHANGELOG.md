@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- P00-03: getrennte EditMode-/PlayMode-Statusnachweise und reale PR-Negativprüfung mit fehlender Meta-Datei.
 - ADR-011: Linux primär; Windows-Builds verpflichtend; Windows-Laufzeitnachweise verschoben, Folgearbeit eng begrenzt freigegeben.
 - P00-02: nativer Linux-Development-Player erfolgreich getestet; Windows-Laufzeitabnahme mangels Host offen.
 - P00-02: Assembly-Grenzen, editorerzeugte Szenen, Offline-Menü, DE/EN-Einstellungen, native Buildprofile und Development-Smoke-Einstieg; Plattformabnahme offen.

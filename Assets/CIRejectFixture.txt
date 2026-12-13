@@ -1,1 +1,0 @@
-Intentional P00-03 CI negative fixture. Missing Unity metadata must fail repository validation. Never merge this fixture.
