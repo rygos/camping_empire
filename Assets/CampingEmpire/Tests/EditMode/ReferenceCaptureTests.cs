@@ -12,12 +12,14 @@ namespace CampingEmpire.Tests
         public void MatrixContainsUniqueMatchedCases()
         {
             var cases = ReferenceCapture.Cases().ToArray();
-            Assert.That(cases.Length, Is.EqualTo(12));
-            Assert.That(cases.Select(c => c.FileName).Distinct().Count(), Is.EqualTo(12));
+            Assert.That(cases.Length, Is.EqualTo(16));
+            Assert.That(cases.Select(c => c.FileName).Distinct().Count(), Is.EqualTo(16));
             foreach (int width in new[] { 2560, 3440 })
             {
                 var group = cases.Where(c => c.Width == width).ToArray();
-                Assert.That(group.Select(c => c.Name), Is.EquivalentTo(new[] { "day", "night", "interior", "pitch-dry", "pitch-rain", "water-detail" }));
+                Assert.That(group.Select(c => c.Name), Is.EquivalentTo(new[] { "day", "night", "interior", "pitch-dry", "pitch-rain", "water-detail", "guest-detail", "caravan-detail" }));
+                Assert.That(group.Single(c => c.Name == "guest-detail").CameraName, Is.EqualTo("Guest Detail"));
+                Assert.That(group.Single(c => c.Name == "caravan-detail").CameraName, Is.EqualTo("Caravan Detail"));
                 Assert.That(group.Single(c => c.Name == "water-detail").CameraName, Is.EqualTo("Water Detail"));
                 Assert.That(group.All(c => c.Height == 1440), Is.True);
                 Assert.That(group.Single(c => c.Night).Name, Is.EqualTo("night"));

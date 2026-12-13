@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- P00-04: Wasserreferenz nativ qualifiziert; statische Gäste- und Wohnwagendetails mit begrenztem Meshbudget, variierter Kleidung und neuen Detailkameras ergänzt.
 - P00-04: Vegetationsreferenz nativ qualifiziert; gemeinsame statische Wasserwellen-Geometrie und Wasser-Nahaufnahmen ergänzt.
 - P00-04: GC-Telemetrie nativ qualifiziert; reproduzierbare Vegetationsgeometrie mit begrenztem Meshbudget, Ästen und variierter Kronen-/Heckenpalette ergänzt.
 - P00-04: Wetterreferenz nativ qualifiziert; verwaltete GC-Frame-Allokationen und separate Harness-Telemetrie ergänzt, native Abnahme offen.
