@@ -104,7 +104,8 @@ namespace CampingEmpire.RenderSpike.Runtime
             public int width, height, repetition, warmupSeconds, measurementSeconds, vsyncCount, targetFrameRate;
             public float dynamicWidthScale, dynamicHeightScale;
             public string quality, timingWindow, drmDevice, lightingRevision, weatherRevision, routeRevision, surfaceRevision;
-            public int detailedSurfaces, proceduralTextures;
+            public string normalRevision;
+            public int detailedSurfaces, proceduralTextures, proceduralNormalTextures;
             public string vegetationRevision;
             public int vegetationRenderers, vegetationVertices, vegetationTriangles, vegetationMaterials;
             public string sanitaryRevision;
@@ -440,6 +441,7 @@ namespace CampingEmpire.RenderSpike.Runtime
                 lightingRevision = ReferenceLighting.Revision,
                 weatherRevision = ReferenceWeather.Revision, routeRevision = BenchmarkProtocol.RouteRevision,
                 surfaceRevision = SurfacePattern.Revision, detailedSurfaces = detail.SurfaceCount, proceduralTextures = detail.TextureCount,
+                normalRevision = SurfacePattern.NormalRevision, proceduralNormalTextures = detail.NormalTextureCount,
                 vegetationRevision = VegetationLayout.Revision, vegetationRenderers = vegetation.RendererCount,
                 vegetationVertices = vegetation.VertexCount, vegetationTriangles = vegetation.TriangleCount,
                 vegetationMaterials = vegetation.MaterialCount,

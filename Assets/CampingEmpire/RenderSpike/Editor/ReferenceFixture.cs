@@ -1,4 +1,7 @@
 using System;
+using System.IO;
+using System.Linq;
+using CampingEmpire.RenderSpike.Benchmark;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -34,6 +37,7 @@ namespace CampingEmpire.RenderSpike
                 AssetDatabase.CreateFolder(Root, "Generated");
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null)
             {
+                PrepareGroundNormalMaps();
                 Debug.Log("CE_REFERENCE_FIXTURE_EXISTS");
                 return;
             }
@@ -178,7 +182,104 @@ namespace CampingEmpire.RenderSpike
                 throw new InvalidOperationException("Could not save reference scene.");
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
+            PrepareGroundNormalMaps();
             Debug.Log("CE_REFERENCE_FIXTURE_READY " + pipelineName);
+        }
+
+        // The reference-only saved materials carry imported normal maps so that
+        // shader_feature variants are present at build time as well as in the editor.
+        // Runtime base-map and wet-material clones inherit the authored maps.
+        [MenuItem("Camping Empire/Render Spike/Prepare Ground Normal Maps")]
+        public static void PrepareGroundNormalMaps()
+        {
+            string pipeline = GraphicsSettings.currentRenderPipeline?.GetType().Name;
+            bool hd = pipeline == "HDRenderPipelineAsset";
+            if (!hd && pipeline != "UniversalRenderPipelineAsset")
+                throw new InvalidOperationException("Unsupported reference pipeline.");
+            string property = hd ? "_NormalMap" : "_BumpMap";
+            string scale = hd ? "_NormalScale" : "_BumpScale";
+            string shader = hd ? "HDRP/Lit" : "Universal Render Pipeline/Lit";
+            var kinds = new[] { SurfacePattern.Kind.Grass, SurfacePattern.Kind.Gravel, SurfacePattern.Kind.Road };
+            var materials = kinds.Select(kind => AssetDatabase.LoadAssetAtPath<Material>(Generated + "/" + kind + ".mat")).ToArray();
+            if (materials.Any(m => m == null || m.shader.name != shader ||
+                !m.HasProperty(property) || !m.HasProperty(scale) || (hd && !m.HasProperty("_NormalMapSpace"))))
+                throw new InvalidOperationException("Ground material palette or shader properties missing.");
+
+            for (int i = 0; i < kinds.Length; i++)
+            {
+                var kind = kinds[i];
+                string path = Generated + "/" + kind + "-normal-v1.png";
+                var pixels = new Color32[SurfacePattern.Size * SurfacePattern.Size];
+                for (int y = 0; y < SurfacePattern.Size; y++)
+                for (int x = 0; x < SurfacePattern.Size; x++)
+                {
+                    var n = SurfacePattern.NormalSample(kind, x, y);
+                    pixels[y * SurfacePattern.Size + x] = new Color32(n.R, n.G, n.B, 255);
+                }
+                string absolute = Path.Combine(Application.dataPath, path.Substring("Assets/".Length));
+                var buffer = new Texture2D(SurfacePattern.Size, SurfacePattern.Size, TextureFormat.RGBA32, false, true);
+                try
+                {
+                    if (File.Exists(absolute))
+                    {
+                        if (!ImageConversion.LoadImage(buffer, File.ReadAllBytes(absolute)) ||
+                            buffer.width != SurfacePattern.Size || buffer.height != SurfacePattern.Size ||
+                            !buffer.GetPixels32().SequenceEqual(pixels))
+                            throw new InvalidOperationException("Existing authored normal map differs: " + path);
+                    }
+                    else
+                    {
+                        buffer.SetPixels32(pixels);
+                        buffer.Apply(false, false);
+                        File.WriteAllBytes(absolute, buffer.EncodeToPNG());
+                        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+                    }
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(buffer);
+                }
+
+                var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (importer == null) throw new InvalidOperationException("Normal map import failed: " + path);
+                if (importer.textureType != TextureImporterType.NormalMap || importer.sRGBTexture ||
+                    importer.convertToNormalmap || importer.flipGreenChannel || !importer.mipmapEnabled ||
+                    importer.wrapMode != TextureWrapMode.Repeat || importer.filterMode != FilterMode.Trilinear ||
+                    importer.anisoLevel != 4 || importer.textureCompression != TextureImporterCompression.Uncompressed)
+                {
+                    importer.textureType = TextureImporterType.NormalMap;
+                    importer.sRGBTexture = false;
+                    importer.convertToNormalmap = false;
+                    importer.flipGreenChannel = false;
+                    importer.mipmapEnabled = true;
+                    importer.wrapMode = TextureWrapMode.Repeat;
+                    importer.filterMode = FilterMode.Trilinear;
+                    importer.anisoLevel = 4;
+                    importer.textureCompression = TextureImporterCompression.Uncompressed;
+                    importer.SaveAndReimport();
+                }
+                var map = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+                if (map == null || map.width != SurfacePattern.Size || map.height != SurfacePattern.Size || map.mipmapCount <= 1)
+                    throw new InvalidOperationException("Invalid imported normal map: " + path);
+
+                var material = materials[i];
+                if (material.GetTexture(property) != map || material.GetFloat(scale) != 1f ||
+                    !material.IsKeywordEnabled("_NORMALMAP") ||
+                    (hd && (!material.IsKeywordEnabled("_NORMALMAP_TANGENT_SPACE") || material.GetFloat("_NormalMapSpace") != 0f)))
+                {
+                    material.SetTexture(property, map);
+                    material.SetFloat(scale, 1f);
+                    material.EnableKeyword("_NORMALMAP");
+                    if (hd)
+                    {
+                        material.SetFloat("_NormalMapSpace", 0f);
+                        material.EnableKeyword("_NORMALMAP_TANGENT_SPACE");
+                    }
+                    EditorUtility.SetDirty(material);
+                }
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log("CE_REFERENCE_GROUND_NORMALS_READY " + pipeline + " " + SurfacePattern.NormalRevision + " " + kinds.Length);
         }
 
         private static Material MaterialFor(Shader shader, string name, Color color, float metal, float smooth)

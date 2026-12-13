@@ -7,6 +7,7 @@ namespace CampingEmpire.RenderSpike.Benchmark
     {
         public const int Size = 128;
         public const string Revision = "procedural-surface-v1";
+        public const string NormalRevision = "procedural-normal-v1";
         public enum Kind { Grass, Gravel, Road }
 
         public static byte Sample(Kind kind, int x, int y)
@@ -32,6 +33,39 @@ namespace CampingEmpire.RenderSpike.Benchmark
                     throw new ArgumentOutOfRangeException(nameof(kind));
             }
             return (byte)Math.Round(value * 255, MidpointRounding.AwayFromZero);
+        }
+
+        // Periodic central differences of a deterministic height proxy, encoded
+        // as a tangent-space RGB normal for Unity's normal-map importer.
+        public static (byte R, byte G, byte B) NormalSample(Kind kind, int x, int y)
+        {
+            x = Wrap(x, Size);
+            y = Wrap(y, Size);
+            double strength = kind == Kind.Grass ? 1.4 : kind == Kind.Gravel ? 2.4
+                : kind == Kind.Road ? .65 : throw new ArgumentOutOfRangeException(nameof(kind));
+            double nx = strength * (Height(kind, x - 1, y) - Height(kind, x + 1, y));
+            double ny = strength * (Height(kind, x, y - 1) - Height(kind, x, y + 1));
+            double length = Math.Sqrt(nx * nx + ny * ny + 1);
+            return (EncodeNormal(nx / length), EncodeNormal(ny / length), EncodeNormal(1 / length));
+        }
+
+        private static byte EncodeNormal(double value)
+            => (byte)Math.Round((value * .5 + .5) * 255, MidpointRounding.AwayFromZero);
+
+        private static double Height(Kind kind, int x, int y)
+        {
+            x = Wrap(x, Size);
+            y = Wrap(y, Size);
+            double fine = Hash01(x, y, 417);
+            double medium = Noise(x, y, 16, 1103);
+            double coarse = Noise(x, y, 4, 701);
+            switch (kind)
+            {
+                case Kind.Grass: return .16 * fine + .60 * medium + .24 * coarse;
+                case Kind.Gravel: return .70 * Pebble(x, y) + .20 * fine + .10 * coarse;
+                case Kind.Road: return .70 * fine + .30 * medium;
+                default: throw new ArgumentOutOfRangeException(nameof(kind));
+            }
         }
 
         private static double Noise(int x, int y, int cells, int seed)

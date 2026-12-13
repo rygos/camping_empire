@@ -13,3 +13,6 @@ Asset-Register vor Import: ID, Herkunft/URL, Autor, Version, Lizenztext/Beleg, z
 
 ## Abnahme
 Mensch prüft mindestens Tageslicht/Nacht, Innenräume, Regen, Schnee, Nahaufnahme, Gästeanimation, Pflegezustand, LOD-Wechsel, Fahrzeuginteraktion und Geräuschkulisse. Vergleichsvideos bei identischem Szenario, Profiling mit finaler Assetdichte. Keine Platzhalter, pinken Materialien, schwebenden Objekte, fehlenden Collider oder generischen Low-Poly-Assets im Release-Kerncontent. Lizenzregister vollständig. Der Coding-Agent kann Werkzeuge/Import/Graybox automatisieren; hochwertige Modelle und Animationen brauchen geeignete Quellen und ggf. externe Kunstproduktion. Fehlende Assets bleiben offene Kriterien, nicht stillschweigend ersetzt.
+
+### Entwicklungsreferenz: prozedurale Bodennormalmaps
+`Assets/CampingEmpire/RenderSpike/Generated/{Grass,Gravel,Road}-normal-v1.png`: original im Projekt aus `SurfacePattern.NormalSample` / `ReferenceFixture.PrepareGroundNormalMaps` erzeugt (procedural-normal-v1, Unity 6000.7.0f1), keine externen Vorlagen, keine Käufe, keine zusätzlichen Drittanbieter-Lizenzbedingungen. Reine Entwicklungsreferenz, keine finale Content-Abnahme.

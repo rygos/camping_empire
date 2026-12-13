@@ -12,6 +12,7 @@ namespace CampingEmpire.RenderSpike.Runtime
     {
         private readonly Dictionary<Material, Material> materials = new Dictionary<Material, Material>();
         private readonly List<Texture2D> textures = new List<Texture2D>();
+        private readonly HashSet<Texture2D> normalTextures = new HashSet<Texture2D>();
         private readonly List<(Renderer Renderer, Material Original)> surfaces =
             new List<(Renderer, Material)>();
         private bool disposed;
@@ -22,6 +23,8 @@ namespace CampingEmpire.RenderSpike.Runtime
             string property = pipeline == "UniversalRenderPipelineAsset" ? "_BaseMap"
                 : pipeline == "HDRenderPipelineAsset" ? "_BaseColorMap"
                 : throw new ArgumentException("Unsupported reference pipeline.", nameof(pipeline));
+            bool hd = pipeline == "HDRenderPipelineAsset";
+            string normalProperty = hd ? "_NormalMap" : "_BumpMap";
             try
             {
                 foreach (var renderer in site.GetComponentsInChildren<MeshRenderer>())
@@ -31,6 +34,13 @@ namespace CampingEmpire.RenderSpike.Runtime
                         continue;
                     if (!original.HasProperty(property))
                         throw new InvalidOperationException("Reference base map shader property missing: " + property);
+                    if (!original.HasProperty(normalProperty) ||
+                        !(original.GetTexture(normalProperty) is Texture2D normal) ||
+                        normal.width != SurfacePattern.Size || normal.height != SurfacePattern.Size ||
+                        normal.mipmapCount <= 1 || !original.IsKeywordEnabled("_NORMALMAP") ||
+                        (hd && !original.IsKeywordEnabled("_NORMALMAP_TANGENT_SPACE")))
+                        throw new InvalidOperationException("Reference normal map or shader variant missing: " + original.name);
+                    normalTextures.Add(normal);
                     if (!materials.TryGetValue(original, out var detail))
                     {
                         detail = new Material(original) { name = original.name };
@@ -54,11 +64,12 @@ namespace CampingEmpire.RenderSpike.Runtime
                         texture.Apply(true, true);
                         detail.SetTexture(property, texture);
                         detail.SetTextureScale(property, scale);
+                        detail.SetTextureScale(normalProperty, scale);
                     }
                     surfaces.Add((renderer, original));
                     renderer.sharedMaterial = detail;
                 }
-                if (materials.Count != 3 || surfaces.Count == 0)
+                if (materials.Count != 3 || normalTextures.Count != 3 || surfaces.Count == 0)
                     throw new InvalidOperationException("Reference ground palette incomplete.");
             }
             catch
@@ -70,6 +81,7 @@ namespace CampingEmpire.RenderSpike.Runtime
 
         public int SurfaceCount => surfaces.Count;
         public int TextureCount => textures.Count;
+        public int NormalTextureCount => normalTextures.Count;
 
         private static bool TryKind(string material, out SurfacePattern.Kind kind, out Vector2 scale)
         {
