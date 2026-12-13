@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- P00-03: Betreiber-Automatisierung auf main nachgewiesen, tatsächliche Build-Provenienz erneut verifiziert, Hybrid-CI abgenommen.
 - P00-03: geschützter main-Branch, erfolgreicher PR-Recovery-Nachweis und private Build-Provenienz-/Log-Prüfungen.
 - P00-03: getrennte EditMode-/PlayMode-Statusnachweise und reale PR-Negativprüfung mit fehlender Meta-Datei.
 - ADR-011: Linux primär; Windows-Builds verpflichtend; Windows-Laufzeitnachweise verschoben, Folgearbeit eng begrenzt freigegeben.
