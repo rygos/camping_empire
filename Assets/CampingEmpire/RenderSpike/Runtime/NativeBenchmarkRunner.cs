@@ -38,12 +38,13 @@ namespace CampingEmpire.RenderSpike.Runtime
         private ulong lastTiming;
         private bool running;
         private readonly FrameTiming[] timing = new FrameTiming[1];
-        private readonly List<double> frames = new List<double>(65536);
-        private readonly List<double> cpu = new List<double>(65536);
-        private readonly List<double> gpu = new List<double>(65536);
+        private readonly List<double> frames = new List<double>();
+        private readonly List<double> cpu = new List<double>();
+        private readonly List<double> gpu = new List<double>();
         private readonly List<(double Elapsed, int Segment, double Wall, ulong Timestamp, double Cpu, double Gpu,
             long? GcBytes, long? HarnessEvents, double HarnessMs)> frameRows =
-            new List<(double, int, double, ulong, double, double, long?, long?, double)>(65536);
+            new List<(double, int, double, ulong, double, double, long?, long?, double)>();
+        private int frameBufferInitialCapacity;
         private const int AllocationRecorderCapacity = 524288;
         private ProfilerRecorder allocationRecorder, harnessRecorder;
         private const int HarnessRecorderCapacity = 16384;
@@ -52,7 +53,7 @@ namespace CampingEmpire.RenderSpike.Runtime
         private long? harnessProbeBaseline, harnessProbeAllocated;
         private readonly BenchmarkProtocol.AllocationSeries gcAllocations = new BenchmarkProtocol.AllocationSeries();
         private readonly BenchmarkProtocol.AllocationSeries harnessAllocations = new BenchmarkProtocol.AllocationSeries();
-        private readonly List<double> harnessTimes = new List<double>(65536);
+        private readonly List<double> harnessTimes = new List<double>();
         private readonly List<string> memoryRows = new List<string>(128);
         private int memorySamples, rssSamples, driverSamples, allocatedSamples, residentSamples;
         private int uniqueTimingSamples, repeatedTimingSamples;
@@ -122,6 +123,8 @@ namespace CampingEmpire.RenderSpike.Runtime
             public TimingSummary wallFrame, cpuFrame, gpuFrame, harnessUpdate;
             public string allocationRevision, allocationWindow;
             public int allocationRecorderCapacity, allocationRecorderSamples, harnessRecorderCapacity;
+            public int frameBufferInitialCapacity, frameBufferFinalMaxCapacity;
+            public bool frameBufferGrowthDetected;
             public long harnessProbeBaselineEvents, harnessProbeAllocatedEvents;
             public bool allocationRecorderReady, harnessCounterReady;
             public AllocationSummary gcAllocatedInFrame;
@@ -218,6 +221,11 @@ namespace CampingEmpire.RenderSpike.Runtime
             }
             try
             {
+                // Reserve all measured-frame buffers outside the timed interval. Capture-only
+                // never allocates these backing arrays. Preserve all samples if a faster machine
+                // exceeds the reservation, but report that measurement as incomplete.
+                frameBufferInitialCapacity = options.FrameBufferCapacity;
+                frames.Capacity = cpu.Capacity = gpu.Capacity = harnessTimes.Capacity = frameRows.Capacity = frameBufferInitialCapacity;
                 // Non-wrapping counter: an unchanged count cannot masquerade as a
                 // new zero-allocation frame. Exhaustion is incomplete telemetry.
                 allocationRecorder = ProfilerRecorder.StartNew(ProfilerCategory.Memory,
@@ -555,6 +563,8 @@ namespace CampingEmpire.RenderSpike.Runtime
 
         private void Finish()
         {
+            int finalCapacity = Math.Max(Math.Max(frames.Capacity, cpu.Capacity),
+                Math.Max(Math.Max(gpu.Capacity, harnessTimes.Capacity), frameRows.Capacity));
             var result = new Summary
             {
                 qualification = options.Qualification ? "short-qualification-not-gate" : "full-duration-reference-proxy",
@@ -588,7 +598,10 @@ namespace CampingEmpire.RenderSpike.Runtime
                 routeSamples = routeSamples, routeComplete = routeSamples.All(n => n > 0),
                 memorySamples = memorySamples, drmDevice = ambiguousDrm ? "ambiguous" : drmDevice,
                 wallFrame = Describe(frames), cpuFrame = Describe(cpu), gpuFrame = Describe(gpu),
-                allocationRevision = "gc-frame-counter-v2-harness-events",
+                allocationRevision = "gc-frame-counter-v3-reserved-buffers",
+                frameBufferInitialCapacity = frameBufferInitialCapacity,
+                frameBufferFinalMaxCapacity = finalCapacity,
+                frameBufferGrowthDetected = finalCapacity > frameBufferInitialCapacity,
                 allocationWindow = "GC bytes from last completed frame, current Update main-thread GC.Alloc events and duration; no subtraction or scene-only claim",
                 allocationRecorderReady = allocationRecorderReady, harnessCounterReady = harnessCounterReady,
                 allocationRecorderCapacity = allocationRecorderReady ? allocationRecorder.Capacity : 0,
@@ -606,7 +619,7 @@ namespace CampingEmpire.RenderSpike.Runtime
             };
             // Qualification fails if the instrumentation cannot provide the requested series.
             // A partial report remains useful and is retained; missing data are not zero-duration samples.
-            result.telemetryComplete = result.frameTimingEnabled && result.routeComplete && frames.Count > 0 && rainParticleSamples == routeSamples[3] && minimumRainParticles > 0 &&
+            result.telemetryComplete = !result.frameBufferGrowthDetected && result.frameTimingEnabled && result.routeComplete && frames.Count > 0 && rainParticleSamples == routeSamples[3] && minimumRainParticles > 0 &&
                 result.dynamicWidthScale == 1f && result.dynamicHeightScale == 1f &&
                 cpu.Count >= frames.Count * .9 && gpu.Count >= frames.Count * .9 &&
                 rssSamples == memorySamples && memorySamples == options.MeasurementSeconds &&

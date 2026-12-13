@@ -7,7 +7,7 @@ Konzept bestätigt. Unity-Projekt real erstellt, lokaler EditMode-Smoke 5/5 best
 | Branch / SHA | main (protected); Nachweis-Commit siehe git log |
 | Editor / Pipeline | 6000.7.0f1 (ea2b73bb28cf); URP 17.7.0 vorläufig |
 | Aktives Paket | P00-04 IN_PROGRESS; P00-02 VERIFY (ADR-011) |
-| Nächstes Paket | P00-04m Langzeitmessungen ausgewertet (#34); danach visuelle Abnahme, GC-Spitzenanalyse und Betreiberentscheidung; Windows-Nachweise nachholen gemäß ADR-011 |
+| Nächstes Paket | P00-04n Messpufferkorrektur (#36); danach erneute native Langzeitmessung, visuelle Abnahme und Betreiberentscheidung; Windows-Nachweise nachholen gemäß ADR-011 |
 | Blocker | Windows-Laufzeitnachweis verschoben (ADR-011); lokales Python per MCP gesperrt, Betreiber-Automatisierung nachgewiesen; sporadische Unity-Exit-SIGSEGV/SIGILL dokumentiert |
 | Letzte Abnahme | P00-03: 2b8c39e, CI 49044819538, automatisierte Status 61427711372 / 61427764564 grün; kein G00 |
 
@@ -74,3 +74,6 @@ Konzept bestätigt. Unity-Projekt real erstellt, lokaler EditMode-Smoke 5/5 best
 - 13.12.2026 | P00-04l | DONE (Subissue #30) | 8e943dc -> ef26ea2 | PR #31, main CI 49163710946 success, 107/107 EditMode, 1/1 PlayMode, 49/49 Python, vier Builds, 1224 Dateihashes, 20/20 native PNGs | [Nachweis](docs/P00-04-EVIDENCE.md), kein G00.
 - 13.12.2026 | CI-Preflight | DONE (#32) | e96a7ea -> 5e0d559 | PR #33, main CI 49164812180 success, beide lokalen Unity-Status grün | keine Validierungsumgehung.
 - 13.12.2026 | P00-04m | VERIFY (#34) | Player 8e943dc | 12/12 volle native Messungen, 835303 Frames, 1440 Speichersamples, CSV unabhängig nachgerechnet, 36 Dateihashes | [Nachweis](docs/P00-04-FULL-BENCHMARK.md); PR-Nachweise, visuelle Abnahme und Pipelinewahl offen.
+
+- 13.12.2026 | P00-04m | DONE (Subissue #34) | 8068a73 -> 54edeb9 | PR #35, main CI 49170029911 success, EditMode 107/107, PlayMode 1/1 | Historischer v2-Messnachweis bleibt erhalten; GC-Pufferkorrektur in #36.
+- 13.12.2026 | P00-04n | IN_PROGRESS (#36) | Implementierungscommit siehe git log | GC-Spitze in allen sechs URP-Läufen bei CSV-Zeile 65539, Messpuffer vor Warmup reserviert, Wachstum macht Telemetrie unvollständig | Unity-Tests, neue Builds und native Wiederholungen offen.

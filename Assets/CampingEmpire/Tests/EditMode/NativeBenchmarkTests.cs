@@ -31,6 +31,18 @@ namespace CampingEmpire.Tests
         }
 
         [Test]
+        public void FrameBufferReservationCoversFullRunsAndIsAbsentForCaptureOnly()
+        {
+            var full = BenchmarkRunOptions.Parse(Args());
+            var shortRun = BenchmarkRunOptions.Parse(Args().Concat(new[] { "--ce-qualification" }).ToArray());
+            var capture = BenchmarkRunOptions.Parse(Args().Concat(new[] { "--ce-capture-only" }).ToArray());
+            Assert.That(full.FrameBufferCapacity, Is.EqualTo(262144));
+            Assert.That(full.FrameBufferCapacity, Is.GreaterThan(111518));
+            Assert.That(shortRun.FrameBufferCapacity, Is.EqualTo(65536));
+            Assert.That(capture.FrameBufferCapacity, Is.Zero);
+        }
+
+        [Test]
         public void CaptureOnlyHasFixedCasesAndNoMeasurementWindow()
         {
             var capture = BenchmarkRunOptions.Parse(Args().Concat(new[] { "--ce-capture-only" }).ToArray());
