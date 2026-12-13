@@ -5,6 +5,7 @@
     "Editor"
   ],
   "references": [
-    "CampingEmpire.RenderSpike.Runtime"
+    "CampingEmpire.RenderSpike.Runtime",
+    "CampingEmpire.RenderSpike.Benchmark"
   ]
 }

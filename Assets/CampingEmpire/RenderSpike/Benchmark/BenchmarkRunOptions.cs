@@ -41,7 +41,7 @@ namespace CampingEmpire.RenderSpike.Benchmark
                 return BenchmarkProtocol.RouteSegment(elapsed);
             if (double.IsNaN(elapsed) || double.IsInfinity(elapsed) || elapsed < 0)
                 throw new ArgumentOutOfRangeException(nameof(elapsed));
-            return (int)(elapsed % 6d / 2d);
+            return (int)(elapsed % 6d / (6d / BenchmarkProtocol.SegmentCount));
         }
 
         private static string Value(string[] args, string key)

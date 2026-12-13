@@ -12,16 +12,17 @@ namespace CampingEmpire.Tests
         public void MatrixContainsUniqueMatchedCases()
         {
             var cases = ReferenceCapture.Cases().ToArray();
-            Assert.That(cases.Length, Is.EqualTo(6));
-            Assert.That(cases.Select(c => c.FileName).Distinct().Count(), Is.EqualTo(6));
+            Assert.That(cases.Length, Is.EqualTo(10));
+            Assert.That(cases.Select(c => c.FileName).Distinct().Count(), Is.EqualTo(10));
             foreach (int width in new[] { 2560, 3440 })
             {
                 var group = cases.Where(c => c.Width == width).ToArray();
-                Assert.That(group.Select(c => c.Name), Is.EquivalentTo(new[] { "day", "night", "interior" }));
+                Assert.That(group.Select(c => c.Name), Is.EquivalentTo(new[] { "day", "night", "interior", "pitch-dry", "pitch-rain" }));
                 Assert.That(group.All(c => c.Height == 1440), Is.True);
                 Assert.That(group.Single(c => c.Night).Name, Is.EqualTo("night"));
                 Assert.That(group.Single(c => c.Name == "interior").CameraName, Is.EqualTo("Interior"));
-                Assert.That(group.Where(c => c.Name != "interior").All(c => c.CameraName == "Overview"), Is.True);
+                Assert.That(group.Where(c => c.Name.StartsWith("pitch-", StringComparison.Ordinal)).All(c => c.CameraName == "Pitch Eye Level"), Is.True);
+                Assert.That(group.Where(c => c.Name == "day" || c.Name == "night").All(c => c.CameraName == "Overview"), Is.True);
             }
         }
 

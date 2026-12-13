@@ -23,6 +23,8 @@ namespace CampingEmpire.RenderSpike.Runtime
         private string output;
         private Camera[] cameras;
         private ReferenceLighting lighting;
+        private ReferenceWeather weather;
+        private ReferenceSurfaceDetail detail;
         private int segment = -1;
         private double start;
         private double previous;
@@ -37,7 +39,8 @@ namespace CampingEmpire.RenderSpike.Runtime
         private readonly List<string> memoryRows = new List<string>(128);
         private int memorySamples, rssSamples, driverSamples, allocatedSamples, residentSamples;
         private int uniqueTimingSamples, repeatedTimingSamples;
-        private readonly int[] routeSamples = new int[3];
+        private int rainParticleSamples, minimumRainParticles = int.MaxValue;
+        private readonly int[] routeSamples = new int[BenchmarkProtocol.SegmentCount];
         private long peakRss, peakUnityDriver, peakDrmAllocated, peakDrmResident;
         private string drmDevice = "";
         private bool ambiguousDrm;
@@ -66,10 +69,12 @@ namespace CampingEmpire.RenderSpike.Runtime
             public string editor, pipeline, graphicsApi, driver, gpu, cpuModel, os;
             public int width, height, repetition, warmupSeconds, measurementSeconds, vsyncCount, targetFrameRate;
             public float dynamicWidthScale, dynamicHeightScale;
-            public string quality, timingWindow, drmDevice, lightingRevision;
+            public string quality, timingWindow, drmDevice, lightingRevision, weatherRevision, routeRevision, surfaceRevision;
+            public int detailedSurfaces, proceduralTextures;
             public bool frameTimingEnabled, routeComplete, telemetryComplete;
             public int uniqueTimingSamples, repeatedTimingSamples, memorySamples;
             public int[] routeSamples;
+            public int rainParticleSamples, minimumRainParticles;
             public TimingSummary wallFrame, cpuFrame, gpuFrame;
             public MemorySummary residentRam, unityGraphicsDriverAllocation, drmVramAllocated, drmVramResident;
         }
@@ -107,6 +112,9 @@ namespace CampingEmpire.RenderSpike.Runtime
                 if (SystemInfo.graphicsDeviceType != GraphicsDeviceType.Vulkan || GraphicsSettings.currentRenderPipeline == null)
                     throw new InvalidOperationException("Vulkan graphics device and SRP required.");
                 lighting = new ReferenceLighting(GraphicsSettings.currentRenderPipeline.GetType().Name, sun, interior);
+                var site = scene.GetRootGameObjects().Single(o => o.name == "Reference Site").transform;
+                detail = new ReferenceSurfaceDetail(site, GraphicsSettings.currentRenderPipeline.GetType().Name);
+                weather = new ReferenceWeather(site);
                 QualitySettings.vSyncCount = 0;
                 UnityEngine.Application.targetFrameRate = -1;
                 UnityEngine.Application.runInBackground = true;
@@ -179,6 +187,11 @@ namespace CampingEmpire.RenderSpike.Runtime
                 {
                     frames.Add(wallMs);
                     routeSamples[segment]++;
+                    if (segment == 3)
+                    {
+                        rainParticleSamples++;
+                        minimumRainParticles = Math.Min(minimumRainParticles, weather.ParticleCount);
+                    }
                     if (fresh)
                     {
                         uniqueTimingSamples++;
@@ -207,10 +220,11 @@ namespace CampingEmpire.RenderSpike.Runtime
             if (segment == next)
                 return;
             segment = next;
-            var selected = next == 2 ? cameras[2] : cameras[0];
+            var selected = next == 2 ? cameras[2] : next == 3 ? cameras[1] : cameras[0];
             foreach (var camera in cameras)
                 camera.enabled = camera == selected;
-            lighting.Apply(next, selected);
+            lighting.Apply(next == 3 ? 0 : next, selected);
+            weather.SetRain(next == 3, true);
         }
 
         private void SampleMemory(double elapsed)
@@ -287,6 +301,9 @@ namespace CampingEmpire.RenderSpike.Runtime
                 dynamicWidthScale = ScalableBufferManager.widthScaleFactor, dynamicHeightScale = ScalableBufferManager.heightScaleFactor,
                 quality = QualitySettings.names[QualitySettings.GetQualityLevel()],
                 lightingRevision = ReferenceLighting.Revision,
+                weatherRevision = ReferenceWeather.Revision, routeRevision = BenchmarkProtocol.RouteRevision,
+                surfaceRevision = SurfacePattern.Revision, detailedSurfaces = detail.SurfaceCount, proceduralTextures = detail.TextureCount,
+                rainParticleSamples = rainParticleSamples, minimumRainParticles = rainParticleSamples > 0 ? minimumRainParticles : 0,
                 timingWindow = "wall frames fully within measurement; asynchronous native timings retrieved within window, boundary latency possible",
                 frameTimingEnabled = FrameTimingManager.IsFeatureEnabled(),
                 uniqueTimingSamples = uniqueTimingSamples, repeatedTimingSamples = repeatedTimingSamples,
@@ -300,7 +317,7 @@ namespace CampingEmpire.RenderSpike.Runtime
             };
             // Qualification fails if the instrumentation cannot provide the requested series.
             // A partial report remains useful and is retained; missing data are not zero-duration samples.
-            result.telemetryComplete = result.frameTimingEnabled && result.routeComplete && frames.Count > 0 &&
+            result.telemetryComplete = result.frameTimingEnabled && result.routeComplete && frames.Count > 0 && rainParticleSamples == routeSamples[3] && minimumRainParticles > 0 &&
                 result.dynamicWidthScale == 1f && result.dynamicHeightScale == 1f &&
                 cpu.Count >= frames.Count * .9 && gpu.Count >= frames.Count * .9 &&
                 rssSamples == memorySamples && memorySamples == options.MeasurementSeconds &&
@@ -317,7 +334,12 @@ namespace CampingEmpire.RenderSpike.Runtime
             UnityEngine.Application.Quit(result.telemetryComplete ? 0 : 2);
         }
 
-        private void OnDestroy() => lighting?.Dispose();
+        private void OnDestroy()
+        {
+            weather?.Dispose();
+            detail?.Dispose();
+            lighting?.Dispose();
+        }
 
         private static TimingSummary Describe(List<double> values)
         {

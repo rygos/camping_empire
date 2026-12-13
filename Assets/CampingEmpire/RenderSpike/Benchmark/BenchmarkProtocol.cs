@@ -11,6 +11,8 @@ namespace CampingEmpire.RenderSpike.Benchmark
         public const int MeasurementSeconds = 120;
         public const int Repetitions = 3;
         public const int RouteSeconds = 60;
+        public const int SegmentCount = 4;
+        public const string RouteRevision = "day-night-interior-rain-v1";
         public const int Seed = 417;
 
         public readonly struct Run
@@ -50,7 +52,7 @@ namespace CampingEmpire.RenderSpike.Benchmark
         {
             if (double.IsNaN(elapsedSeconds) || double.IsInfinity(elapsedSeconds) || elapsedSeconds < 0)
                 throw new ArgumentOutOfRangeException(nameof(elapsedSeconds));
-            return (int)(elapsedSeconds % RouteSeconds / 20d);
+            return (int)(elapsedSeconds % RouteSeconds / (RouteSeconds / (double)SegmentCount));
         }
 
         public readonly struct Distribution

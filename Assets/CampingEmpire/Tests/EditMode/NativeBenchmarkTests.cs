@@ -23,8 +23,9 @@ namespace CampingEmpire.Tests
             Assert.That(shortRun.IsMeasurementTime(5.99), Is.False);
             Assert.That(shortRun.IsMeasurementTime(6), Is.True);
             Assert.That(shortRun.IsMeasurementTime(18), Is.False);
-            Assert.That(shortRun.RouteSegment(2), Is.EqualTo(1));
-            Assert.That(shortRun.RouteSegment(4), Is.EqualTo(2));
+            Assert.That(shortRun.RouteSegment(1.5), Is.EqualTo(1));
+            Assert.That(shortRun.RouteSegment(3), Is.EqualTo(2));
+            Assert.That(shortRun.RouteSegment(4.5), Is.EqualTo(3));
             Assert.That(shortRun.RouteSegment(6), Is.EqualTo(0));
         }
 
