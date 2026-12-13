@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using CampingEmpire.RenderSpike.Benchmark;
 using NUnit.Framework;
+using Unity.Profiling;
 
 namespace CampingEmpire.Tests
 {
@@ -87,6 +88,43 @@ namespace CampingEmpire.Tests
         [TestCase(0, 1, 0, false)]
         public void AllocationRecorderFreshnessFailsClosed(int previous, int current, int capacity, bool expected)
             => Assert.That(BenchmarkProtocol.IsFreshAllocationSample(previous, current, capacity), Is.EqualTo(expected));
+
+        [TestCase(0, 10, 0)]
+        [TestCase(3, 10, 3)]
+        [TestCase(9, 10, 9)]
+        public void BoundedAllocationEventCountAcceptsZeroAndExactCounts(int count, int capacity, int expected)
+            => Assert.That(BenchmarkProtocol.BoundedEventCount(count, capacity), Is.EqualTo(expected));
+
+        [TestCase(-1, 10)]
+        [TestCase(10, 10)]
+        [TestCase(11, 10)]
+        [TestCase(0, 0)]
+        public void BoundedAllocationEventCountRejectsInvalidOrSaturatedSamples(int count, int capacity)
+            => Assert.That(BenchmarkProtocol.BoundedEventCount(count, capacity), Is.Null);
+
+        [Test]
+        public void UnityCurrentThreadAllocationRecorderDetectsKnownAllocation()
+        {
+            using var recorder = ProfilerRecorder.StartNew(ProfilerCategory.Internal,
+                "GC.Alloc", 1024, ProfilerRecorderOptions.StartImmediately |
+                ProfilerRecorderOptions.CollectOnlyOnCurrentThread);
+            Assert.That(recorder.Valid, Is.True);
+            recorder.Reset();
+            recorder.Start();
+            recorder.Stop();
+            recorder.Reset();
+            recorder.Start();
+            recorder.Stop();
+            int baseline = recorder.Count;
+            recorder.Reset();
+            recorder.Start();
+            var probe = new byte[4096];
+            GC.KeepAlive(probe);
+            recorder.Stop();
+            int allocated = recorder.Count;
+            Assert.That(allocated, Is.GreaterThan(baseline));
+            Assert.That(allocated, Is.LessThan(recorder.Capacity));
+        }
 
         private static string Client(string id, string device, string fields)
             => "drm-driver: amdgpu\ndrm-pdev: " + device + "\ndrm-client-id: " + id + "\n" + fields;

@@ -98,6 +98,11 @@ namespace CampingEmpire.RenderSpike.Benchmark
             }
         }
 
+        // A full recorder cannot prove that there were no additional events.
+        // Zero is valid only after the actual recorder passed its positive probe.
+        public static long? BoundedEventCount(int count, int capacity)
+            => capacity > 0 && count >= 0 && count < capacity ? (long?)count : null;
+
         // A non-wrapping recorder makes freshness explicit. Skip a gap rather than
         // attach a stale or ambiguous sample to a wall-frame observation.
         public static bool IsFreshAllocationSample(int previousCount, int currentCount, int capacity)

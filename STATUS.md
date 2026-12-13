@@ -57,4 +57,5 @@ Konzept bestätigt. Unity-Projekt real erstellt, lokaler EditMode-Smoke 5/5 best
 
 - 13.12.2026 | P00-04d | DONE (Subissue #14) | bca4958 -> 0a7e495 | PR #15, main 49053646035 success, vier neue Builds und vier native Linux-Messqualifikationen Betreiber/CSV verifiziert | Keine finale Pipelinewahl, Windows runtime verschoben.
 - 13.12.2026 | P00-04e | DONE (Subissue #16) | 3f5c594 -> b822961 | PR #17, main 49056297177 success, vier neue Builds und vier native Linux-Messqualifikationen verifiziert | Keine finale Pipelinewahl, Windows runtime verschoben.
-- 13.12.2026 | P00-04f | IN_PROGRESS | Implementierungscommit siehe git log | 82/82 EditMode, 1/1 PlayMode vor Commit | Issue #18, native GC-/Harness-Telemetrie und Build-/PR-Nachweise offen.
+- 13.12.2026 | P00-04f | IN_PROGRESS | ebbdebc | PR #19, 82/82 EditMode (retry), 1/1 PlayMode, vier Builds, vier native Qualifikationen INCOMPLETE (GC-Bytes vollständig, Mono-Harness-Byteprobe fehlgeschlagen) | Issue #18.
+- 13.12.2026 | P00-04f | IN_PROGRESS | Korrektur siehe git log | 90/90 EditMode, 1/1 PlayMode vor Commit | Unity GC.Alloc-Ereigniszähler ersetzt nicht verfügbare Harness-Bytezählung; native v2-Abnahme offen.
