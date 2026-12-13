@@ -35,6 +35,30 @@ EDITOR_WHITESPACE_FILES = frozenset({
 })
 
 
+PREFLIGHT_REASONS = {
+    "dirty": "Commit or remove tracked/untracked changes first.",
+    "ref": "Use a reviewed refs/heads/... branch, not a PR ref.",
+    "origin": "Origin does not match the canonical repository.",
+    "remote": "Cannot establish exact remote revision.",
+    "head": "Invalid HEAD.",
+    "mismatch": "HEAD differs from the remote branch tip. Review the commit and specify --ref refs/heads/<branch>.",
+}
+
+
+class PreflightError(ValueError):
+    def __init__(self, reason):
+        super().__init__(reason)
+        self.reason = reason
+
+
+def preflight_error_message(exc):
+    # Only emit fixed messages. Subprocess errors and arbitrary exception
+    # strings can contain credentials, paths or sensitive remote output.
+    if isinstance(exc, PreflightError):
+        return PREFLIGHT_REASONS.get(exc.reason, "Unknown preflight check.")
+    return type(exc).__name__
+
+
 def run(args, cwd, **kwargs):
     output = subprocess.run(args, cwd=cwd, check=True, text=True,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, **kwargs).stdout
@@ -47,17 +71,17 @@ def git(root, *args):
 
 def require_clean(root):
     if git(root, "status", "--porcelain", "--untracked-files=all"):
-        raise ValueError("Commit or remove tracked/untracked changes first")
+        raise PreflightError("dirty")
 
 
 def remote_sha(root, ref):
     if not REF.fullmatch(ref):
-        raise ValueError("Only a reviewed origin branch is allowed")
+        raise PreflightError("ref")
     if git(root, "remote", "get-url", "origin") != ORIGIN:
-        raise ValueError("Unexpected origin URL")
+        raise PreflightError("origin")
     line = git(root, "ls-remote", "--exit-code", "origin", ref).split()
     if len(line) != 2 or line[1] != ref or not SHA.fullmatch(line[0]):
-        raise ValueError("Cannot establish exact remote revision")
+        raise PreflightError("remote")
     return line[0]
 
 
@@ -120,9 +144,9 @@ def main():
     require_clean(root)
     sha = git(root, "rev-parse", "HEAD")
     if not SHA.fullmatch(sha):
-        raise ValueError("Invalid HEAD")
+        raise PreflightError("head")
     if args.publish and remote_sha(root, args.ref) != sha:
-        raise ValueError("HEAD is not the reviewed remote branch tip")
+        raise PreflightError("mismatch")
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     evidence = root / "TestResults" / "local-ci" / sha / stamp
     evidence.mkdir(parents=True, exist_ok=False)
@@ -203,5 +227,5 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
-        print(f"Preflight failed: {type(exc).__name__}", file=sys.stderr)
+        print(f"Preflight failed: {preflight_error_message(exc)}", file=sys.stderr)
         sys.exit(1)

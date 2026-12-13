@@ -7,7 +7,7 @@ Konzept bestätigt. Unity-Projekt real erstellt, lokaler EditMode-Smoke 5/5 best
 | Branch / SHA | main (protected); Nachweis-Commit siehe git log |
 | Editor / Pipeline | 6000.7.0f1 (ea2b73bb28cf); URP 17.7.0 vorläufig |
 | Aktives Paket | P00-04 IN_PROGRESS; P00-02 VERIFY (ADR-011) |
-| Nächstes Paket | P00-04l native Framebuffer-Bildnachweise, danach weitere Grafikqualität und volle Benchmarks; Windows-Nachweise nachholen gemäß ADR-011 |
+| Nächstes Paket | CI-Preflight-Diagnostik (#32), danach weitere Grafikqualität und volle Benchmarks; Windows-Nachweise nachholen gemäß ADR-011 |
 | Blocker | Windows-Laufzeitnachweis verschoben (ADR-011); lokales Python per MCP gesperrt, Betreiber-Automatisierung nachgewiesen; sporadische Unity-Exit-SIGSEGV/SIGILL dokumentiert |
 | Letzte Abnahme | P00-03: 2b8c39e, CI 49044819538, automatisierte Status 61427711372 / 61427764564 grün; kein G00 |
 
@@ -71,3 +71,4 @@ Konzept bestätigt. Unity-Projekt real erstellt, lokaler EditMode-Smoke 5/5 best
 
 - 13.12.2026 | P00-04k | DONE (Subissue #28) | f66c515 -> 03da0fa | PR #29, main CI 49161567998 success, 105/105 EditMode, 1/1 PlayMode, vier Builds, vier native Qualifikationen PASS, 28437 Frames, 1224 Dateihashes | [Nachweis](docs/P00-04-EVIDENCE.md), kein G00.
 - 13.12.2026 | P00-04l | IN_PROGRESS | Issue #30, Implementierungscommit siehe git log | Capture-only-Modus und Manifestprüfer implementiert, lokale Tests NOT RUN (MCP-Policy) | Fresh Clone, CI, vier Builds, native Aufnahmen und Sichtprüfung offen.
+- 13.12.2026 | P00-04l | DONE (Subissue #30) | 8e943dc -> ef26ea2 | PR #31, main CI 49163710946 success, 107/107 EditMode, 1/1 PlayMode, 49/49 Python, vier Builds, 1224 Dateihashes, 20/20 native PNGs | [Nachweis](docs/P00-04-EVIDENCE.md), kein G00.
