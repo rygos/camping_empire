@@ -7,7 +7,7 @@ Konzept bestätigt. Unity-Projekt real erstellt, lokaler EditMode-Smoke 5/5 best
 | Branch / SHA | main (protected); Nachweis-Commit siehe git log |
 | Editor / Pipeline | 6000.7.0f1 (ea2b73bb28cf); URP 17.7.0 vorläufig |
 | Aktives Paket | P00-04 IN_PROGRESS; P00-02 VERIFY (ADR-011) |
-| Nächstes Paket | P00-04e Wetter-/Materialreferenz, native Qualifikation, volle Benchmarks; Windows-Nachweise nachholen gemäß ADR-011 |
+| Nächstes Paket | P00-04f GC-Allokationsmessung, danach weitere Grafikqualität und volle Benchmarks; Windows-Nachweise nachholen gemäß ADR-011 |
 | Blocker | Windows-Laufzeitnachweis verschoben (ADR-011); lokales Python per MCP gesperrt, Betreiber-Automatisierung nachgewiesen; sporadische Unity-Exit-SIGSEGV/SIGILL dokumentiert |
 | Letzte Abnahme | P00-03: 2b8c39e, CI 49044819538, automatisierte Status 61427711372 / 61427764564 grün; kein G00 |
 
@@ -56,4 +56,5 @@ Konzept bestätigt. Unity-Projekt real erstellt, lokaler EditMode-Smoke 5/5 best
 
 
 - 13.12.2026 | P00-04d | DONE (Subissue #14) | bca4958 -> 0a7e495 | PR #15, main 49053646035 success, vier neue Builds und vier native Linux-Messqualifikationen Betreiber/CSV verifiziert | Keine finale Pipelinewahl, Windows runtime verschoben.
-- 13.12.2026 | P00-04e | IN_PROGRESS | Implementierungscommit siehe git log | 20 echte Vulkan-PNGs, 2160 Regenpartikel / 11 nasse Flächen, 3 prozedurale Texturen, EditMode 71/71 und PlayMode 1/1 vor Commit | Issue #16, neue native Builds und Qualifikation ausstehend.
+- 13.12.2026 | P00-04e | DONE (Subissue #16) | 3f5c594 -> b822961 | PR #17, main 49056297177 success, vier neue Builds und vier native Linux-Messqualifikationen verifiziert | Keine finale Pipelinewahl, Windows runtime verschoben.
+- 13.12.2026 | P00-04f | IN_PROGRESS | Implementierungscommit siehe git log | 82/82 EditMode, 1/1 PlayMode vor Commit | Issue #18, native GC-/Harness-Telemetrie und Build-/PR-Nachweise offen.

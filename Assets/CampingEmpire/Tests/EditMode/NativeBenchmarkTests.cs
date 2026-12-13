@@ -43,6 +43,51 @@ namespace CampingEmpire.Tests
             Assert.Throws<ArgumentException>(() => BenchmarkRunOptions.Parse(Args().Concat(new[] { "--ce-width", "3440" }).ToArray()));
         }
 
+        [Test]
+        public void AllocationZeroIsAvailableAndMissingIsNotZero()
+        {
+            var series = new BenchmarkProtocol.AllocationSeries();
+            Assert.That(series.Available, Is.False);
+            Assert.That(series.Complete, Is.False);
+            series.Add(0);
+            Assert.That(series.Available, Is.True);
+            Assert.That(series.Complete, Is.True);
+            series.Add(null);
+            series.Add(128);
+            series.Add(64);
+            Assert.That(series.Observations, Is.EqualTo(4));
+            Assert.That(series.Count, Is.EqualTo(3));
+            Assert.That(series.TotalBytes, Is.EqualTo(192));
+            Assert.That(series.PeakBytes, Is.EqualTo(128));
+            Assert.That(series.Complete, Is.False);
+        }
+
+        [Test]
+        public void AllocationInvalidAndOverflowLeaveSeriesUnchanged()
+        {
+            var series = new BenchmarkProtocol.AllocationSeries();
+            Assert.Throws<ArgumentOutOfRangeException>(() => series.Add(-1));
+            Assert.That(series.Observations, Is.Zero);
+            series.Add(long.MaxValue);
+            Assert.Throws<OverflowException>(() => series.Add(1));
+            Assert.That(series.Observations, Is.EqualTo(1));
+            Assert.That(series.Count, Is.EqualTo(1));
+            Assert.That(series.TotalBytes, Is.EqualTo(long.MaxValue));
+            Assert.That(series.PeakBytes, Is.EqualTo(long.MaxValue));
+        }
+
+        [TestCase(0, 1, 10, true)]
+        [TestCase(5, 6, 10, true)]
+        [TestCase(5, 5, 10, false)]
+        [TestCase(5, 7, 10, false)]
+        [TestCase(9, 10, 10, false)]
+        [TestCase(10, 10, 10, false)]
+        [TestCase(5, 1, 10, false)]
+        [TestCase(-1, 0, 10, false)]
+        [TestCase(0, 1, 0, false)]
+        public void AllocationRecorderFreshnessFailsClosed(int previous, int current, int capacity, bool expected)
+            => Assert.That(BenchmarkProtocol.IsFreshAllocationSample(previous, current, capacity), Is.EqualTo(expected));
+
         private static string Client(string id, string device, string fields)
             => "drm-driver: amdgpu\ndrm-pdev: " + device + "\ndrm-client-id: " + id + "\n" + fields;
 
