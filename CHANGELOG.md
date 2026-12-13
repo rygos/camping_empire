@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- P01-01: Minutenuhr mit Kalender, Pause und 1×/2×/5×/10×, reproduzierbare Zufallsströme sowie fortsetzbare weltlokale IDs für den Simulationskern ergänzt.
 - P00-04: URP 17.7.0 nach nativem Vergleich als Produktionspipeline gewählt. Reservierte Messpuffer in vier kurzen nativen Läufen verifiziert. Betreiber-Sichtprüfung und Windows-Laufzeitabnahme offen.
 - P00-04: Bodennormalmaps nativ qualifiziert; separater nativer Capture-only-Modus und Bildmanifestprüfung implementiert, Laufzeitabnahme offen.
 - P00-04: Sanitärraumreferenz nativ qualifiziert; gemeinsame prozedurale Normalmaps für Gras, Kies und Asphalt ergänzt.
