@@ -10,6 +10,7 @@ using System.Text;
 using CampingEmpire.RenderSpike.Benchmark;
 using UnityEngine;
 using UnityEngine.Profiling;
+using Unity.Profiling;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using Debug = UnityEngine.Debug;
@@ -35,7 +36,18 @@ namespace CampingEmpire.RenderSpike.Runtime
         private readonly List<double> frames = new List<double>(65536);
         private readonly List<double> cpu = new List<double>(65536);
         private readonly List<double> gpu = new List<double>(65536);
-        private readonly List<(double Elapsed, int Segment, double Wall, ulong Timestamp, double Cpu, double Gpu)> frameRows = new List<(double, int, double, ulong, double, double)>(65536);
+        private readonly List<(double Elapsed, int Segment, double Wall, ulong Timestamp, double Cpu, double Gpu,
+            long? GcBytes, long? HarnessEvents, double HarnessMs)> frameRows =
+            new List<(double, int, double, ulong, double, double, long?, long?, double)>(65536);
+        private const int AllocationRecorderCapacity = 524288;
+        private ProfilerRecorder allocationRecorder, harnessRecorder;
+        private const int HarnessRecorderCapacity = 16384;
+        private int lastAllocationCount;
+        private bool allocationRecorderReady, harnessCounterReady;
+        private long? harnessProbeBaseline, harnessProbeAllocated;
+        private readonly BenchmarkProtocol.AllocationSeries gcAllocations = new BenchmarkProtocol.AllocationSeries();
+        private readonly BenchmarkProtocol.AllocationSeries harnessAllocations = new BenchmarkProtocol.AllocationSeries();
+        private readonly List<double> harnessTimes = new List<double>(65536);
         private readonly List<string> memoryRows = new List<string>(128);
         private int memorySamples, rssSamples, driverSamples, allocatedSamples, residentSamples;
         private int uniqueTimingSamples, repeatedTimingSamples;
@@ -63,6 +75,24 @@ namespace CampingEmpire.RenderSpike.Runtime
         }
 
         [Serializable]
+        private sealed class AllocationSummary
+        {
+            public string scope;
+            public bool available, complete;
+            public int observations, count;
+            public long totalBytes, peakBytes;
+        }
+
+        [Serializable]
+        private sealed class EventSummary
+        {
+            public string scope;
+            public bool available, complete;
+            public int observations, count;
+            public long totalEvents, peakEvents;
+        }
+
+        [Serializable]
         private sealed class Summary
         {
             public string qualification;
@@ -75,7 +105,13 @@ namespace CampingEmpire.RenderSpike.Runtime
             public int uniqueTimingSamples, repeatedTimingSamples, memorySamples;
             public int[] routeSamples;
             public int rainParticleSamples, minimumRainParticles;
-            public TimingSummary wallFrame, cpuFrame, gpuFrame;
+            public TimingSummary wallFrame, cpuFrame, gpuFrame, harnessUpdate;
+            public string allocationRevision, allocationWindow;
+            public int allocationRecorderCapacity, allocationRecorderSamples, harnessRecorderCapacity;
+            public long harnessProbeBaselineEvents, harnessProbeAllocatedEvents;
+            public bool allocationRecorderReady, harnessCounterReady;
+            public AllocationSummary gcAllocatedInFrame;
+            public EventSummary harnessMainThreadAllocationEvents;
             public MemorySummary residentRam, unityGraphicsDriverAllocation, drmVramAllocated, drmVramResident;
         }
 
@@ -139,6 +175,48 @@ namespace CampingEmpire.RenderSpike.Runtime
                 Fail(new InvalidOperationException("Requested framebuffer resolution was not obtained."));
                 yield break;
             }
+            try
+            {
+                // Non-wrapping counter: an unchanged count cannot masquerade as a
+                // new zero-allocation frame. Exhaustion is incomplete telemetry.
+                allocationRecorder = ProfilerRecorder.StartNew(ProfilerCategory.Memory,
+                    "GC Allocated In Frame", AllocationRecorderCapacity,
+                    ProfilerRecorderOptions.StartImmediately | ProfilerRecorderOptions.SumAllSamplesInFrame);
+                allocationRecorderReady = allocationRecorder.Valid &&
+                    allocationRecorder.UnitType == ProfilerMarkerDataUnit.Bytes;
+                lastAllocationCount = allocationRecorderReady ? allocationRecorder.Count : 0;
+            }
+            catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is NotSupportedException)
+            {
+                Debug.LogWarning("GC allocation recorder unavailable: " + ex.GetType().Name);
+            }
+            // The Mono byte-counter probe failed on every native v1 run.
+            // Unity documents GC.Alloc marker counts for a bounded current-thread scope.
+            // Counts are allocation events, not bytes or marker duration.
+            try
+            {
+                harnessRecorder = ProfilerRecorder.StartNew(ProfilerCategory.Internal,
+                    "GC.Alloc", HarnessRecorderCapacity,
+                    ProfilerRecorderOptions.StartImmediately | ProfilerRecorderOptions.CollectOnlyOnCurrentThread);
+                if (harnessRecorder.Valid)
+                {
+                    // Prime the native calls before comparing a baseline and a known allocation.
+                    BeginHarness();
+                    EndHarness();
+                    BeginHarness();
+                    harnessProbeBaseline = EndHarness();
+                    BeginHarness();
+                    var probe = new byte[4096];
+                    GC.KeepAlive(probe);
+                    harnessProbeAllocated = EndHarness();
+                    harnessCounterReady = harnessProbeBaseline.HasValue && harnessProbeAllocated.HasValue &&
+                        harnessProbeAllocated.Value > harnessProbeBaseline.Value;
+                }
+            }
+            catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException || ex is NotSupportedException)
+            {
+                Debug.LogWarning("Harness GC.Alloc recorder unavailable: " + ex.GetType().Name);
+            }
             start = previous = Time.realtimeSinceStartupAsDouble;
             nextMemory = options.WarmupSeconds;
             running = true;
@@ -151,6 +229,9 @@ namespace CampingEmpire.RenderSpike.Runtime
                 return;
             try
             {
+                long harnessStart = Stopwatch.GetTimestamp();
+                if (harnessCounterReady) BeginHarness();
+                long? gcBytes = ReadAllocation();
                 double now = Time.realtimeSinceStartupAsDouble;
                 double elapsed = now - start;
                 if (Screen.width != options.Run.Width || Screen.height != options.Run.Height)
@@ -158,6 +239,7 @@ namespace CampingEmpire.RenderSpike.Runtime
                 if (elapsed >= options.WarmupSeconds + options.MeasurementSeconds)
                 {
                     running = false;
+                    if (harnessCounterReady) EndHarness();
                     Finish();
                     return;
                 }
@@ -183,6 +265,7 @@ namespace CampingEmpire.RenderSpike.Runtime
                     else if (measure)
                         repeatedTimingSamples++;
                 }
+                int rowIndex = -1;
                 if (measure && Positive(wallMs))
                 {
                     frames.Add(wallMs);
@@ -198,8 +281,11 @@ namespace CampingEmpire.RenderSpike.Runtime
                         if (Positive(cpuMs)) cpu.Add(cpuMs);
                         if (Positive(gpuMs)) gpu.Add(gpuMs);
                     }
+                    gcAllocations.Add(gcBytes);
+                    rowIndex = frameRows.Count;
                     frameRows.Add((elapsed, segment, wallMs, fresh ? lastTiming : 0,
-                        fresh && Positive(cpuMs) ? cpuMs : 0, fresh && Positive(gpuMs) ? gpuMs : 0));
+                        fresh && Positive(cpuMs) ? cpuMs : 0, fresh && Positive(gpuMs) ? gpuMs : 0,
+                        gcBytes, null, 0));
                 }
                 if (options.IsMeasurementTime(elapsed) && elapsed >= nextMemory)
                 {
@@ -207,12 +293,47 @@ namespace CampingEmpire.RenderSpike.Runtime
                     nextMemory = Math.Floor(elapsed) + 1;
                 }
                 ApplySegment(options.RouteSegment(elapsed));
+                long? harnessEvents = harnessCounterReady ? EndHarness() : (long?)null;
+                if (rowIndex >= 0)
+                {
+                    double harnessMs = (Stopwatch.GetTimestamp() - harnessStart) * 1000d / Stopwatch.Frequency;
+                    harnessAllocations.Add(harnessEvents);
+                    if (Positive(harnessMs)) harnessTimes.Add(harnessMs);
+                    var row = frameRows[rowIndex];
+                    row.HarnessEvents = harnessEvents;
+                    row.HarnessMs = harnessMs;
+                    frameRows[rowIndex] = row;
+                }
             }
             catch (Exception ex)
             {
                 running = false;
                 Fail(ex);
             }
+        }
+
+        private long? ReadAllocation()
+        {
+            if (!allocationRecorderReady || !allocationRecorder.Valid) return null;
+            int count = allocationRecorder.Count;
+            bool fresh = BenchmarkProtocol.IsFreshAllocationSample(lastAllocationCount, count, allocationRecorder.Capacity);
+            lastAllocationCount = count;
+            if (!fresh) return null;
+            long value = allocationRecorder.GetSample(count - 1).Value;
+            return value >= 0 ? value : (long?)null;
+        }
+
+        private void BeginHarness()
+        {
+            harnessRecorder.Reset();
+            harnessRecorder.Start();
+        }
+
+        private long? EndHarness()
+        {
+            if (!harnessRecorder.Valid) return null;
+            harnessRecorder.Stop();
+            return BenchmarkProtocol.BoundedEventCount(harnessRecorder.Count, harnessRecorder.Capacity);
         }
 
         private void ApplySegment(int next)
@@ -310,6 +431,17 @@ namespace CampingEmpire.RenderSpike.Runtime
                 routeSamples = routeSamples, routeComplete = routeSamples.All(n => n > 0),
                 memorySamples = memorySamples, drmDevice = ambiguousDrm ? "ambiguous" : drmDevice,
                 wallFrame = Describe(frames), cpuFrame = Describe(cpu), gpuFrame = Describe(gpu),
+                allocationRevision = "gc-frame-counter-v2-harness-events",
+                allocationWindow = "GC bytes from last completed frame, current Update main-thread GC.Alloc events and duration; no subtraction or scene-only claim",
+                allocationRecorderReady = allocationRecorderReady, harnessCounterReady = harnessCounterReady,
+                allocationRecorderCapacity = allocationRecorderReady ? allocationRecorder.Capacity : 0,
+                allocationRecorderSamples = lastAllocationCount,
+                harnessRecorderCapacity = harnessRecorder.Valid ? harnessRecorder.Capacity : 0,
+                harnessProbeBaselineEvents = harnessProbeBaseline ?? -1,
+                harnessProbeAllocatedEvents = harnessProbeAllocated ?? -1,
+                gcAllocatedInFrame = Allocation("Unity GC Allocated In Frame counter, includes benchmark harness", gcAllocations),
+                harnessMainThreadAllocationEvents = Events("current Update main-thread GC.Alloc event count, includes sampling and route changes, excludes final accounting; not bytes", harnessAllocations),
+                harnessUpdate = Describe(harnessTimes),
                 residentRam = Memory("process working set/RSS, sampled peak", peakRss, rssSamples),
                 unityGraphicsDriverAllocation = Memory("Unity graphics driver allocation estimate, not physical VRAM", peakUnityDriver, driverSamples),
                 drmVramAllocated = Memory("Linux DRM client VRAM allocation, may include shared buffers", peakDrmAllocated, ambiguousDrm ? 0 : allocatedSamples),
@@ -321,21 +453,28 @@ namespace CampingEmpire.RenderSpike.Runtime
                 result.dynamicWidthScale == 1f && result.dynamicHeightScale == 1f &&
                 cpu.Count >= frames.Count * .9 && gpu.Count >= frames.Count * .9 &&
                 rssSamples == memorySamples && memorySamples == options.MeasurementSeconds &&
-                !ambiguousDrm && residentSamples == memorySamples;
+                !ambiguousDrm && residentSamples == memorySamples &&
+                allocationRecorderReady && gcAllocations.Complete && gcAllocations.Count == frames.Count &&
+                harnessCounterReady && harnessAllocations.Complete && harnessAllocations.Count == frames.Count &&
+                harnessTimes.Count == frames.Count;
             File.WriteAllLines(Path.Combine(output, "frames.csv"),
-                new[] { "elapsed_s,previous_route_segment,wall_ms,native_frame_timestamp,cpu_ms,gpu_ms" }.Concat(frameRows.Select(row => F(row.Elapsed) + "," + row.Segment + "," + F(row.Wall) + "," +
+                new[] { "elapsed_s,previous_route_segment,wall_ms,native_frame_timestamp,cpu_ms,gpu_ms,gc_allocated_bytes,harness_current_update_allocation_events,harness_current_update_ms" }.Concat(frameRows.Select(row => F(row.Elapsed) + "," + row.Segment + "," + F(row.Wall) + "," +
                     (row.Timestamp > 0 ? row.Timestamp.ToString(CultureInfo.InvariantCulture) : "") + "," +
-                    (Positive(row.Cpu) ? F(row.Cpu) : "") + "," + (Positive(row.Gpu) ? F(row.Gpu) : ""))), new UTF8Encoding(false));
+                    (Positive(row.Cpu) ? F(row.Cpu) : "") + "," + (Positive(row.Gpu) ? F(row.Gpu) : "") + "," +
+                    L(row.GcBytes) + "," + L(row.HarnessEvents) + "," + (Positive(row.HarnessMs) ? F(row.HarnessMs) : ""))), new UTF8Encoding(false));
             File.WriteAllLines(Path.Combine(output, "memory.csv"),
                 new[] { "elapsed_s,rss_bytes,unity_graphics_driver_bytes,drm_vram_allocated_bytes,drm_vram_resident_bytes" }.Concat(memoryRows), new UTF8Encoding(false));
             File.WriteAllText(Path.Combine(output, "summary.json"), JsonUtility.ToJson(result, true) + "\n");
             Debug.Log((result.telemetryComplete ? "CE_BENCHMARK_PASS " : "CE_BENCHMARK_INCOMPLETE ") + options.Name +
-                " wall=" + frames.Count + " cpu=" + cpu.Count + " gpu=" + gpu.Count + " memory=" + memorySamples);
+                " wall=" + frames.Count + " cpu=" + cpu.Count + " gpu=" + gpu.Count + " memory=" + memorySamples +
+                " gc=" + gcAllocations.Count + " harness=" + harnessAllocations.Count);
             UnityEngine.Application.Quit(result.telemetryComplete ? 0 : 2);
         }
 
         private void OnDestroy()
         {
+            if (allocationRecorder.Valid) allocationRecorder.Dispose();
+            if (harnessRecorder.Valid) harnessRecorder.Dispose();
             weather?.Dispose();
             detail?.Dispose();
             lighting?.Dispose();
@@ -347,6 +486,14 @@ namespace CampingEmpire.RenderSpike.Runtime
             var d = BenchmarkProtocol.SummarizeMilliseconds(values);
             return new TimingSummary { available = true, count = d.Count, p50Ms = d.P50, p95Ms = d.P95, p99Ms = d.P99, maxMs = d.Maximum };
         }
+
+        private static AllocationSummary Allocation(string scope, BenchmarkProtocol.AllocationSeries series)
+            => new AllocationSummary { scope = scope, available = series.Available, complete = series.Complete,
+                observations = series.Observations, count = series.Count, totalBytes = series.TotalBytes, peakBytes = series.PeakBytes };
+
+        private static EventSummary Events(string scope, BenchmarkProtocol.AllocationSeries series)
+            => new EventSummary { scope = scope, available = series.Available, complete = series.Complete,
+                observations = series.Observations, count = series.Count, totalEvents = series.TotalBytes, peakEvents = series.PeakBytes };
 
         private static MemorySummary Memory(string scope, long peak, int samples)
             => new MemorySummary { scope = scope, available = samples > 0, samples = samples, peakBytes = samples > 0 ? peak : 0 };

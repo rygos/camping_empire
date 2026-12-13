@@ -73,6 +73,42 @@ namespace CampingEmpire.RenderSpike.Benchmark
             }
         }
 
+        // Zero bytes are a valid observation. Null denotes an unavailable sample.
+        public sealed class AllocationSeries
+        {
+            public int Observations { get; private set; }
+            public int Count { get; private set; }
+            public long TotalBytes { get; private set; }
+            public long PeakBytes { get; private set; }
+            public bool Available => Count > 0;
+            public bool Complete => Observations > 0 && Count == Observations;
+
+            public void Add(long? bytes)
+            {
+                if (bytes.HasValue && bytes.Value < 0)
+                    throw new ArgumentOutOfRangeException(nameof(bytes));
+                // Compute checked values before mutating, including on overflow.
+                int observations = checked(Observations + 1);
+                int count = bytes.HasValue ? checked(Count + 1) : Count;
+                long total = bytes.HasValue ? checked(TotalBytes + bytes.Value) : TotalBytes;
+                Observations = observations;
+                Count = count;
+                TotalBytes = total;
+                if (bytes.HasValue) PeakBytes = Math.Max(PeakBytes, bytes.Value);
+            }
+        }
+
+        // A full recorder cannot prove that there were no additional events.
+        // Zero is valid only after the actual recorder passed its positive probe.
+        public static long? BoundedEventCount(int count, int capacity)
+            => capacity > 0 && count >= 0 && count < capacity ? (long?)count : null;
+
+        // A non-wrapping recorder makes freshness explicit. Skip a gap rather than
+        // attach a stale or ambiguous sample to a wall-frame observation.
+        public static bool IsFreshAllocationSample(int previousCount, int currentCount, int capacity)
+            => capacity > 0 && previousCount >= 0 && currentCount > 0 &&
+                currentCount < capacity && currentCount - previousCount == 1;
+
         // Nearest rank over actual samples (no averaging of percentiles, no silent filtering).
         // A missing/unavailable timing is represented by an absent series, never a zero duration.
         public static Distribution SummarizeMilliseconds(IEnumerable<double> values)
