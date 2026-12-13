@@ -4,7 +4,7 @@ Konzept bestätigt. Unity-Projekt real erstellt, lokaler EditMode-Smoke 5/5 best
 
 | Feld | Wert |
 |---|---|
-| Branch / SHA | main; Nachweis-Commit siehe git log |
+| Branch / SHA | main (protected); Nachweis-Commit siehe git log |
 | Editor / Pipeline | 6000.7.0f1 (ea2b73bb28cf); URP 17.7.0 vorläufig |
 | Aktives Paket | P00-03 IN_PROGRESS; P00-02 VERIFY (ADR-011) |
 | Nächstes Paket | P00-03 CI vervollständigen; Windows-Nachweise nachholen gemäß ADR-011 |
@@ -32,3 +32,6 @@ Konzept bestätigt. Unity-Projekt real erstellt, lokaler EditMode-Smoke 5/5 best
 
 
 - 13.12.2026 | P00-03 | IN_PROGRESS | e22f9ec | hosted CI 49043473241 success, 29/29 Python, Fresh Clone EditMode 23/23 / PlayMode 1/1, authenticated statuses 61427238459 / 61427239635 | [CI-Nachweis](docs/P00-03-CI.md) | PR #4 absichtlich fehlgeschlagene Fixture, Run 49043789703 rot wie erwartet. Fixture entfernt. Branchschutz und lokale Automatisierung offen. Windows-Laufzeitnachweise verschoben (ADR-011).
+
+
+- 13.12.2026 | P00-03 | IN_PROGRESS | PR #4, 87290a9 -> 9dc4dd4 | PR 49043888034 und Push 49043884629 grün, EditMode 23/23 und PlayMode 1/1, Status 61427415551 / 61427416831, main CI 49044258214 grün | Branchschutz aktiv, Merge ohne Bypass. Build-Provenienz-/Log-Validatoren ergänzt; lokale automatisierte E2E-Ausführung noch offen.
