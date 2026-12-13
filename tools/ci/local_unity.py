@@ -16,6 +16,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 
 from check_results import validate_report
+from evidence import check_private_log
 from validate import PIN, REVISION
 
 REPOSITORY = "rygos/camping_empire"
@@ -160,6 +161,8 @@ def main():
                 raise ValueError("Fewer than the required minimum tests")
             if not log.is_file():
                 raise ValueError("Missing Unity editor log")
+            log_hash = check_private_log(log)
+            check_private_log(evidence / "cli.log")
             log_text = log.read_text(errors="replace")
             if f"Unity Editor version:    {PIN} ({REVISION})" not in log_text:
                 raise ValueError("Actual editor revision not confirmed")
@@ -169,7 +172,7 @@ def main():
                 raise ValueError("Missing successful Unity test completion")
             check_checkout(checkout, sha)
             summary.update(passed=count, xml_sha256=hashlib.sha256(report.read_bytes()).hexdigest(),
-                           log_sha256=hashlib.sha256(log.read_bytes()).hexdigest())
+                           log_sha256=log_hash)
         if args.publish:
             require_clean(root)
             if git(root, "rev-parse", "HEAD") != sha or remote_sha(root, args.ref) != sha:
