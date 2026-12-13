@@ -31,10 +31,12 @@ namespace CampingEmpire.Tests
         }
 
         [TestCase(0d, 0)]
-        [TestCase(20d, 1)]
-        [TestCase(40d, 2)]
+        [TestCase(14.999d, 0)]
+        [TestCase(15d, 1)]
+        [TestCase(30d, 2)]
+        [TestCase(45d, 3)]
         [TestCase(60d, 0)]
-        [TestCase(179d, 2)]
+        [TestCase(179d, 3)]
         public void RouteRepeatsEveryMinute(double elapsed, int segment)
         {
             Assert.That(BenchmarkProtocol.RouteSegment(elapsed), Is.EqualTo(segment));

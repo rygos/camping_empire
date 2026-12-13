@@ -7,6 +7,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using CampingEmpire.RenderSpike.Runtime;
+using CampingEmpire.RenderSpike.Benchmark;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -46,6 +47,8 @@ namespace CampingEmpire.RenderSpike
                 yield return new CaptureCase("day", "Overview", false, width, 1440);
                 yield return new CaptureCase("night", "Overview", true, width, 1440);
                 yield return new CaptureCase("interior", "Interior", false, width, 1440);
+                yield return new CaptureCase("pitch-dry", "Pitch Eye Level", false, width, 1440);
+                yield return new CaptureCase("pitch-rain", "Pitch Eye Level", false, width, 1440);
             }
         }
 
@@ -65,6 +68,8 @@ namespace CampingEmpire.RenderSpike
             public int maxLuminance;
             public int sampledPixels;
             public string lighting;
+            public bool rain;
+            public int particleCount, wetSurfaceCount;
             public double meanLuminance;
             public int p50Luminance, p95Luminance;
             public double clippedBrightFraction;
@@ -75,6 +80,9 @@ namespace CampingEmpire.RenderSpike
         {
             public string pipeline;
             public string lightingRevision;
+            public string weatherRevision;
+            public string surfaceRevision;
+            public int detailedSurfaces, proceduralTextures;
             public string editor;
             public string graphicsApi;
             public string gpu;
@@ -113,6 +121,8 @@ namespace CampingEmpire.RenderSpike
             var captures = new List<CaptureEvidence>();
             RunEvidence evidence = null;
             ReferenceLighting lighting = null;
+            ReferenceWeather weather = null;
+            ReferenceSurfaceDetail detail = null;
             try
             {
                 Scene scene = EditorSceneManager.OpenScene(ReferenceFixture.ScenePath, OpenSceneMode.Single);
@@ -128,6 +138,9 @@ namespace CampingEmpire.RenderSpike
                 var interior = scene.GetRootGameObjects().Single(o => o.name == "Reference Site").transform
                     .Find("Sanitary Interior/Interior Light").GetComponent<Light>();
                 lighting = new ReferenceLighting(pipelineName, sun, interior);
+                var site = scene.GetRootGameObjects().Single(o => o.name == "Reference Site").transform;
+                detail = new ReferenceSurfaceDetail(site, pipelineName);
+                weather = new ReferenceWeather(site);
                 Directory.CreateDirectory(output);
                 File.WriteAllText(Path.Combine(output, "layout.txt"), snapshot, new UTF8Encoding(false));
                 foreach (var item in Cases())
@@ -137,14 +150,22 @@ namespace CampingEmpire.RenderSpike
                         other.enabled = other == camera;
                     int segment = item.Night ? 1 : item.Name == "interior" ? 2 : 0;
                     lighting.Apply(segment, camera);
+                    bool rain = item.Name == "pitch-rain";
+                    weather.SetRain(rain, false);
                     var captured = CaptureOne(camera, item, output);
                     captured.lighting = lighting.Describe(segment);
+                    captured.rain = rain;
+                    captured.particleCount = weather.ParticleCount;
+                    captured.wetSurfaceCount = rain ? weather.WetSurfaceCount : 0;
                     captures.Add(captured);
                 }
                 evidence = new RunEvidence
                 {
                     pipeline = pipelineName,
                     lightingRevision = ReferenceLighting.Revision,
+                    weatherRevision = ReferenceWeather.Revision,
+                    surfaceRevision = SurfacePattern.Revision, detailedSurfaces = detail.SurfaceCount,
+                    proceduralTextures = detail.TextureCount,
                     editor = UnityEngine.Application.unityVersion,
                     graphicsApi = SystemInfo.graphicsDeviceType.ToString(),
                     gpu = SystemInfo.graphicsDeviceName,
@@ -158,6 +179,8 @@ namespace CampingEmpire.RenderSpike
             }
             finally
             {
+                weather?.Dispose();
+                detail?.Dispose();
                 lighting?.Dispose();
                 // Restore saved scenes from disk, discarding only transient capture modifications.
                 if (setup.Length == 0)

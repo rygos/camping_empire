@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- P00-04: erste Lichtkalibrierung nativ qualifiziert; reproduzierbare Regenpartikel, nasse Oberflächen, drei prozedurale Bodentexturen und Vier-Segment-Benchmarkroute ergänzt.
 - P00-04: vier native Messqualifikationen nachgewiesen; erste gemeinsame feste Referenzbeleuchtung und Bildhelligkeitsstatistik ergänzt.
 - P00-04: dedizierter nativer Development-Benchmark-Runner mit separater CPU/GPU-Zeit und Linux-DRM-Speichererfassung, Laufzeitqualifikation offen.
 - P00-04: reale URP/HDRP-Referenzaufnahmen in 1440p und Ultrawide, Capture-Provenienz und deterministisches Benchmark-Protokoll mit Tests.
