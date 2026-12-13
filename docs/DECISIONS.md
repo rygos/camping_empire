@@ -28,3 +28,7 @@ Marcel wählt GitHub-hosted Repository-Prüfung plus lokale Unity-Tests mit vert
 
 ## ADR-011 – Linux-first / verschobene Windows-Laufzeitnachweise
 Betreiberfreigabe 13.12.2026: [verbindliche Entscheidung](adr/ADR-011-linux-first-windows-runtime-deferral.md). Windows bleibt Pflichtziel; nur native Windows-Hostnachweise sind verschiebbar. Abhängigkeitserlaubnis bei sonst vollständig nachgewiesenen Kriterien, keine vorgetäuschte Abnahme. Keine Veröffentlichung vor vollständiger Windows-Abnahme.
+
+## ADR-012 – URP für die weitere Entwicklung
+
+Betreiberfreigabe 13.12.2026: URP 17.7.0 auf Basis des nativen Referenzvergleichs. Die Wiederholung der vollen Matrix nach der Pufferkorrektur entfällt, P01-01 ist freigegeben. Die Betreiber-Sichtprüfung und der native Windows-Nachweis bleiben offen. [Entscheidung und Messgrundlage](adr/ADR-012-urp-selection.md)

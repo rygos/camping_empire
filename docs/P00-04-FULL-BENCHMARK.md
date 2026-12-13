@@ -12,7 +12,8 @@ P00-04-EVIDENCE.md; Windows native runtime NOT RUN under ADR-011.
 Operator ran 12/12 native Vulkan full-duration runs, suffix
 20261213-221729, alternating width and pipeline order in repetition 2.
 Each used 60 s warmup, 120 s measured interval, 1440 height, scale 1,
-uncapped PC quality, shared day/night/interior/rain route. Ryzen 5 7500F,
+uncapped rendering, the `PC` quality profile in URP or `High Fidelity` in
+HDRP, and a shared day/night/interior/rain route. Ryzen 5 7500F,
 RX 6800 RADV, Linux Garuda, Vulkan driver 26.3.1, Unity 6000.7.0f1.
 All logs contain CE_BENCHMARK_PASS, no incomplete/fail marker found.
 The operator shell was configured to stop on a nonzero exit; no separate
@@ -92,5 +93,6 @@ No thermal telemetry or background load log was collected.
 Both pipelines have substantial headroom in this small proxy scene;
 no assertion about final photorealistic art or resort-scale simulation,
 equal visual quality, release performance, Windows runtime, or G00.
-URP has the clear performance advantage for this fixture, not a final
-pipeline selection. Operator visual comparison and decision remain open.
+URP has the performance advantage for this fixture. The operator selected
+URP separately in [ADR-012](adr/ADR-012-urp-selection.md). Operator visual
+acceptance remains open.

@@ -35,6 +35,9 @@ namespace CampingEmpire.RenderSpike.Benchmark
         });
         public int WarmupSeconds => Qualification ? 6 : BenchmarkProtocol.WarmupSeconds;
         public int MeasurementSeconds => Qualification ? 12 : BenchmarkProtocol.MeasurementSeconds;
+        // Reserve before warmup, equally for both pipelines. Full runs previously exceeded
+        // 65,536 measured frames. Extra headroom also covers faster reference hardware.
+        public int FrameBufferCapacity => CaptureOnly ? 0 : Qualification ? 65536 : 262144;
 
         private BenchmarkRunOptions(string name, BenchmarkProtocol.Run run, bool qualification, bool captureOnly)
         {

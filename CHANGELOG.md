@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- P00-04: URP 17.7.0 nach nativem Vergleich als Produktionspipeline gewählt. Reservierte Messpuffer in vier kurzen nativen Läufen verifiziert. Betreiber-Sichtprüfung und Windows-Laufzeitabnahme offen.
 - P00-04: Bodennormalmaps nativ qualifiziert; separater nativer Capture-only-Modus und Bildmanifestprüfung implementiert, Laufzeitabnahme offen.
 - P00-04: Sanitärraumreferenz nativ qualifiziert; gemeinsame prozedurale Normalmaps für Gras, Kies und Asphalt ergänzt.
 - P00-04: Gäste- und Wohnwagenreferenz nativ qualifiziert; gemeinsame Waschbecken-, Armaturen- und Spiegelrahmengeometrie für Sanitärraum ergänzt.
