@@ -1,13 +1,13 @@
 # Status – 14.12.2026
 
-Konzept bestätigt. Unity-Projekt real erstellt. 77 Pakete TODO, P00-01 und P00-03 DONE, P00-02, P00-04, P01-01, P01-02 und P01-03 VERIFY. G00–G13 offen.
+Konzept bestätigt. Unity-Projekt real erstellt. 76 Pakete TODO, P00-01 und P00-03 DONE, P00-02, P00-04, P01-01 bis P01-04 VERIFY. G00–G13 offen.
 
 | Feld | Wert |
 |---|---|
 | Branch / SHA | main (protected); Nachweis-Commit siehe git log |
 | Editor / Pipeline | 6000.7.0f1 (ea2b73bb28cf); URP 17.7.0 nach Betreiberfreigabe in ADR-012 |
-| Aktives Paket | P01-03 Entity Registry und Content VERIFY (#42), Betreiberfreigabe zur Weiterentwicklung auf dem geprüften P01-02-Stand |
-| Nächstes Paket | P01-04 Headless Szenario-Harness nach Abnahme von P01-03 |
+| Aktives Paket | P01-04 Headless Szenario-Harness VERIFY (#44), Betreiberfreigabe zur Weiterentwicklung auf dem geprüften P01-03-Stand |
+| Nächstes Paket | P01-05 Save, Load und Migration nach Abnahme von P01-04 |
 | Blocker | G00 wartet auf Betreiber-Sichtprüfung und nativen Windows-Nachweis (ADR-011). Sporadische Unity-Exit-SIGSEGV/SIGILL dokumentiert. |
 | Letzte Abnahme | P00-03: 2b8c39e, CI 49044819538, automatisierte Status 61427711372 / 61427764564 grün; kein G00 |
 
@@ -85,3 +85,6 @@ Konzept bestätigt. Unity-Projekt real erstellt. 77 Pakete TODO, P00-01 und P00-
 - 13.12.2026 | P01-02 | VERIFY (#40, PR #41) | `5879a00` | GitHub CI 49174421282 und 49174458542, Python 52/52, EditMode 134/134, PlayMode 1/1. Gezielte Störungen bestätigen Rollback- und Reihenfolgentests. | [Befehle und Nachweise](docs/P01-02-EVIDENCE.md) | PR #41 hängt an #39. Spielanbindung und Persistenz folgen in späteren Paketen. Nächste ID P01-03.
 - 13.12.2026 | P01-03 | VERIFY (#42) | Implementierungscommit siehe git log | Entity Registry, JSON-Konfigschema v1, unveränderlicher Content-Katalog mit Referenzprüfung und ScriptableObject-Adapter | [Akzeptanz und Prüfablauf](docs/P01-03-EVIDENCE.md), [ADR-015](docs/adr/ADR-015-content-catalog.md) | Entwicklung auf geprüftem P01-02-Stand `9aaf8bd` fortgesetzt. G00 bleibt offen. Nächste ID P01-04.
 - 14.12.2026 | P01-03 | VERIFY (#42, PR #43) | `2638abf` | EditMode 159/159, PlayMode 1/1, beide Exit 0. GitHub CI 49176102127 und 49176097992, Python 52/52. Stabiles Referenz-SHA-256 über getrennte Editorprozesse, gespeichertes ScriptableObject unverändert. | [Befehle und Nachweise](docs/P01-03-EVIDENCE.md) | PR #43 hängt an #41. Nächste ID P01-04.
+- 14.12.2026 | P01-04 | VERIFY (#44) | Implementierungscommit siehe git log | Feste Headless-Fixtures, echte Core-Commands, kanonischer Hash und CSV mit optionaler Spur, Zeitbudget | [Testplan und CLI](docs/P01-04-EVIDENCE.md), [ADR-016](docs/adr/ADR-016-headless-fixtures.md) | Entwicklung auf geprüftem P01-03-Stand `6304ba1` fortgesetzt. G00 bleibt offen. Nächste ID P01-05.
+- 14.12.2026 | P01-04 | VERIFY (#44, PR #45) | `7739b4d` | EditMode 175/175, PlayMode 1/1, beide Exit 0. GitHub CI 49178080850 und 49178028013, Python 52/52. Fünf erfolgreiche Headless-Läufe und zwei erwartete Fehlerfälle, Replay mit bytegleichen CSVs. | [Befehle und Nachweise](docs/P01-04-EVIDENCE.md) | PR #45 hängt an #43. Synthetische Last. Nächste ID P01-05.
+- 14.12.2026 | P01-04 | VERIFY (#44, PR #45) | `237d316` | Nachweiscommit: erster EditMode nach 175/175 XML mit SIGSEGV, CLI-Exit 6. Wiederholung 175/175 Exit 0, Status 61473117142. PlayMode 1/1 blieb grün. | [Befehle und Nachweise](docs/P01-04-EVIDENCE.md) | Nächste ID P01-05.

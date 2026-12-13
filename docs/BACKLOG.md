@@ -60,7 +60,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 **Tests und Abnahme:** Duplikat und fehlende Referenz abgelehnt; SO bleibt unverändert; identischer Kataloghash nach Neustart.
 
 ### P01-04 – Headless Szenario-Harness
-**Status:** TODO · **Größe:** M · **Abhängigkeiten:** P01-03
+**Status:** VERIFY · **Größe:** M · **Abhängigkeiten:** P01-03
 
 **Umsetzung:** Seeded Fixture Generator, CLI/Editor-Testentry, Hash/CSV, Debug-Trace und Zeitbudget.
 
