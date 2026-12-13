@@ -28,7 +28,7 @@ Testpflicht: automatisiere alle deterministischen Kriterien; visuelle, physische
 **Tests und Abnahme:** Positiver Testlauf und absichtlich fehlschlagender Fixture-Test weisen Fail-Gate nach; beide Plattformbuilds, keine Token im Log; PR-Checks nachweisbar.
 
 ### P00-04 – URP/HDRP Fotorealismus-Spike
-**Status:** TODO · **Größe:** L · **Abhängigkeiten:** P00-03
+**Status:** IN_PROGRESS · **Größe:** L · **Abhängigkeiten:** P00-03
 
 **Umsetzung:** Identische Referenzszene, Assets, Licht, Wetter, NPCs; Pipeline-Messung, Plattformen, ADR; G0 Betreiberentscheidung.
 

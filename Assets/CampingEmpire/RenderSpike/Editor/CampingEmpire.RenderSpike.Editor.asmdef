@@ -1,0 +1,8 @@
+{
+  "name": "CampingEmpire.RenderSpike.Editor",
+  "rootNamespace": "CampingEmpire.RenderSpike",
+  "includePlatforms": [
+    "Editor"
+  ],
+  "references": []
+}

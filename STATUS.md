@@ -1,13 +1,13 @@
 # Status – 13.12.2026
 
-Konzept bestätigt. Unity-Projekt real erstellt, lokaler EditMode-Smoke 5/5 bestanden. 81 Pakete TODO, P00-01 und P00-03 DONE, P00-02 VERIFY. G00–G13 offen.
+Konzept bestätigt. Unity-Projekt real erstellt, lokaler EditMode-Smoke 5/5 bestanden. 80 Pakete TODO, P00-01 und P00-03 DONE, P00-02 VERIFY, P00-04 IN_PROGRESS. G00–G13 offen.
 
 | Feld | Wert |
 |---|---|
 | Branch / SHA | main (protected); Nachweis-Commit siehe git log |
 | Editor / Pipeline | 6000.7.0f1 (ea2b73bb28cf); URP 17.7.0 vorläufig |
-| Aktives Paket | P00-04 TODO; P00-02 VERIFY (ADR-011) |
-| Nächstes Paket | P00-04 Render-Spike; Windows-Nachweise nachholen gemäß ADR-011 |
+| Aktives Paket | P00-04 IN_PROGRESS; P00-02 VERIFY (ADR-011) |
+| Nächstes Paket | P00-04 Capture-/Benchmark-Harness und Art-Kalibrierung; Windows-Nachweise nachholen gemäß ADR-011 |
 | Blocker | Windows-Laufzeitnachweis verschoben (ADR-011); lokales Python per MCP gesperrt, Betreiber-Automatisierung nachgewiesen; sporadische Unity-Exit-SIGSEGV/SIGILL dokumentiert |
 | Letzte Abnahme | P00-03: 2b8c39e, CI 49044819538, automatisierte Status 61427711372 / 61427764564 grün; kein G00 |
 
@@ -38,3 +38,6 @@ Konzept bestätigt. Unity-Projekt real erstellt, lokaler EditMode-Smoke 5/5 best
 
 
 - 13.12.2026 | P00-03 | DONE | 2b8c39e | hosted CI 49044819538, 41/41 Python; tatsächliche Betreiber-Automatisierung EditMode 23/23 und PlayMode 1/1, Status 61427711372 / 61427764564; beide realen Build-Provenienzen manuell verifiziert | [CI-Nachweis](docs/P00-03-CI.md) | P00-04 zulässig nach ADR-011, Windows-Hostnachweis bleibt offen. Standalone Build-Checker CLI lokal NOT RUN, tatsächliche Build-Nachweise geprüft.
+
+
+- 13.12.2026 | P00-04a | VERIFY | Implementierungscommit siehe git log | URP/HDRP 17.7.0: gemeinsame Editor-generierte Szene, 222 identische Snapshot-Zeilen, 26/26 EditMode und 1/1 PlayMode vor Commit | [Nachweis](docs/P00-04-EVIDENCE.md), Issues #7/#8 | PR-CI und Commitregression offen. Keine Pipelinewahl/Visuallauf/BENCHMARK behauptet.
