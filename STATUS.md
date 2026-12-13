@@ -1,4 +1,4 @@
-# Status – 13.12.2026
+# Status – 14.12.2026
 
 Konzept bestätigt. Unity-Projekt real erstellt. 77 Pakete TODO, P00-01 und P00-03 DONE, P00-02, P00-04, P01-01, P01-02 und P01-03 VERIFY. G00–G13 offen.
 

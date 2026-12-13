@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.Serialization.Json;
+using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 using CampingEmpire.Core;
@@ -26,11 +27,12 @@ namespace CampingEmpire.Infrastructure
 
         private static XElement Parse(byte[] document)
         {
+            int offset = CheckDocumentFrame(document);
             // Read the JSON type information without coercing strings to numbers or enabling polymorphic types.
             var quotas = new XmlDictionaryReaderQuotas { MaxDepth = 8, MaxStringContentLength = 4096 };
             try
             {
-                using var reader = JsonReaderWriterFactory.CreateJsonReader(document, quotas);
+                using var reader = JsonReaderWriterFactory.CreateJsonReader(document, offset, document.Length - offset, Encoding.UTF8, quotas, null);
                 return XDocument.Load(reader).Root;
             }
             catch (XmlException error)
@@ -38,6 +40,58 @@ namespace CampingEmpire.Infrastructure
                 throw new InvalidDataException("Malformed content catalog JSON.", error);
             }
         }
+
+        // The framework reader stops after the first value. Check the outer frame independently;
+        // decoding and validating nested JSON remain the reader's responsibility.
+        private static int CheckDocumentFrame(byte[] document)
+        {
+            int start = document.Length >= 3 && document[0] == 0xEF && document[1] == 0xBB && document[2] == 0xBF ? 3 : 0;
+            while (start < document.Length && IsJsonSpace(document[start])) start++;
+            if (start == document.Length || document[start] != '{')
+                throw new InvalidDataException("Content catalog JSON must have a root object.");
+
+            bool inString = false;
+            int depth = 1;
+            for (int i = start + 1; i < document.Length; i++)
+            {
+                byte current = document[i];
+                if (inString)
+                {
+                    if (current == '\\') i++;
+                    else if (current == '"') inString = false;
+                    continue;
+                }
+
+                switch (current)
+                {
+                    case (byte)'"':
+                        inString = true;
+                        break;
+                    case (byte)'{':
+                    case (byte)'[':
+                        depth++;
+                        break;
+                    case (byte)'}':
+                    case (byte)']':
+                        depth--;
+                        if (depth > 0) break;
+                        if (current != '}')
+                            throw new InvalidDataException("Content catalog JSON has an invalid closing token.");
+
+                        for (int trailing = i + 1; trailing < document.Length; trailing++)
+                        {
+                            if (!IsJsonSpace(document[trailing]))
+                                throw new InvalidDataException("Unexpected data after the content catalog JSON object.");
+                        }
+
+                        return start;
+                }
+            }
+
+            throw new InvalidDataException("Incomplete content catalog JSON object.");
+        }
+
+        private static bool IsJsonSpace(byte value) => value == ' ' || value == '\t' || value == '\r' || value == '\n';
 
         private static ContentDefinition ReadDefinition(XElement element)
         {
@@ -72,7 +126,9 @@ namespace CampingEmpire.Infrastructure
         private static int ReadInteger(XElement element)
         {
             RequireType(element, "number");
-            if (!int.TryParse(element.Value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int value))
+            string text = element.Value;
+            if ((text.Length > 1 && text[0] == '0')
+                || !int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out int value))
                 throw new InvalidDataException("Content catalog versions must be 32-bit integers.");
 
             return value;

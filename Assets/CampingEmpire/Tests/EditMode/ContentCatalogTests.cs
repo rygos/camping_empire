@@ -24,7 +24,7 @@ namespace CampingEmpire.Tests
             ContentCatalog reference = ContentCatalogJson.Decode(fixture.bytes);
             ContentCatalog reordered = Decode(
                 "{\"definitions\":[{\"references\":[],\"version\":1,\"id\":\"base:pitch\"},"
-                + "{\"id\":\"base:tap\",\"references\":[\"base:pitch\",\"base:water\"],\"version\":1},"
+                + "{\"id\":\"base:\\u0074ap\",\"references\":[\"base:pitch\",\"base:water\"],\"version\":1},"
                 + "{\"id\":\"base:water\",\"version\":1,\"references\":[]}],\"schemaVersion\":1}");
 
             Assert.That(reference.Definitions.Select(definition => definition.Id), Is.EqualTo(new[] { "base:pitch", "base:tap", "base:water" }));
@@ -56,6 +56,7 @@ namespace CampingEmpire.Tests
         }
 
         [TestCase("{", TestName = "Malformed JSON is rejected")]
+        [TestCase(" \t\r\n", TestName = "Whitespace-only input is rejected")]
         [TestCase("[]", TestName = "Catalog root must be an object")]
         [TestCase("{\"schemaVersion\":2,\"definitions\":[]}", TestName = "Future schema version is rejected")]
         [TestCase("{\"schemaVersion\":\"1\",\"definitions\":[]}", TestName = "String version is rejected")]
@@ -65,6 +66,15 @@ namespace CampingEmpire.Tests
         [TestCase("{\"schemaVersion\":1,\"definitions\":[{\"id\":\"base:tap\",\"version\":1}]}", TestName = "Definition needs a reference list")]
         [TestCase("{\"schemaVersion\":1,\"definitions\":[]}{}", TestName = "Trailing JSON object is rejected")]
         public void InvalidJsonCatalogIsRejected(string input) => Assert.Throws<InvalidDataException>(() => Decode(input));
+
+        [Test]
+        public void Utf8BomAndTrailingWhitespaceDoNotChangeTheHash()
+        {
+            const string empty = "{\"schemaVersion\":1,\"definitions\":[]}";
+            byte[] document = new byte[] { 0xEF, 0xBB, 0xBF }.Concat(Encoding.UTF8.GetBytes(" \r\n" + empty + "\t\n")).ToArray();
+
+            Assert.That(ContentCatalogJson.Decode(document).Hash, Is.EqualTo(Decode(empty).Hash));
+        }
 
         [Test]
         public void PersistedScriptableObjectBuildsTheSameCatalogWithoutChangingTheAsset()
