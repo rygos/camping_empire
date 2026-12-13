@@ -1,0 +1,341 @@
+#if DEVELOPMENT_BUILD && CE_RENDER_BENCHMARK
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using CampingEmpire.RenderSpike.Benchmark;
+using UnityEngine;
+using UnityEngine.Profiling;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+using Debug = UnityEngine.Debug;
+
+namespace CampingEmpire.RenderSpike.Runtime
+{
+    // Only compiled into dedicated development benchmark players, never the ordinary game.
+    public sealed class NativeBenchmarkRunner : MonoBehaviour
+    {
+        private BenchmarkRunOptions options;
+        private string output;
+        private Camera[] cameras;
+        private Light sun;
+        private int segment = -1;
+        private double start;
+        private double previous;
+        private double nextMemory;
+        private ulong lastTiming;
+        private bool running;
+        private readonly FrameTiming[] timing = new FrameTiming[1];
+        private readonly List<double> frames = new List<double>(65536);
+        private readonly List<double> cpu = new List<double>(65536);
+        private readonly List<double> gpu = new List<double>(65536);
+        private readonly List<(double Elapsed, int Segment, double Wall, ulong Timestamp, double Cpu, double Gpu)> frameRows = new List<(double, int, double, ulong, double, double)>(65536);
+        private readonly List<string> memoryRows = new List<string>(128);
+        private int memorySamples, rssSamples, driverSamples, allocatedSamples, residentSamples;
+        private int uniqueTimingSamples, repeatedTimingSamples;
+        private readonly int[] routeSamples = new int[3];
+        private long peakRss, peakUnityDriver, peakDrmAllocated, peakDrmResident;
+        private string drmDevice = "";
+        private bool ambiguousDrm;
+
+        [Serializable]
+        private sealed class TimingSummary
+        {
+            public bool available;
+            public int count;
+            public double p50Ms, p95Ms, p99Ms, maxMs;
+        }
+
+        [Serializable]
+        private sealed class MemorySummary
+        {
+            public string scope;
+            public bool available;
+            public int samples;
+            public long peakBytes;
+        }
+
+        [Serializable]
+        private sealed class Summary
+        {
+            public string qualification;
+            public string editor, pipeline, graphicsApi, driver, gpu, cpuModel, os;
+            public int width, height, repetition, warmupSeconds, measurementSeconds, vsyncCount, targetFrameRate;
+            public float dynamicWidthScale, dynamicHeightScale;
+            public string quality, timingWindow, drmDevice;
+            public bool frameTimingEnabled, routeComplete, telemetryComplete;
+            public int uniqueTimingSamples, repeatedTimingSamples, memorySamples;
+            public int[] routeSamples;
+            public TimingSummary wallFrame, cpuFrame, gpuFrame;
+            public MemorySummary residentRam, unityGraphicsDriverAllocation, drmVramAllocated, drmVramResident;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void StartDedicatedPlayer()
+        {
+            if (SceneManager.GetActiveScene().name != "Reference")
+            {
+                Debug.LogError("CE_BENCHMARK_FAIL wrong initial scene");
+                UnityEngine.Application.Quit(1);
+                return;
+            }
+            var go = new GameObject("Dedicated Native Benchmark");
+            go.AddComponent<NativeBenchmarkRunner>();
+        }
+
+        private IEnumerator Start()
+        {
+            // Validate and prepare before starting the timed window.
+            try
+            {
+                options = BenchmarkRunOptions.Parse(Environment.GetCommandLineArgs());
+                string executableRoot = Path.GetDirectoryName(UnityEngine.Application.dataPath);
+                output = Path.Combine(executableRoot, "BenchmarkResults", options.Name);
+                if (Directory.Exists(output))
+                    throw new IOException("Benchmark run name already exists.");
+                var scene = SceneManager.GetActiveScene();
+                var anchors = scene.GetRootGameObjects().Single(o => o.name == "Camera Anchors").transform;
+                cameras = new[] { anchors.Find("Overview").GetComponent<Camera>(),
+                    anchors.Find("Pitch Eye Level").GetComponent<Camera>(), anchors.Find("Interior").GetComponent<Camera>() };
+                sun = scene.GetRootGameObjects().Single(o => o.name == "Reference Sun").GetComponent<Light>();
+                if (SystemInfo.graphicsDeviceType != GraphicsDeviceType.Vulkan || GraphicsSettings.currentRenderPipeline == null)
+                    throw new InvalidOperationException("Vulkan graphics device and SRP required.");
+                QualitySettings.vSyncCount = 0;
+                UnityEngine.Application.targetFrameRate = -1;
+                UnityEngine.Application.runInBackground = true;
+                Screen.SetResolution(options.Run.Width, options.Run.Height, FullScreenMode.Windowed);
+                ScalableBufferManager.ResizeBuffers(1f, 1f);
+                Directory.CreateDirectory(output);
+                ApplySegment(0);
+            }
+            catch (Exception ex)
+            {
+                Fail(ex);
+                yield break;
+            }
+
+            // Resolution requests take effect at the end of a frame.
+            double deadline = Time.realtimeSinceStartupAsDouble + 8;
+            while ((Screen.width != options.Run.Width || Screen.height != options.Run.Height)
+                && Time.realtimeSinceStartupAsDouble < deadline)
+                yield return null;
+            if (Screen.width != options.Run.Width || Screen.height != options.Run.Height)
+            {
+                Fail(new InvalidOperationException("Requested framebuffer resolution was not obtained."));
+                yield break;
+            }
+            start = previous = Time.realtimeSinceStartupAsDouble;
+            nextMemory = options.WarmupSeconds;
+            running = true;
+            Debug.Log("CE_BENCHMARK_START " + options.Name + " " + Screen.width + "x" + Screen.height);
+        }
+
+        private void Update()
+        {
+            if (!running)
+                return;
+            try
+            {
+                double now = Time.realtimeSinceStartupAsDouble;
+                double elapsed = now - start;
+                if (Screen.width != options.Run.Width || Screen.height != options.Run.Height)
+                    throw new InvalidOperationException("Framebuffer resolution changed during benchmark.");
+                if (elapsed >= options.WarmupSeconds + options.MeasurementSeconds)
+                {
+                    running = false;
+                    Finish();
+                    return;
+                }
+
+                bool measure = options.IsMeasurementTime(elapsed) && options.IsMeasurementTime(previous - start);
+                double wallMs = (now - previous) * 1000d;
+                previous = now;
+                double cpuMs = 0, gpuMs = 0;
+                bool fresh = false;
+                FrameTimingManager.CaptureFrameTimings();
+                if (FrameTimingManager.GetLatestTimings(1, timing) == 1)
+                {
+                    var value = timing[0];
+                    // Native timings are asynchronous. Never duplicate a returned frame or
+                    // substitute wall time for a missing CPU/GPU timestamp.
+                    fresh = value.frameStartTimestamp != 0 && value.frameStartTimestamp > lastTiming;
+                    if (fresh)
+                    {
+                        lastTiming = value.frameStartTimestamp;
+                        cpuMs = value.cpuFrameTime;
+                        gpuMs = value.gpuFrameTime;
+                    }
+                    else if (measure)
+                        repeatedTimingSamples++;
+                }
+                if (measure && Positive(wallMs))
+                {
+                    frames.Add(wallMs);
+                    routeSamples[segment]++;
+                    if (fresh)
+                    {
+                        uniqueTimingSamples++;
+                        if (Positive(cpuMs)) cpu.Add(cpuMs);
+                        if (Positive(gpuMs)) gpu.Add(gpuMs);
+                    }
+                    frameRows.Add((elapsed, segment, wallMs, fresh ? lastTiming : 0,
+                        fresh && Positive(cpuMs) ? cpuMs : 0, fresh && Positive(gpuMs) ? gpuMs : 0));
+                }
+                if (options.IsMeasurementTime(elapsed) && elapsed >= nextMemory)
+                {
+                    SampleMemory(elapsed);
+                    nextMemory = Math.Floor(elapsed) + 1;
+                }
+                ApplySegment(options.RouteSegment(elapsed));
+            }
+            catch (Exception ex)
+            {
+                running = false;
+                Fail(ex);
+            }
+        }
+
+        private void ApplySegment(int next)
+        {
+            if (segment == next)
+                return;
+            segment = next;
+            bool night = next == 1;
+            var selected = next == 2 ? cameras[2] : cameras[0];
+            foreach (var camera in cameras)
+                camera.enabled = camera == selected;
+            selected.backgroundColor = night ? new Color(.028f, .04f, .075f) : new Color(.47f, .63f, .79f);
+            sun.transform.rotation = night ? Quaternion.Euler(18, 140, 0) : Quaternion.Euler(42, -38, 0);
+            sun.intensity = night ? .08f : 1.2f;
+            sun.color = night ? new Color(.45f, .58f, 1f) : new Color(1f, .94f, .84f);
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = night ? new Color(.025f, .035f, .06f) : new Color(.32f, .35f, .4f);
+        }
+
+        private void SampleMemory(double elapsed)
+        {
+            memorySamples++;
+            long? rss = null, driver = null, allocated = null, resident = null;
+            try
+            {
+                using var process = Process.GetCurrentProcess();
+                long value = process.WorkingSet64;
+                if (value > 0) rss = value;
+            }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException ||
+                                       ex is NotSupportedException) { }
+            long driverValue = Profiler.GetAllocatedMemoryForGraphicsDriver();
+            if (driverValue > 0) driver = driverValue;
+            if (UnityEngine.Application.platform == RuntimePlatform.LinuxPlayer)
+            {
+                var contents = new List<string>();
+                try
+                {
+                    foreach (string fd in Directory.EnumerateFiles("/proc/self/fdinfo"))
+                    {
+                        try { contents.Add(File.ReadAllText(fd)); }
+                        catch (IOException) { }
+                        catch (UnauthorizedAccessException) { }
+                    }
+                }
+                catch (IOException) { contents.Clear(); }
+                catch (UnauthorizedAccessException) { contents.Clear(); }
+                // Do not sum across devices or pretend shared client buffers are exclusive VRAM.
+                var readings = DrmMemory.Read(contents).Where(r => r.AllocatedBytes.HasValue || r.ResidentBytes.HasValue).ToArray();
+                if (readings.Length == 1)
+                {
+                    var reading = readings[0];
+                    string device = reading.Driver + ":" + reading.Device;
+                    if (drmDevice.Length == 0) drmDevice = device;
+                    if (drmDevice != device) ambiguousDrm = true;
+                    if (!ambiguousDrm)
+                    {
+                        allocated = reading.AllocatedBytes;
+                        resident = reading.ResidentBytes;
+                    }
+                }
+                else if (readings.Length > 1)
+                    ambiguousDrm = true;
+            }
+            Record(rss, ref peakRss, ref rssSamples);
+            Record(driver, ref peakUnityDriver, ref driverSamples);
+            Record(allocated, ref peakDrmAllocated, ref allocatedSamples);
+            Record(resident, ref peakDrmResident, ref residentSamples);
+            memoryRows.Add(F(elapsed) + "," + L(rss) + "," + L(driver) + "," + L(allocated) + "," + L(resident));
+        }
+
+        private static void Record(long? value, ref long peak, ref int count)
+        {
+            if (!value.HasValue) return;
+            count++;
+            peak = Math.Max(peak, value.Value);
+        }
+
+        private void Finish()
+        {
+            var result = new Summary
+            {
+                qualification = options.Qualification ? "short-qualification-not-gate" : "full-duration-uncalibrated-proxy",
+                editor = UnityEngine.Application.unityVersion,
+                pipeline = GraphicsSettings.currentRenderPipeline.GetType().Name,
+                graphicsApi = SystemInfo.graphicsDeviceType.ToString(), driver = SystemInfo.graphicsDeviceVersion,
+                gpu = SystemInfo.graphicsDeviceName, cpuModel = SystemInfo.processorType, os = SystemInfo.operatingSystem,
+                width = Screen.width, height = Screen.height, repetition = options.Run.Repetition,
+                warmupSeconds = options.WarmupSeconds, measurementSeconds = options.MeasurementSeconds,
+                vsyncCount = QualitySettings.vSyncCount, targetFrameRate = UnityEngine.Application.targetFrameRate,
+                dynamicWidthScale = ScalableBufferManager.widthScaleFactor, dynamicHeightScale = ScalableBufferManager.heightScaleFactor,
+                quality = QualitySettings.names[QualitySettings.GetQualityLevel()],
+                timingWindow = "wall frames fully within measurement; asynchronous native timings retrieved within window, boundary latency possible",
+                frameTimingEnabled = FrameTimingManager.IsFeatureEnabled(),
+                uniqueTimingSamples = uniqueTimingSamples, repeatedTimingSamples = repeatedTimingSamples,
+                routeSamples = routeSamples, routeComplete = routeSamples.All(n => n > 0),
+                memorySamples = memorySamples, drmDevice = ambiguousDrm ? "ambiguous" : drmDevice,
+                wallFrame = Describe(frames), cpuFrame = Describe(cpu), gpuFrame = Describe(gpu),
+                residentRam = Memory("process working set/RSS, sampled peak", peakRss, rssSamples),
+                unityGraphicsDriverAllocation = Memory("Unity graphics driver allocation estimate, not physical VRAM", peakUnityDriver, driverSamples),
+                drmVramAllocated = Memory("Linux DRM client VRAM allocation, may include shared buffers", peakDrmAllocated, ambiguousDrm ? 0 : allocatedSamples),
+                drmVramResident = Memory("Linux DRM client resident VRAM, may include shared buffers", peakDrmResident, ambiguousDrm ? 0 : residentSamples)
+            };
+            // Qualification fails if the instrumentation cannot provide the requested series.
+            // A partial report remains useful and is retained; missing data are not zero-duration samples.
+            result.telemetryComplete = result.frameTimingEnabled && result.routeComplete && frames.Count > 0 &&
+                result.dynamicWidthScale == 1f && result.dynamicHeightScale == 1f &&
+                cpu.Count >= frames.Count * .9 && gpu.Count >= frames.Count * .9 &&
+                rssSamples == memorySamples && memorySamples == options.MeasurementSeconds &&
+                !ambiguousDrm && residentSamples == memorySamples;
+            File.WriteAllLines(Path.Combine(output, "frames.csv"),
+                new[] { "elapsed_s,previous_route_segment,wall_ms,native_frame_timestamp,cpu_ms,gpu_ms" }.Concat(frameRows.Select(row => F(row.Elapsed) + "," + row.Segment + "," + F(row.Wall) + "," +
+                    (row.Timestamp > 0 ? row.Timestamp.ToString(CultureInfo.InvariantCulture) : "") + "," +
+                    (Positive(row.Cpu) ? F(row.Cpu) : "") + "," + (Positive(row.Gpu) ? F(row.Gpu) : ""))), new UTF8Encoding(false));
+            File.WriteAllLines(Path.Combine(output, "memory.csv"),
+                new[] { "elapsed_s,rss_bytes,unity_graphics_driver_bytes,drm_vram_allocated_bytes,drm_vram_resident_bytes" }.Concat(memoryRows), new UTF8Encoding(false));
+            File.WriteAllText(Path.Combine(output, "summary.json"), JsonUtility.ToJson(result, true) + "\n");
+            Debug.Log((result.telemetryComplete ? "CE_BENCHMARK_PASS " : "CE_BENCHMARK_INCOMPLETE ") + options.Name +
+                " wall=" + frames.Count + " cpu=" + cpu.Count + " gpu=" + gpu.Count + " memory=" + memorySamples);
+            UnityEngine.Application.Quit(result.telemetryComplete ? 0 : 2);
+        }
+
+        private static TimingSummary Describe(List<double> values)
+        {
+            if (values.Count == 0) return new TimingSummary();
+            var d = BenchmarkProtocol.SummarizeMilliseconds(values);
+            return new TimingSummary { available = true, count = d.Count, p50Ms = d.P50, p95Ms = d.P95, p99Ms = d.P99, maxMs = d.Maximum };
+        }
+
+        private static MemorySummary Memory(string scope, long peak, int samples)
+            => new MemorySummary { scope = scope, available = samples > 0, samples = samples, peakBytes = samples > 0 ? peak : 0 };
+        private static bool Positive(double value) => value > 0 && !double.IsInfinity(value) && !double.IsNaN(value);
+        private static string F(double value) => value.ToString("R", CultureInfo.InvariantCulture);
+        private static string L(long? value) => value.HasValue ? value.Value.ToString(CultureInfo.InvariantCulture) : "";
+        private static void Fail(Exception ex)
+        {
+            Debug.LogError("CE_BENCHMARK_FAIL " + ex.GetType().Name + ": " + ex.Message);
+            UnityEngine.Application.Quit(1);
+        }
+    }
+}
+#endif
