@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- P04-02: Gäste gehen zur Dusche und zur Ruhe, warten bei vollem Platz und nehmen bei Sperre die offene Alternative. Vor der Ankunft gibt es keine Leistung. Das Save-Schema bleibt 2.
 - P04-01: Gästeprofile für Familie und Naturcamper mit Hund, Mobilität, Haushaltsbudget und einer Erinnerung nach dem Checkout. Die Kasse bucht nicht. Das Save-Schema bleibt 2.
 - P03-06: Rezeption, Sanitär und Stellplatzanschluss als Definition. Schmutz und Defekt bleiben beim Chunkwechsel sichtbar. Pflege bucht nicht. Das Save-Schema bleibt 2.
 - P03-05: Fuß- und Fahrzeugwege mit Proben, Rettungszugang und Abriss. Eine fehlende Route versetzt niemanden. Das Save-Schema bleibt 2.

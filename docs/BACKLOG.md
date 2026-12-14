@@ -178,7 +178,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 **Tests und Abnahme:** Familie, Naturcamper, Mobilitätsbedarf und Hund passende Angebote; Budgetgrenze; einmalige Identitäten und Checkout.
 
 ### P04-02 – Gäste-Navigation und Tagesplan
-**Status:** TODO · **Größe:** L · **Abhängigkeiten:** P04-01
+**Status:** VERIFY · **Größe:** L · **Abhängigkeiten:** P04-01
 
 **Umsetzung:** Utility-Scoring, Ziele, Wegfortschritt, Queue/Slots, Animation-Graybox.
 
