@@ -287,14 +287,24 @@ namespace CampingEmpire.Core
         public static DemandDay Resolve(ulong worldSeed, IEnumerable<DemandSegment> segments, IEnumerable<DemandOffer> offers,
             DemandFactors factors)
         {
+            return Resolve(worldSeed, SimulationRandom.ForSubsystem(worldSeed, RandomStreamId.GuestDemand), segments, offers, factors);
+        }
+
+        /// <summary>
+        /// Resolves one day on a caller-owned GuestDemand stream. A career keeps one stream so later days do not repeat.
+        /// </summary>
+        public static DemandDay Resolve(ulong worldSeed, SimulationRandom random, IEnumerable<DemandSegment> segments,
+            IEnumerable<DemandOffer> offers, DemandFactors factors)
+        {
             if (factors == null)
                 throw new ArgumentNullException(nameof(factors));
+            if (random == null)
+                throw new ArgumentNullException(nameof(random));
 
             DemandSegment[] segmentList = Copy(segments, nameof(segments), MaximumSegments, "Demand exceeds the segment limit.");
             DemandOffer[] offerList = Copy(offers, nameof(offers), MaximumOffers, "Demand exceeds the offer limit.");
             RequireUnique(segmentList, offerList);
 
-            SimulationRandom random = SimulationRandom.ForSubsystem(worldSeed, RandomStreamId.GuestDemand);
             var choices = new List<DemandChoice>();
             int candidates = 0;
             int own = 0;

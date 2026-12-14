@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- P02-06: Pacht, Energie- und Wassergrundkosten, Wartungsbudget und 30-Tage-Harness mit Check-in und Check-out. Tagessummen bleiben das Journal.
 - P02-05: Nachfrage mit Segmenten, Seeds, Alternativen und Preisempfindlichkeit. Höhere Preise senken die aggregierte Nachfrage.
 - P02-04: Reservierung mit Intervallindex, Hold, Gruppe, Warteliste, Umbuchung und Anzahlung. Die Stornogebühr ersetzt den Übernachtungsumsatz.
 - P02-03: Tarife und fixierte Quotes für Saison, Personen, Fahrzeug, Hund, Zähler, Rabatt, Kanal und Storno. 123 EUR bleiben der Übernachtungspreis vor Abgaben.
