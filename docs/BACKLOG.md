@@ -90,7 +90,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 **Tests und Abnahme:** Seed generiert identische Startdaten; Geld/Anlagen werden nur durch Opening-Entries erzeugt; ungültige Szenariodaten abgelehnt.
 
 ### P02-02 – Doppelte Buchführung
-**Status:** TODO · **Größe:** L · **Abhängigkeiten:** P02-01
+**Status:** VERIFY · **Größe:** L · **Abhängigkeiten:** P02-01
 
 **Umsetzung:** Konten, Journal, Kostenstellen, Rechnung, Payment, Gegenbuchung, Periodenabschluss.
 
