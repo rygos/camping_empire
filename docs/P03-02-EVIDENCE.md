@@ -34,10 +34,20 @@ Grenzen, Außenkoordinaten und die Sicht an der Chunk-Ecke bleiben konsistent.
 Das Welt-Save-Schema bleibt 2. Der Spieler hat keinen Hunger, keinen Durst und
 keinen Schlaf. Referenzkarriere und Referenzkatalog bleiben unverändert.
 
-## Bisherige lokale Ergebnisse
+## Prüfergebnisse
 
-Im Arbeitsbaum bestand `ChunkWorldTests` 5/5 mit Exit 0, danach die Gesamtsuite
-EditMode 257/257 mit Exit 0 und PlayMode 1/1 mit Exit 0. Python bestand 52/52
-in 0.100s. Berichte: `/tmp/editmode-p03-02-filter.xml`,
-`/tmp/editmode-p03-02.xml`, `/tmp/playmode-p03-02.xml`. Die frische
-Checkout-Prüfung ist NOT RUN.
+Implementierung `a3e39906f4ae638a62660da350a34eea25b6a06a`,
+[PR #65](https://github.com/rygos/camping_empire/pull/65). Unity 6000.7.0f1
+bestand im frischen Checkout EditMode 257/257 und PlayMode 1/1 jeweils mit
+Exit 0. Die Status-IDs sind 61522334212 und 61522472891. XML-SHA-256
+`65fff1f3f92370d4c0571edf970490f25b1d2c947157c6c107af6a8977a1bbe3` und
+`1f2a15c5f60a1da5e98a692d928d9bb3dd905d38667e507485fff33294f48a3f`.
+[Push-CI 49299623105](https://github.com/rygos/camping_empire/actions/runs/49299623105)
+und [PR-CI 49299684628](https://github.com/rygos/camping_empire/actions/runs/49299684628)
+bestanden. Der Repository-Validator meldete 0 Fehler und Python bestand 52/52
+in 0.178s und 0.108s.
+
+Im Arbeitsbaum bestand `ChunkWorldTests` 5/5 mit Exit 0, danach die
+Gesamtsuite EditMode 257/257 und PlayMode 1/1 jeweils mit Exit 0. Python
+bestand 52/52 in 0.100s. Private Berichte:
+`TestResults/local-ci/a3e39906f4ae638a62660da350a34eea25b6a06a/`.
