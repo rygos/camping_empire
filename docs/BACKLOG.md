@@ -118,7 +118,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 **Tests und Abnahme:** 30 Seeds: höhere Preise senken aggregierte Nachfrage; Gäste überschreiten kein Budget; inkompatible Plätze ausgeschlossen.
 
 ### P02-06 – Betriebsaufwand und Headless-Karriere
-**Status:** TODO · **Größe:** M · **Abhängigkeiten:** P02-05
+**Status:** VERIFY · **Größe:** M · **Abhängigkeiten:** P02-05
 
 **Umsetzung:** Pacht, Energie-/Wassergrundkosten, Wartungsbudget, Tagesumsatz, offene Posten; einfache Check-in/out-Automatik im Harness.
 
