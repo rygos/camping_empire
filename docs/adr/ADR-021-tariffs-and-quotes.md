@@ -1,0 +1,12 @@
+# ADR-021 – Tarife und Quotes
+
+Status: technische Festlegung für P02-03. Die Weiterentwicklung läuft auf dem geprüften P02-02-Stand `57b4376`. ADR-003 bleibt der Integer-Geldvertrag, ADR-019 das Karriereszenario und ADR-020 das Journal. Diese Festlegung steht nicht in der Entscheidungstabelle.
+
+- Eine Quote rechnet in Cent. Anreise und Abreise sind Kalenderdaten ohne Uhrzeit und ohne Zeitzone. Die Abreise zählt nicht als Nacht. Jede Nacht trägt den Stellplatzpreis mal den Saisonfaktor dieser Nacht plus Personen-, Kind-, Fahrzeug- und Hundezuschlag. Der Saisonfaktor steht in Zehntausendsteln und darf über 10.000 liegen; die Karrierewerte 1.500, 6.500, 13.000 und 5.500 bleiben Daten. Personen- und Tierzuschläge werden nicht saisonal skaliert. Strom und Wasser kommen nur aus übergebenen Zählerständen, nicht aus der Aufenthaltsdauer.
+- Das Beispiel 28 EUR plus zwei Erwachsene je 5 EUR plus ein Hund 3 EUR ist bei Faktor 1,0000 drei Mal 41 EUR, also 12.300 Cent vor Steuer und Kurtaxe. Steuer und Kurtaxe sind eigene Zeilen. Die Kurtaxe gilt je Erwachsenem und Nacht und ist kein Ertrag. Die Steuer rundet über dieselbe Zehntausendstel-Rundung wie das Journal, kaufmännisch und vorzeichensymmetrisch. 19 Prozent bleiben ein Datensatz.
+- Rabatte nennen Priorität, Fenster und ob sie stapeln. Die beste Priorität entscheidet. Ist sie nicht stapelbar, gilt nur sie. Ist sie stapelbar, gelten die stapelbaren Regeln je Zeile auf dem Nachtbetrag, nicht als zusammengezogene Rate. Ein Nachtbetrag fällt nicht unter null. Die Kappung verbraucht das Restbudget in Kalenderreihenfolge. Ein Rabatt, der keine Nacht trifft, wird abgelehnt.
+- Der Kanal nennt eine Provision in Basispunkten vom Übernachtungsbetrag nach Rabatt. Sie ist kein Gastpreis. Zähler, Steuer und Kurtaxe gehören nicht zur Provisionsbasis. Die Stornogebühr ist ein Anteil des eingefrorenen Übernachtungsbetrags. Die Gebühr ersetzt diesen Betrag für den Stornofall und wird ihm nicht noch einmal hinzugefügt. Eine Regel für Tag 0 ist Pflicht.
+- `Confirm` kopiert alle Centbeträge, Nächte und Stornoregeln in die Quote. Ein späteres Tarifobjekt ändert diese Quote nicht. Der Hash-Bereich ist `CampingEmpire.Quote`.
+- Das Save-Schema bleibt unverändert. Die Quote schreibt keine Buchung und reserviert keinen Platz. Nachfrage, Belegung und das Inkasso der Anzahlung bleiben den folgenden Paketen.
+
+Keine Angebotsoberfläche, keine Kartendarstellung und keine Änderung der Referenzkarriere.

@@ -198,14 +198,42 @@ namespace CampingEmpire.Core
         {
             if (rateBasisPoints < 0 || rateBasisPoints > 10_000)
                 throw new InvalidDataException("Tax rate basis points must be between 0 and 10000.");
-            if (netCents == long.MinValue)
+            return ScaleBasisPoints(netCents, rateBasisPoints);
+        }
+
+        public static long ScaleBasisPoints(long amount, int basisPoints)
+        {
+            if (basisPoints < 0 || basisPoints > 10_000)
+                throw new InvalidDataException("Basis points must be between 0 and 10000.");
+            return ScaleTenThousandths(amount, basisPoints);
+        }
+
+        public static long ScaleTenThousandths(long amount, int tenThousandths)
+        {
+            if (tenThousandths < 0 || tenThousandths > 1_000_000)
+                throw new InvalidDataException("Scale factor must be between 0 and 1000000 ten-thousandths.");
+            if (amount == long.MinValue)
                 throw new InvalidDataException("Ledger amount overflows.");
 
-            long magnitude = netCents < 0 ? -netCents : netCents;
+            long magnitude = amount < 0 ? -amount : amount;
             try
             {
-                long tax = checked(magnitude * rateBasisPoints + 5_000) / 10_000;
-                return netCents < 0 ? checked(-tax) : tax;
+                long scaled = checked(magnitude * tenThousandths + 5_000) / 10_000;
+                return amount < 0 ? checked(-scaled) : scaled;
+            }
+            catch (OverflowException error)
+            {
+                throw new InvalidDataException("Ledger amount overflows.", error);
+            }
+        }
+
+        public static long ScalePerThousand(long quantity, long unitCents)
+        {
+            if (quantity < 0 || unitCents < 0)
+                throw new InvalidDataException("Meter quantities and unit prices cannot be negative.");
+            try
+            {
+                return checked(quantity * unitCents + 500) / 1_000;
             }
             catch (OverflowException error)
             {
