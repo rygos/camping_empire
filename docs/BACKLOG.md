@@ -104,7 +104,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 **Tests und Abnahme:** 3-Nächte-Beispiel 123 EUR vor Abgaben; Datumsgrenzen/Rabattkappung; bestätigte Quote bleibt nach Preiswechsel unverändert.
 
 ### P02-04 – Reservierung und Kapazität
-**Status:** TODO · **Größe:** L · **Abhängigkeiten:** P02-03
+**Status:** VERIFY · **Größe:** L · **Abhängigkeiten:** P02-03
 
 **Umsetzung:** Intervallindex, Hold/Expiry, Gruppe, Waitlist, Buchung/Storno/Umbuchung, Anzahlungen.
 

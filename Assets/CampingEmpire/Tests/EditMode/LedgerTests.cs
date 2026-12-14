@@ -305,6 +305,44 @@ namespace CampingEmpire.Tests
         }
 
         [Test]
+        public void SettlementClosesAndRestoresTheDeposit()
+        {
+            Ledger ledger = Open(100_000, 3);
+            ledger.ReceiveDeposit("deposit:a", 1, 10_000);
+            ledger.SettleDeposit("settle:a", 1, "deposit:a", 4_000, 6_000, 1_000, "stay");
+
+            Assert.That(Find(ledger, "settle:a").Kind, Is.EqualTo(LedgerEntryKind.Settlement));
+            Assert.That(ledger.BankCents, Is.EqualTo(104_000));
+            Assert.That(ledger.Balance(LedgerAccount.Revenue("stay")), Is.EqualTo(-5_000));
+            Assert.That(ledger.Balance(LedgerAccount.Receivable), Is.EqualTo(1_000));
+            Assert.That(ledger.Balance(LedgerAccount.CustomerDeposit), Is.EqualTo(0));
+            Assert.That(ledger.Reconcile().OpenInvoiceCents, Is.EqualTo(1_000));
+            Assert.That(ledger.Reconcile().OpenDepositCents, Is.EqualTo(0));
+            AssertBalanced(ledger);
+
+            ledger.Refund("refund:settle", 1, "settle:a");
+            Assert.That(ledger.BankCents, Is.EqualTo(110_000));
+            Assert.That(ledger.Balance(LedgerAccount.Revenue("stay")), Is.EqualTo(0));
+            Assert.That(ledger.Balance(LedgerAccount.Receivable), Is.EqualTo(0));
+            Assert.That(ledger.Balance(LedgerAccount.CustomerDeposit), Is.EqualTo(-10_000));
+            Assert.That(ledger.Reconcile().OpenDepositCents, Is.EqualTo(10_000));
+            Assert.That(ledger.Reconcile().OpenInvoiceCents, Is.EqualTo(0));
+            AssertBalanced(ledger);
+
+            Assert.That(Assert.Throws<InvalidDataException>(() => ledger.SettleDeposit("settle:a", 1, "deposit:a", -1, 0, 0, "stay")).Message,
+                Does.Contain("already exists"));
+            Assert.That(Assert.Throws<InvalidDataException>(() => ledger.SettleDeposit("settle:over", 1, "deposit:a", 6_000, 5_000, 0, "stay")).Message,
+                Does.Contain("open deposit"));
+
+            ledger.SettleDeposit("settle:part", 2, "deposit:a", 0, 3_000, 0, "stay");
+            Assert.That(ledger.BankCents, Is.EqualTo(107_000));
+            Assert.That(ledger.Balance(LedgerAccount.CustomerDeposit), Is.EqualTo(-7_000));
+            Assert.That(ledger.Balance(LedgerAccount.Revenue("stay")), Is.EqualTo(0));
+            Assert.That(ledger.Reconcile().OpenDepositCents, Is.EqualTo(7_000));
+            AssertBalanced(ledger);
+        }
+
+        [Test]
         public void MissingCareerIsRejected()
         {
             Assert.Throws<ArgumentNullException>(() => Ledger.Open(null));
