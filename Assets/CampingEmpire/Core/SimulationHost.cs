@@ -59,6 +59,38 @@ namespace CampingEmpire.Core
 
         public IReadOnlyList<ResourceTransferred> CaptureJournal() => Array.AsReadOnly(journal.ToArray());
 
+        public PersistedSimulation CapturePersisted()
+        {
+            var entries = new PersistedJournalEntry[journal.Count];
+            for (int i = 0; i < journal.Count; i++)
+            {
+                ResourceTransferred entry = journal[i];
+                entries[i] = new PersistedJournalEntry(entry.CommandId, entry.ActorId, entry.Minute, entry.Revision, entry.Transfer);
+            }
+
+            return new PersistedSimulation(clock.ScenarioEpoch, clock.ElapsedMinutes, revision, commands.Sequence,
+                resources.Values.ToArray(), entries, commands.CapturePending(), commands.CaptureAcceptedIds());
+        }
+
+        public static SimulationHost Restore(PersistedSimulation state)
+        {
+            if (state == null) throw new ArgumentNullException(nameof(state));
+            return new SimulationHost(state);
+        }
+
+        private SimulationHost(PersistedSimulation state)
+        {
+            clock = new SimClock(state.ScenarioEpoch, state.ElapsedMinutes);
+            revision = state.Revision;
+            foreach (ResourceStock stock in state.Resources)
+                resources.Add(stock.Id, stock);
+            if (state.Journal.Count > 0)
+                journal.Capacity = state.Journal.Count;
+            foreach (PersistedJournalEntry entry in state.Journal)
+                journal.Add(ResourceTransferred.Restore(entry));
+            commands.Restore(state);
+        }
+
         private CommandError Execute(SimulationCommand command)
         {
             if (command.ExpectedRevision.HasValue && command.ExpectedRevision.Value != revision)

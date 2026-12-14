@@ -39,9 +39,11 @@ namespace CampingEmpire.Core
             References = Array.AsReadOnly(ordered.ToArray());
         }
 
+        public static bool IsValidId(string id) => !string.IsNullOrEmpty(id) && id.Length <= 127 && IdPattern.IsMatch(id);
+
         private static void ValidateId(string id)
         {
-            if (string.IsNullOrEmpty(id) || id.Length > 127 || !IdPattern.IsMatch(id))
+            if (!IsValidId(id))
                 throw new InvalidDataException("Definition IDs must use lowercase 'namespace:name' syntax.");
         }
     }

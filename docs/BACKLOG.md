@@ -67,7 +67,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 **Tests und Abnahme:** 8/150/1000-Platz-Dummyfixture reproduzierbar; ohne Kamera; Hash vergleichbar; Report enthält Seed und Version.
 
 ### P01-05 – Save, Load und Migration
-**Status:** TODO · **Größe:** L · **Abhängigkeiten:** P01-04
+**Status:** VERIFY · **Größe:** L · **Abhängigkeiten:** P01-04
 
 **Umsetzung:** Header, DTO, atomic temp/backup, Slots, Autosave, Migrationskette, Integritätscheck.
 
