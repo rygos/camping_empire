@@ -156,7 +156,7 @@
   {
     "id": "P02-04",
     "phase": "P02",
-    "status": "TODO",
+    "status": "VERIFY",
     "size": "L",
     "dependencies": [
       "P02-03"

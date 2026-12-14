@@ -40,7 +40,8 @@ namespace CampingEmpire.Core
         TouristTaxRemittance = 6,
         TaxRemittance = 7,
         Manual = 8,
-        Reversal = 9
+        Reversal = 9,
+        Settlement = 10
     }
 
     public enum PeriodKind
@@ -340,6 +341,55 @@ namespace CampingEmpire.Core
             }, () => deposit.Remaining = remaining);
         }
 
+        public void SettleDeposit(string eventId, long elapsedMinutes, string depositEventId, long recognizeCents, long repayCents, long invoiceNetCents, string costCenter)
+        {
+            RequireFreshEvent(eventId);
+            if (recognizeCents < 0 || repayCents < 0 || invoiceNetCents < 0)
+                throw new InvalidDataException("Settlement amounts cannot be negative.");
+            if (depositEventId == null)
+                throw new ArgumentNullException(nameof(depositEventId));
+            if (!deposits.TryGetValue(depositEventId, out DepositBook deposit))
+                throw new InvalidDataException($"Ledger deposit '{depositEventId}' does not exist.");
+
+            long applied;
+            long revenueCents;
+            try
+            {
+                applied = checked(recognizeCents + repayCents);
+                revenueCents = checked(recognizeCents + invoiceNetCents);
+            }
+            catch (OverflowException error)
+            {
+                throw new InvalidDataException("Ledger amount overflows.", error);
+            }
+
+            if (applied <= 0 || applied > deposit.Remaining)
+                throw new InvalidDataException("Settlement does not match the open deposit.");
+
+            var lines = new List<LedgerLine> { new LedgerLine(LedgerAccount.CustomerDeposit, applied) };
+            if (repayCents != 0)
+                lines.Add(new LedgerLine(LedgerAccount.Bank, checked(-repayCents)));
+            if (invoiceNetCents != 0)
+                lines.Add(new LedgerLine(LedgerAccount.Receivable, invoiceNetCents));
+            if (revenueCents != 0)
+                lines.Add(new LedgerLine(LedgerAccount.Revenue(costCenter), checked(-revenueCents)));
+
+            long remaining = deposit.Remaining - applied;
+            InvoiceBook invoice = invoiceNetCents == 0 ? null : new InvoiceBook
+            {
+                Gross = invoiceNetCents,
+                Tax = 0,
+                TouristTax = 0,
+                Remaining = invoiceNetCents
+            };
+            Commit(eventId, elapsedMinutes, LedgerEntryKind.Settlement, depositEventId, applied, Tender.Bank, lines.ToArray(), () =>
+            {
+                deposit.Remaining = remaining;
+                if (invoice != null)
+                    invoices.Add(eventId, invoice);
+            });
+        }
+
         public void IssueInvoice(string eventId, long elapsedMinutes, string costCenter, long netCents, long taxCents, long touristTaxCents)
         {
             RequireFreshEvent(eventId);
@@ -584,6 +634,37 @@ namespace CampingEmpire.Core
                     return () => unremittedTax = taxPool;
                 case LedgerEntryKind.Manual:
                     return () => { };
+                case LedgerEntryKind.Settlement:
+                    DepositBook settled = deposits[original.SubjectId];
+                    long closed = 0;
+                    foreach (LedgerLine line in original.Lines)
+                    {
+                        if (line.Account.Kind == AccountKind.CustomerDeposit)
+                            closed = line.AmountCents;
+                    }
+
+                    if (closed <= 0)
+                        throw new InvalidDataException("Settlement reversal does not match the deposit.");
+                    long settledRemaining = checked(settled.Remaining + closed);
+                    if (settledRemaining > settled.Received)
+                        throw new InvalidDataException("Deposit reversal exceeds the received amount.");
+
+                    bool removeInvoice = invoices.TryGetValue(original.EventId, out InvoiceBook settledInvoice);
+                    if (removeInvoice)
+                    {
+                        if (settledInvoice.Remaining != settledInvoice.Gross)
+                            throw new InvalidDataException("Invoice has payments and cannot be reversed.");
+                        if (settledInvoice.Tax != 0 || settledInvoice.TouristTax != 0
+                            || settledInvoice.Tax > unremittedTax || settledInvoice.TouristTax > unremittedTouristTax)
+                            throw new InvalidDataException("Invoice tax has been remitted and cannot be reversed.");
+                    }
+
+                    return () =>
+                    {
+                        settled.Remaining = settledRemaining;
+                        if (removeInvoice)
+                            invoices.Remove(original.EventId);
+                    };
                 default:
                     throw new InvalidDataException("That ledger entry is already reversed.");
             }
