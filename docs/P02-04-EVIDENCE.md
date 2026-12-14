@@ -37,9 +37,19 @@ Umbuchung bucht nur die Differenz der Anzahlung. Save-Schema, Referenzkatalog
 und die Quote selbst bleiben unverändert. Nachfrage und die Karte sind für
 dieses Paket NOT RUN.
 
-## Bisherige lokale Ergebnisse
+## Prüfergebnisse
 
-`ReservationTests` bestand 8/8 mit Exit 0. Die Gesamtsuite bestand EditMode
-228/228 mit Exit 0. Python bestand 52/52 in 0.114s. Der Repository-Validator
-meldete 0 Fehler. Die frische Checkout-Prüfung folgt auf dem Commit.
+Implementierung `6ca6b8078f74543945350c274c3cadfb33a174e6`,
+[PR #57](https://github.com/rygos/camping_empire/pull/57). Unity 6000.7.0f1
+bestand im frischen Checkout EditMode 228/228 und PlayMode 1/1 jeweils mit
+Exit 0. Die Status-IDs sind 61505440111 und 61505528297. XML-SHA-256
+`6fc358bccd0ef22a30cf1bca9178bc9fed887e01b2bc2e39940eaecf8fd93cff` und
+`adaeb97cc25a7efaab0edf1e1da1d467fe02c258804da8f9502c47936f0a7d3f`.
+[Push-CI 49262744274](https://github.com/rygos/camping_empire/actions/runs/49262744274)
+und [PR-CI 49262826759](https://github.com/rygos/camping_empire/actions/runs/49262826759)
+bestanden. Der Repository-Validator meldete 0 Fehler und Python bestand 52/52.
+
+Im Arbeitsbaum bestand `ReservationTests` 8/8 mit Exit 0, danach die
+Gesamtsuite 228/228 mit Exit 0. Python bestand 52/52 in 0.114s. Private
+Berichte: `TestResults/local-ci/6ca6b8078f74543945350c274c3cadfb33a174e6/`.
 Nachfrage und die Karte bleiben NOT RUN.
