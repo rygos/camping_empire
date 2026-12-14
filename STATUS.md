@@ -1,13 +1,13 @@
 # Status – 14.12.2026
 
-Konzept bestätigt. Unity-Projekt real erstellt. 64 Pakete TODO, P00-01 und P00-03 DONE, P00-02, P00-04, P01-01 bis P01-06, P02-01 bis P02-06 und P03-01 bis P03-04 VERIFY. G00–G13 offen.
+Konzept bestätigt. Unity-Projekt real erstellt. 63 Pakete TODO, P00-01 und P00-03 DONE, P00-02, P00-04, P01-01 bis P01-06, P02-01 bis P02-06 und P03-01 bis P03-05 VERIFY. G00–G13 offen.
 
 | Feld | Wert |
 |---|---|
 | Branch / SHA | main (protected); Nachweis-Commit siehe git log |
 | Editor / Pipeline | 6000.7.0f1 (ea2b73bb28cf); URP 17.7.0 nach Betreiberfreigabe in ADR-012 |
-| Aktives Paket | P03-04 Kalender, Licht und Wetter VERIFY (#68), Weiterentwicklung auf dem geprüften P03-03-Stand `2730f75` |
-| Nächstes Paket | P03-05 Wege, Navigation und Zugriff nach Abnahme von P03-04 |
+| Aktives Paket | P03-05 Wege, Navigation und Zugriff VERIFY (#70), Weiterentwicklung auf dem geprüften P03-04-Stand `9a59b0e` |
+| Nächstes Paket | P03-06 Weltzustände und Gebäude-Basis nach Abnahme von P03-05 |
 | Blocker | G00 wartet auf Betreiber-Sichtprüfung und nativen Windows-Nachweis (ADR-011). Sporadische Unity-Exit-SIGSEGV/SIGILL dokumentiert. |
 | Letzte Abnahme | P00-03: 2b8c39e, CI 49044819538, automatisierte Status 61427711372 / 61427764564 grün; kein G00 |
 
@@ -100,3 +100,4 @@ Konzept bestätigt. Unity-Projekt real erstellt. 64 Pakete TODO, P00-01 und P00-
 - 14.12.2026 | P03-02 | VERIFY (#64, PR #65) | `a3e3990` | EditMode 257/257, PlayMode 1/1, beide Exit 0. GitHub CI 49299623105 und 49299684628, Python 52/52. Kollision bleibt der Kern. | [Vertrag](docs/adr/ADR-026-chunk-world.md), [Nachweis](docs/P03-02-EVIDENCE.md) | PR #65 hängt an #63. Save-Schema unverändert. Nächste ID P03-03.
 - 14.12.2026 | P03-03 | VERIFY (#66, PR #67) | `89e87c2` | EditMode 262/262, PlayMode 1/1, beide Exit 0. GitHub CI 49305229384 und 49305241753, Python 52/52. Fehlende Mittel buchen nicht. | [Vertrag](docs/adr/ADR-027-parcel-editor.md), [Nachweis](docs/P03-03-EVIDENCE.md) | PR #67 hängt an #65. Save-Schema unverändert. Nächste ID P03-04.
 - 14.12.2026 | P03-04 | VERIFY (#68, PR #69) | `bbeb32c` | EditMode 266/266, PlayMode 1/1, beide Exit 0. GitHub CI 49403803156 und 49403828764, Python 52/52. Licht rückt die Uhr nicht vor. | [Vertrag](docs/adr/ADR-028-sky-calendar.md), [Nachweis](docs/P03-04-EVIDENCE.md) | PR #69 hängt an #67. Save-Schema unverändert. Nächste ID P03-05.
+- 14.12.2026 | P03-05 | VERIFY (#70, PR #71) | `c950430` | EditMode 275/275, PlayMode 1/1, beide Exit 0. GitHub CI 49409565899 und 49409600716, Python 52/52. Eine fehlende Route versetzt niemanden. | [Vertrag](docs/adr/ADR-029-path-network.md), [Nachweis](docs/P03-05-EVIDENCE.md) | PR #71 hängt an #69. Save-Schema unverändert. Nächste ID P03-06.
