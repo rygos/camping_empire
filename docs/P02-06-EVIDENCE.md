@@ -35,9 +35,19 @@ eine Abweichung ab. Das Welt-Save-Schema bleibt 2. Referenzkarriere und
 Referenzkatalog bleiben unverändert. Der Headless-Harness aus P01-04 bleibt
 unverändert.
 
-## Bisherige lokale Ergebnisse
+## Prüfergebnisse
+
+Implementierung `5d3853985e854140a2757a0feeed6f1a97d2b409`,
+[PR #61](https://github.com/rygos/camping_empire/pull/61). Unity 6000.7.0f1
+bestand im frischen Checkout EditMode 239/239 und PlayMode 1/1 jeweils mit
+Exit 0. Die Status-IDs sind 61516670475 und 61516768275. XML-SHA-256
+`97457869115e814a0e13f68d5e683ad5250176bc22d652bfa9455c6944d99e9e` und
+`41e7f0cccbe72a6f5a9db978d91f509839cd8855f5ccf24b1f962a4bde8b99f7`.
+[Push-CI 49287398850](https://github.com/rygos/camping_empire/actions/runs/49287398850)
+und [PR-CI 49287440244](https://github.com/rygos/camping_empire/actions/runs/49287440244)
+bestanden. Der Repository-Validator meldete 0 Fehler und Python bestand 52/52
+in 0.112s und 0.106s.
 
 Im Arbeitsbaum bestand `CareerRunTests` 4/4 mit Exit 0, danach die Gesamtsuite
-EditMode 239/239 mit Exit 0. Python bestand 52/52 in 0.098s. Berichte:
-`/tmp/careerrun-results.xml`, `/tmp/editmode-p02-06.xml`. Die frische
-Checkout-Prüfung ist NOT RUN.
+239/239 mit Exit 0. Python bestand 52/52 in 0.098s. Private Berichte:
+`TestResults/local-ci/5d3853985e854140a2757a0feeed6f1a97d2b409/`.
