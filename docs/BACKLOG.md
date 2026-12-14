@@ -83,7 +83,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 ## P02 – Gate G02
 
 ### P02-01 – Karriere-Szenario und Grundstücksdaten
-**Status:** TODO · **Größe:** M · **Abhängigkeiten:** P01-06
+**Status:** VERIFY · **Größe:** M · **Abhängigkeiten:** P01-06
 
 **Umsetzung:** 8 Parzellen, 25k Startgeld, Pacht, fiktiver Kalender, Startversorgung, Standardtarife, Schwierigkeitsprofil.
 

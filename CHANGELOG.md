@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- P02-01: Referenzkarriere mit Pacht, Tarifen, Parzellen, Startversorgung und Opening-Entries. Kontostand und Anlagen entstehen nur aus diesen Buchungen.
 - P01-06: Datenmod-Manifeste mit Versions- und Abhängigkeitsprüfung, abgelehnten Fremdcodepfaden und einer versionierten Modliste in Save-Schema 2 ergänzt.
 - P01-05: versionierte JSON-Spielstände mit Prüfsumme, atomaren Slots, Autosave, einer Backup-Generation und Schema-0-Migration ergänzt.
 - P01-04: Headless-Harness für 8, 150 und 1.000 Stellplätze mit Seed, Zustands-Hash, reproduzierbaren CSV-Berichten und Laufzeitbudget im Unity-Batchmodus ergänzt.

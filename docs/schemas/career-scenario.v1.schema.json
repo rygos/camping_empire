@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Camping Empire Career Scenario v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "difficulty", "epoch", "lease", "tariffs", "parcels", "supply", "openingEntries"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "difficulty": { "const": "career" },
+    "epoch": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?![\\s\\S])"
+    },
+    "lease": { "$ref": "#/$defs/lease" },
+    "tariffs": { "$ref": "#/$defs/tariffs" },
+    "parcels": {
+      "type": "array",
+      "maxItems": 64,
+      "items": { "$ref": "#/$defs/placedDefinition" }
+    },
+    "supply": {
+      "type": "array",
+      "maxItems": 32,
+      "items": { "$ref": "#/$defs/placedDefinition" }
+    },
+    "openingEntries": {
+      "type": "array",
+      "maxItems": 97,
+      "items": { "$ref": "#/$defs/openingEntry" }
+    }
+  },
+  "$defs": {
+    "municipalityId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,62}(?![\\s\\S])"
+    },
+    "definitionId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,62}:[a-z0-9][a-z0-9._-]{0,62}(?![\\s\\S])"
+    },
+    "lease": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["municipalityId", "areaSquareMeters", "monthlyRentCents"],
+      "properties": {
+        "municipalityId": { "$ref": "#/$defs/municipalityId" },
+        "areaSquareMeters": { "type": "integer", "minimum": 1 },
+        "monthlyRentCents": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "tariffs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pitchNightCents", "adultCents", "dogCents", "powerCentsPerKwh", "waterCentsPerCubicMeter", "seasonBasisPoints"],
+      "properties": {
+        "pitchNightCents": { "type": "integer", "minimum": 0 },
+        "adultCents": { "type": "integer", "minimum": 0 },
+        "dogCents": { "type": "integer", "minimum": 0 },
+        "powerCentsPerKwh": { "type": "integer", "minimum": 0 },
+        "waterCentsPerCubicMeter": { "type": "integer", "minimum": 0 },
+        "seasonBasisPoints": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["winter", "spring", "summer", "autumn"],
+          "properties": {
+            "winter": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "spring": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "summer": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "autumn": { "type": "integer", "minimum": 0, "maximum": 2147483647 }
+          }
+        }
+      }
+    },
+    "placedDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "definitionId"],
+      "properties": {
+        "id": { "type": "integer", "minimum": 1 },
+        "definitionId": { "$ref": "#/$defs/definitionId" }
+      }
+    },
+    "openingEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "targetId", "amountCents"],
+      "properties": {
+        "id": { "type": "integer", "minimum": 1 },
+        "kind": { "enum": ["bank", "parcel", "supply"] },
+        "targetId": { "type": "integer", "minimum": 0 },
+        "amountCents": { "type": "integer", "minimum": 0 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "bank" } }, "required": ["kind"] },
+          "then": {
+            "properties": {
+              "targetId": { "const": 0 },
+              "amountCents": { "minimum": 1 }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "kind": { "enum": ["parcel", "supply"] } }, "required": ["kind"] },
+          "then": {
+            "properties": {
+              "targetId": { "minimum": 1 },
+              "amountCents": { "const": 0 }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

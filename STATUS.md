@@ -1,13 +1,13 @@
 # Status – 14.12.2026
 
-Konzept bestätigt. Unity-Projekt real erstellt. 74 Pakete TODO, P00-01 und P00-03 DONE, P00-02, P00-04, P01-01 bis P01-06 VERIFY. G00–G13 offen.
+Konzept bestätigt. Unity-Projekt real erstellt. 73 Pakete TODO, P00-01 und P00-03 DONE, P00-02, P00-04, P01-01 bis P01-06 und P02-01 VERIFY. G00–G13 offen.
 
 | Feld | Wert |
 |---|---|
 | Branch / SHA | main (protected); Nachweis-Commit siehe git log |
 | Editor / Pipeline | 6000.7.0f1 (ea2b73bb28cf); URP 17.7.0 nach Betreiberfreigabe in ADR-012 |
-| Aktives Paket | P01-06 Mod- und Inhaltsgrenzen VERIFY (#48), Weiterentwicklung auf dem geprüften P01-05-Stand `e39f9a5` |
-| Nächstes Paket | P02-01 Karriere-Szenario und Grundstücksdaten nach Abnahme von P01-06 |
+| Aktives Paket | P02-01 Karriere-Szenario und Grundstücksdaten VERIFY (#50), Weiterentwicklung auf dem geprüften P01-06-Stand `9c873ef` |
+| Nächstes Paket | P02-02 Doppelte Buchführung nach Abnahme von P02-01 |
 | Blocker | G00 wartet auf Betreiber-Sichtprüfung und nativen Windows-Nachweis (ADR-011). Sporadische Unity-Exit-SIGSEGV/SIGILL dokumentiert. |
 | Letzte Abnahme | P00-03: 2b8c39e, CI 49044819538, automatisierte Status 61427711372 / 61427764564 grün; kein G00 |
 
@@ -90,3 +90,4 @@ Konzept bestätigt. Unity-Projekt real erstellt. 74 Pakete TODO, P00-01 und P00-
 - 14.12.2026 | P01-04 | VERIFY (#44, PR #45) | `237d316` | Nachweiscommit: erster EditMode nach 175/175 XML mit SIGSEGV, CLI-Exit 6. Wiederholung 175/175 Exit 0, Status 61473117142. PlayMode 1/1 blieb grün. | [Befehle und Nachweise](docs/P01-04-EVIDENCE.md) | Nächste ID P01-05.
 - 14.12.2026 | P01-05 | VERIFY (#46, PR #47) | `777475f` | EditMode 185/185, PlayMode 1/1, beide Exit 0. GitHub CI 49182631007 und 49182635636, Python 52/52. Schema 0 bleibt beim Laden unverändert. | [Vertrag](docs/adr/ADR-017-versioned-saves.md), [Nachweis](docs/P01-05-EVIDENCE.md) | PR #47 hängt an #45. Keine Save-Oberfläche. Nächste ID P01-06.
 - 14.12.2026 | P01-06 | VERIFY (#48, PR #49) | `4bbc894` | EditMode 198/198, PlayMode 1/1, beide Exit 0. GitHub CI 49185327675 und 49185627633, Python 52/52. Schema 1 bleibt beim Laden unverändert. | [Vertrag](docs/adr/ADR-018-mod-boundaries.md), [Nachweis](docs/P01-06-EVIDENCE.md) | PR #49 hängt an #47. Keine Mod-Oberfläche. Nächste ID P02-01.
+- 14.12.2026 | P02-01 | VERIFY (#50, PR #51) | `876ffc8` | EditMode 205/205, PlayMode 1/1, beide Exit 0. GitHub CI 49188488262 und 49188512516, Python 52/52. Kontostand kommt nur aus der Bankbuchung. | [Vertrag](docs/adr/ADR-019-career-scenario.md), [Nachweis](docs/P02-01-EVIDENCE.md) | PR #51 hängt an #49. Keine Buchhaltung. Nächste ID P02-02.
