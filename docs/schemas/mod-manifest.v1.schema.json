@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Camping Empire Mod Manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "version", "dependencies"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "#/$defs/modId" },
+    "version": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+    "dependencies": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "version"],
+        "properties": {
+          "id": { "$ref": "#/$defs/modId" },
+          "version": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "modId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,62}(?![\\s\\S])"
+    }
+  }
+}

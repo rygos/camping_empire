@@ -138,7 +138,7 @@ namespace CampingEmpire.Tests
                 store.Save("career", second);
                 string slot = Path.Combine(root, "career");
                 byte[] backup = File.ReadAllBytes(Path.Combine(slot, "save.json.bak"));
-                byte[] future = Encoding.UTF8.GetBytes("{\"header\":{\"magic\":\"CampingEmpire.Save\",\"schemaVersion\":2,\"checksum\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},\"body\":{}}");
+                byte[] future = Encoding.UTF8.GetBytes("{\"header\":{\"magic\":\"CampingEmpire.Save\",\"schemaVersion\":3,\"checksum\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},\"body\":{}}");
                 File.WriteAllBytes(Path.Combine(slot, "save.json"), future);
 
                 SaveDocument recovered = store.Load("career", catalog.Hash);

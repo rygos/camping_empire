@@ -74,7 +74,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 **Tests und Abnahme:** Roundtrip Hash; simulierte Unterbrechung beim Schreiben rettet Backup; Zukunftsschema/defekter Save ohne Überschreibung; Slot-Isolation.
 
 ### P01-06 – Mod- und Inhaltsgrenzen
-**Status:** TODO · **Größe:** M · **Abhängigkeiten:** P01-05
+**Status:** VERIFY · **Größe:** M · **Abhängigkeiten:** P01-05
 
 **Umsetzung:** Namespaced IDs, Manifest, Version/Dependency, Datenvalidator, deaktivierte Fremdcodepfade.
 

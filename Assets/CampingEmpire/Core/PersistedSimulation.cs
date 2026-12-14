@@ -11,6 +11,7 @@ namespace CampingEmpire.Core
         public const int MaximumPendingCommands = 10000;
         public const int MaximumAcceptedCommands = 100000;
         public const int MaximumEntities = 8192;
+        public const int MaximumMods = 64;
         public const int MaximumDocumentBytes = 8 * 1024 * 1024;
     }
 

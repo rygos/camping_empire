@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
 using CampingEmpire.Core;
@@ -97,7 +98,9 @@ namespace CampingEmpire.Infrastructure
 
         public void SaveAutosave(SaveDocument document) => Save(AutosaveSlot, document);
 
-        public SaveDocument Load(string slot, string catalogHash)
+        public SaveDocument Load(string slot, string catalogHash) => Load(slot, catalogHash, null);
+
+        public SaveDocument Load(string slot, string catalogHash, IReadOnlyList<ModIdentity> activeMods)
         {
             string directory = Prepare(slot, create: false);
             string current = Path.Combine(directory, CurrentName);
@@ -108,14 +111,14 @@ namespace CampingEmpire.Infrastructure
             {
                 byte[] bytes = ReadBounded(current);
                 if (bytes != null && SaveJson.IsPublishable(bytes))
-                    return SaveJson.Decode(bytes, catalogHash);
+                    return SaveJson.Decode(bytes, catalogHash, activeMods);
             }
 
             if (File.Exists(backup))
             {
                 byte[] bytes = ReadBounded(backup);
                 if (bytes != null && SaveJson.IsPublishable(bytes))
-                    return SaveJson.Decode(bytes, catalogHash);
+                    return SaveJson.Decode(bytes, catalogHash, activeMods);
             }
 
             throw new InvalidDataException("No readable save generation is available.");

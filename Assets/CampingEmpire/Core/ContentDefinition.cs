@@ -41,6 +41,12 @@ namespace CampingEmpire.Core
 
         public static bool IsValidId(string id) => !string.IsNullOrEmpty(id) && id.Length <= 127 && IdPattern.IsMatch(id);
 
+        public static string NamespaceOf(string id)
+        {
+            ValidateId(id);
+            return id.Substring(0, id.IndexOf(':'));
+        }
+
         private static void ValidateId(string id)
         {
             if (!IsValidId(id))
