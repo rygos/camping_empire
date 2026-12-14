@@ -1,4 +1,5 @@
 using System;
+using CampingEmpire.Application;
 using CampingEmpire.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -46,6 +47,56 @@ namespace CampingEmpire.UI
                 Text(language, "Technischer Szenenstart – noch kein Spielbetrieb.", "Technical scene startup – gameplay not yet available."));
             navigation = AddButton(panel, "return-menu", Text(language, "Zurück zum Hauptmenü", "Return to main menu"), returnToMenu);
             error = AddError(panel);
+        }
+
+        public static string PaceText(GameLanguage language, SimulationSpeed speed)
+        {
+            if (language != GameLanguage.German && language != GameLanguage.English)
+                throw new ArgumentOutOfRangeException(nameof(language));
+
+            switch (speed)
+            {
+                case SimulationSpeed.Paused:
+                    return language == GameLanguage.German ? "Pause" : "Paused";
+                case SimulationSpeed.Normal:
+                    return "1\u00d7";
+                case SimulationSpeed.Double:
+                    return "2\u00d7";
+                case SimulationSpeed.Fivefold:
+                    return "5\u00d7";
+                case SimulationSpeed.Tenfold:
+                    return "10\u00d7";
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(speed));
+            }
+        }
+
+        public void ShowPace(GameLanguage language, SimulationSpeed speed, Action pause, Action tenfold)
+        {
+            if (pause == null)
+                throw new ArgumentNullException(nameof(pause));
+            if (tenfold == null)
+                throw new ArgumentNullException(nameof(tenfold));
+
+            string caption = PaceText(language, speed);
+            var panel = GetComponent<UIDocument>().rootVisualElement?.Q("offline-panel");
+            if (panel == null)
+                throw new InvalidOperationException("The world screen has no panel.");
+
+            var label = new Label(caption) { name = "simulation-speed" };
+            label.style.marginTop = 12;
+            label.style.unityFontStyleAndWeight = FontStyle.Bold;
+            panel.Add(label);
+            AddButton(panel, "speed-pause", "Pause", pause);
+            AddButton(panel, "speed-tenfold", "10\u00d7", tenfold);
+        }
+
+        public void SetPace(GameLanguage language, SimulationSpeed speed)
+        {
+            string caption = PaceText(language, speed);
+            var label = GetComponent<UIDocument>().rootVisualElement?.Q<Label>("simulation-speed");
+            if (label != null)
+                label.text = caption;
         }
 
         public void SetNavigationPending(bool pending)

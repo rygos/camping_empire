@@ -148,7 +148,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 **Tests und Abnahme:** Freie 17° Rotation und Rastermodus; Überlappung/außerhalb Land/fehlende Mittel blockiert ohne Abbuchung; gültiger Bau per Command.
 
 ### P03-04 – Kalender, Licht und Wetter
-**Status:** TODO · **Größe:** M · **Abhängigkeiten:** P03-03
+**Status:** VERIFY · **Größe:** M · **Abhängigkeiten:** P03-03
 
 **Umsetzung:** Saison, Ferien/Feiertagsprofil, Tag/Nacht, seeded Regen/Hitze/Frost/Sturm, Speed UI.
 

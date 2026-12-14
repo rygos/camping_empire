@@ -14,12 +14,36 @@ namespace CampingEmpire.UnityAdapters
         private SettingsService settings;
         private OfflineScreen screen;
         private bool navigating;
+        private SimClock skyClock;
+        private SimulationClockDriver pace;
 
         private void Start()
         {
             settings = new SettingsService(new PlayerPreferencesRepository());
             screen = GetComponent<OfflineScreen>();
+            if (world)
+                EnsurePace();
             Refresh();
+        }
+
+        private void Update()
+        {
+            if (!world || pace == null || !UnityEngine.Application.isPlaying)
+                return;
+
+            // One real second is the most one frame may pour into the existing driver.
+            double seconds = Time.deltaTime;
+            if (seconds <= 0d)
+                return;
+            if (seconds > 1d)
+                seconds = 1d;
+
+            pace.AddElapsed(TimeSpan.FromSeconds(seconds));
+            bool moved = false;
+            for (int i = 0; i < 30 && pace.TryAdvanceMinute(); i++)
+                moved = true;
+            if (moved)
+                DaylightView.Present(SkyCalendar.Sample(skyClock.CalendarTime, SkyCalendar.DemonstrationSeed));
         }
 
         public void Navigate()
@@ -69,7 +93,12 @@ namespace CampingEmpire.UnityAdapters
             AudioListener.volume = settings.Current.MasterVolumePercent / 100f;
             if (world)
             {
+                EnsurePace();
                 screen.ShowWorld(settings.Current, Navigate);
+                var language = settings.Current.Language;
+                screen.ShowPace(language, pace.Speed,
+                    () => SetPace(language, SimulationSpeed.Paused),
+                    () => SetPace(language, SimulationSpeed.Tenfold));
                 var camera = Camera.main;
                 if (camera != null)
                 {
@@ -81,6 +110,7 @@ namespace CampingEmpire.UnityAdapters
                 var map = ChunkWorld.CreateGraybox();
                 map.LoadAround(ChunkWorld.StartXCentimeters, ChunkWorld.StartZCentimeters, 1);
                 GrayboxTerrain.Present(map);
+                DaylightView.Present(SkyCalendar.Sample(skyClock.CalendarTime, SkyCalendar.DemonstrationSeed));
             }
             else
                 screen.ShowMenu(settings.Current, Navigate, ChangeSettings);
@@ -89,6 +119,21 @@ namespace CampingEmpire.UnityAdapters
         public void ConfigureAsWorld(bool isWorld)
         {
             world = isWorld;
+        }
+
+        private void EnsurePace()
+        {
+            if (pace != null)
+                return;
+
+            skyClock = new SimClock(SkyCalendar.DemonstrationEpoch);
+            pace = new SimulationClockDriver(skyClock);
+        }
+
+        private void SetPace(GameLanguage language, SimulationSpeed speed)
+        {
+            pace.Speed = speed;
+            screen.SetPace(language, speed);
         }
     }
 }
