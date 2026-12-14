@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "difficulty": "career",
+  "epoch": "0001-04-01T00:00:00",
+  "lease": {
+    "municipalityId": "meadow-county",
+    "areaSquareMeters": 10000,
+    "monthlyRentCents": 60000
+  },
+  "tariffs": {
+    "pitchNightCents": 2800,
+    "adultCents": 500,
+    "dogCents": 300,
+    "powerCentsPerKwh": 32,
+    "waterCentsPerCubicMeter": 500,
+    "seasonBasisPoints": {
+      "winter": 1500,
+      "spring": 6500,
+      "summer": 13000,
+      "autumn": 5500
+    }
+  },
+  "parcels": [
+    { "id": 1, "definitionId": "base:pitch" },
+    { "id": 2, "definitionId": "base:pitch" },
+    { "id": 3, "definitionId": "base:pitch" },
+    { "id": 4, "definitionId": "base:pitch" },
+    { "id": 5, "definitionId": "base:pitch" },
+    { "id": 6, "definitionId": "base:pitch" },
+    { "id": 7, "definitionId": "base:pitch" },
+    { "id": 8, "definitionId": "base:pitch" }
+  ],
+  "supply": [
+    { "id": 9, "definitionId": "base:reception" },
+    { "id": 10, "definitionId": "base:sanitary" },
+    { "id": 11, "definitionId": "base:power-grid" },
+    { "id": 12, "definitionId": "base:water-grid" },
+    { "id": 13, "definitionId": "base:wastewater-grid" },
+    { "id": 14, "definitionId": "base:hand-mower" },
+    { "id": 15, "definitionId": "base:basic-tools" }
+  ],
+  "openingEntries": [
+    { "id": 1, "kind": "bank", "targetId": 0, "amountCents": 2500000 },
+    { "id": 2, "kind": "parcel", "targetId": 1, "amountCents": 0 },
+    { "id": 3, "kind": "parcel", "targetId": 2, "amountCents": 0 },
+    { "id": 4, "kind": "parcel", "targetId": 3, "amountCents": 0 },
+    { "id": 5, "kind": "parcel", "targetId": 4, "amountCents": 0 },
+    { "id": 6, "kind": "parcel", "targetId": 5, "amountCents": 0 },
+    { "id": 7, "kind": "parcel", "targetId": 6, "amountCents": 0 },
+    { "id": 8, "kind": "parcel", "targetId": 7, "amountCents": 0 },
+    { "id": 9, "kind": "parcel", "targetId": 8, "amountCents": 0 },
+    { "id": 10, "kind": "supply", "targetId": 9, "amountCents": 0 },
+    { "id": 11, "kind": "supply", "targetId": 10, "amountCents": 0 },
+    { "id": 12, "kind": "supply", "targetId": 11, "amountCents": 0 },
+    { "id": 13, "kind": "supply", "targetId": 12, "amountCents": 0 },
+    { "id": 14, "kind": "supply", "targetId": 13, "amountCents": 0 },
+    { "id": 15, "kind": "supply", "targetId": 14, "amountCents": 0 },
+    { "id": 16, "kind": "supply", "targetId": 15, "amountCents": 0 }
+  ]
+}
