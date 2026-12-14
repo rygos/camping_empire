@@ -134,7 +134,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 **Tests und Abnahme:** Gehen/Run/Umsehen, FOV/Rebind; Interaktion nur in Reichweite; kein Durchklicken bei UI; kein Hunger-/Schlafsystem.
 
 ### P03-02 – Terrain und Chunk-Welt
-**Status:** TODO · **Größe:** L · **Abhängigkeiten:** P03-01
+**Status:** VERIFY · **Größe:** L · **Abhängigkeiten:** P03-01
 
 **Umsetzung:** Mitteleuropäischer Graybox, Straße/Wiese/Wald/See, stabile World-IDs, Streaming-Basis.
 

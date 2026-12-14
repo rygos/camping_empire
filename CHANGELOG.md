@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- P03-02: Mitteleuropäische Graybox mit Straße, Wiese, Wald und See, stabilen World-IDs und Chunk-Streaming. Kollision bleibt der Kern. Das Save-Schema bleibt 2.
 - P03-01: First-Person-Bewegung, Blick, Kollision, Interaktionsprompt und Action Maps. Keine Spielerbedürfnisse. Das Save-Schema bleibt 2.
 - P02-06: Pacht, Energie- und Wassergrundkosten, Wartungsbudget und 30-Tage-Harness mit Check-in und Check-out. Tagessummen bleiben das Journal.
 - P02-05: Nachfrage mit Segmenten, Seeds, Alternativen und Preisempfindlichkeit. Höhere Preise senken die aggregierte Nachfrage.
