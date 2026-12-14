@@ -162,7 +162,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 **Tests und Abnahme:** Neuer Weg verbindet, Abriss sperrt; unerreichbar wird erkannt, kein Teleport; validierter Rettungs-/Fahrzeugzugang.
 
 ### P03-06 – Weltzustände und Gebäude-Basis
-**Status:** TODO · **Größe:** M · **Abhängigkeiten:** P03-04,P03-05
+**Status:** VERIFY · **Größe:** M · **Abhängigkeiten:** P03-04,P03-05
 
 **Umsetzung:** Betriebsfähige Rezeption, Sanitär, Stellplatzanschlüsse als Definition, Schmutz/Defekt/Pflege-Adapter.
 
