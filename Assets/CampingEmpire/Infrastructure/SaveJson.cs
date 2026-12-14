@@ -15,7 +15,7 @@ namespace CampingEmpire.Infrastructure
         public static byte[] Encode(SaveDocument document)
         {
             if (document == null) throw new ArgumentNullException(nameof(document));
-            return Finish(1, EncodeBody(document));
+            return Finish(document.Schema, EncodeBody(document));
         }
 
         public static byte[] EncodeSchema0(DateTime scenarioEpoch, long elapsedMinutes, ulong seed, IReadOnlyList<ResourceStock> resources)
@@ -36,17 +36,25 @@ namespace CampingEmpire.Infrastructure
             return Finish(0, body);
         }
 
-        public static SaveDocument Decode(byte[] document, string catalogHash)
+        public static SaveDocument Decode(byte[] document, string catalogHash) => Decode(document, catalogHash, null);
+
+        public static SaveDocument Decode(byte[] document, string catalogHash, IReadOnlyList<ModIdentity> activeMods)
         {
             if (!SaveDocument.IsCatalogHash(catalogHash))
                 throw new InvalidDataException("Save catalog hash must be 64 lowercase hex characters.");
 
             ParsedSave parsed = Parse(document);
             if (parsed.Schema == 0)
-                return SaveDocument.MigrateSchema0(parsed.Epoch, parsed.ElapsedMinutes, parsed.Seed, parsed.Resources, catalogHash);
+            {
+                SaveDocument migrated = SaveDocument.MigrateSchema0(parsed.Epoch, parsed.ElapsedMinutes, parsed.Seed, parsed.Resources, catalogHash);
+                migrated.RequireActiveMods(activeMods);
+                return migrated;
+            }
+
             if (!string.Equals(parsed.Document.CatalogHash, catalogHash, StringComparison.Ordinal))
                 throw new InvalidDataException("The content catalog does not match the save.");
 
+            parsed.Document.RequireActiveMods(activeMods);
             return parsed.Document;
         }
 
@@ -104,7 +112,22 @@ namespace CampingEmpire.Infrastructure
             body.Append(",\"commandSequence\":");
             Quoted(body, simulation.CommandSequence);
             body.Append(",\"mods\":[");
-            Quoted(body, SaveDocument.BaseMod);
+            if (document.Schema == 1)
+                Quoted(body, SaveDocument.BaseMod);
+            else
+            {
+                for (int i = 0; i < document.DocumentedMods.Count; i++)
+                {
+                    if (i != 0) body.Append(',');
+                    ModIdentity mod = document.DocumentedMods[i];
+                    body.Append("{\"id\":");
+                    Quoted(body, mod.Id);
+                    body.Append(",\"version\":");
+                    Quoted(body, mod.Version);
+                    body.Append('}');
+                }
+            }
+
             body.Append("],\"randomStreams\":[");
             for (int i = 0; i < document.RandomStreams.Count; i++)
             {
@@ -259,10 +282,10 @@ namespace CampingEmpire.Infrastructure
                 throw new InvalidDataException("Save magic does not match.");
             if (schema > SaveDocument.CurrentSchemaVersion)
                 throw new InvalidDataException($"Unsupported future save schema {schema}.");
-            if (schema != 0 && schema != 1)
+            if (schema < 0)
                 throw new InvalidDataException("Unsupported save schema.");
 
-            ParsedSave parsed = schema == 0 ? ParseSchema0(bodyNode) : ParseSchema1(bodyNode);
+            ParsedSave parsed = schema == 0 ? ParseSchema0(bodyNode) : schema == 1 ? ParseSchema1(bodyNode) : ParseSchema2(bodyNode);
             byte[] canonical = schema == 0
                 ? EncodeSchema0(parsed.Epoch, parsed.ElapsedMinutes, parsed.Seed, parsed.Resources)
                 : Encode(parsed.Document);
@@ -310,6 +333,30 @@ namespace CampingEmpire.Infrastructure
             var simulation = new PersistedSimulation(epoch, elapsed, revision, sequence, resources, journal, pending, accepted);
             var document = new SaveDocument(catalogHash, seed, simulation, lastIssued, streams, entities, mods);
             return new ParsedSave(1, epoch, elapsed, seed, resources, document);
+        }
+
+        private static ParsedSave ParseSchema2(JsonNode bodyNode)
+        {
+            JsonObject body = AsObject(bodyNode);
+            int field = 0;
+            string catalogHash = ReadString(Field(body, "catalogHash", ref field));
+            ulong seed = ReadUInt64(Field(body, "seed", ref field));
+            DateTime epoch = ReadEpoch(Field(body, "epoch", ref field));
+            long elapsed = ReadLong(Field(body, "elapsedMinutes", ref field), false);
+            long revision = ReadLong(Field(body, "revision", ref field), false);
+            long lastIssued = ReadLong(Field(body, "lastIssuedId", ref field), false);
+            long sequence = ReadLong(Field(body, "commandSequence", ref field), false);
+            var mods = ReadMods(Field(body, "mods", ref field));
+            var streams = ReadStreams(Field(body, "randomStreams", ref field));
+            var resources = ReadResources(Field(body, "resources", ref field));
+            var journal = ReadJournal(Field(body, "journal", ref field));
+            var pending = ReadPending(Field(body, "pendingCommands", ref field));
+            var accepted = ReadLongs(Field(body, "acceptedCommandIds", ref field));
+            var entities = ReadEntities(Field(body, "entities", ref field));
+            End(body, field);
+            var simulation = new PersistedSimulation(epoch, elapsed, revision, sequence, resources, journal, pending, accepted);
+            var document = new SaveDocument(catalogHash, seed, simulation, lastIssued, streams, entities, mods);
+            return new ParsedSave(2, epoch, elapsed, seed, resources, document);
         }
 
         private static byte[] BodyBytes(byte[] canonical)
@@ -466,6 +513,28 @@ namespace CampingEmpire.Infrastructure
             foreach (JsonNode item in array.Items)
                 values.Add(ReadLong(item, false));
             return values;
+        }
+
+        private static List<ModIdentity> ReadMods(JsonNode node)
+        {
+            JsonArray array = AsArray(node);
+            if (array.Items.Count > SaveLimits.MaximumMods)
+                throw new InvalidDataException("The save mod list is outside the supported range.");
+
+            var mods = new List<ModIdentity>(array.Items.Count);
+            foreach (JsonNode item in array.Items)
+            {
+                JsonObject mod = AsObject(item);
+                int field = 0;
+                string id = ReadString(Field(mod, "id", ref field));
+                long version = ReadLong(Field(mod, "version", ref field), false);
+                End(mod, field);
+                if (version > int.MaxValue)
+                    throw new InvalidDataException("Mod version is outside the 32-bit range.");
+                mods.Add(new ModIdentity(id, (int)version));
+            }
+
+            return mods;
         }
 
         private static List<string> ReadStrings(JsonNode node)

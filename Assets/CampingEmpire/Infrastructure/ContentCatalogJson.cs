@@ -25,6 +25,32 @@ namespace CampingEmpire.Infrastructure
             return new ContentCatalog(ReadInteger(fields["schemaVersion"]), ReadArray(fields["definitions"]).Select(ReadDefinition));
         }
 
+        public static IReadOnlyList<ContentDefinition> ReadDefinitions(byte[] document)
+        {
+            if (document == null) throw new ArgumentNullException(nameof(document));
+            if (document.Length == 0 || document.Length > MaximumDocumentBytes)
+                throw new InvalidDataException("Invalid content catalog document size.");
+
+            var fields = ReadObject(Parse(document), "schemaVersion", "definitions");
+            int schema = ReadInteger(fields["schemaVersion"]);
+            if (schema != ContentCatalog.CurrentSchemaVersion)
+                throw new InvalidDataException($"Unsupported content catalog schema version {schema}.");
+
+            var definitions = new List<ContentDefinition>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (XElement element in ReadArray(fields["definitions"]))
+            {
+                ContentDefinition definition = ReadDefinition(element);
+                if (!seen.Add(definition.Id))
+                    throw new InvalidDataException($"Duplicate definition '{definition.Id}'.");
+                if (definitions.Count == ContentCatalog.MaximumDefinitions)
+                    throw new InvalidDataException("The content catalog exceeds the definition limit.");
+                definitions.Add(definition);
+            }
+
+            return definitions.AsReadOnly();
+        }
+
         private static XElement Parse(byte[] document)
         {
             int offset = CheckDocumentFrame(document);

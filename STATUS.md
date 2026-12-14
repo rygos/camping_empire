@@ -1,13 +1,13 @@
 # Status – 14.12.2026
 
-Konzept bestätigt. Unity-Projekt real erstellt. 76 Pakete TODO, P00-01 und P00-03 DONE, P00-02, P00-04, P01-01 bis P01-04 VERIFY. G00–G13 offen.
+Konzept bestätigt. Unity-Projekt real erstellt. 74 Pakete TODO, P00-01 und P00-03 DONE, P00-02, P00-04, P01-01 bis P01-06 VERIFY. G00–G13 offen.
 
 | Feld | Wert |
 |---|---|
 | Branch / SHA | main (protected); Nachweis-Commit siehe git log |
 | Editor / Pipeline | 6000.7.0f1 (ea2b73bb28cf); URP 17.7.0 nach Betreiberfreigabe in ADR-012 |
-| Aktives Paket | P01-05 Save, Load und Migration VERIFY (#46), Weiterentwicklung auf dem geprüften P01-04-Stand `00aa4f9` |
-| Nächstes Paket | P01-06 Mod- und Inhaltsgrenzen nach Abnahme von P01-05 |
+| Aktives Paket | P01-06 Mod- und Inhaltsgrenzen VERIFY (#48), Weiterentwicklung auf dem geprüften P01-05-Stand `e39f9a5` |
+| Nächstes Paket | P02-01 Karriere-Szenario und Grundstücksdaten nach Abnahme von P01-06 |
 | Blocker | G00 wartet auf Betreiber-Sichtprüfung und nativen Windows-Nachweis (ADR-011). Sporadische Unity-Exit-SIGSEGV/SIGILL dokumentiert. |
 | Letzte Abnahme | P00-03: 2b8c39e, CI 49044819538, automatisierte Status 61427711372 / 61427764564 grün; kein G00 |
 
@@ -89,3 +89,4 @@ Konzept bestätigt. Unity-Projekt real erstellt. 76 Pakete TODO, P00-01 und P00-
 - 14.12.2026 | P01-04 | VERIFY (#44, PR #45) | `7739b4d` | EditMode 175/175, PlayMode 1/1, beide Exit 0. GitHub CI 49178080850 und 49178028013, Python 52/52. Fünf erfolgreiche Headless-Läufe und zwei erwartete Fehlerfälle, Replay mit bytegleichen CSVs. | [Befehle und Nachweise](docs/P01-04-EVIDENCE.md) | PR #45 hängt an #43. Synthetische Last. Nächste ID P01-05.
 - 14.12.2026 | P01-04 | VERIFY (#44, PR #45) | `237d316` | Nachweiscommit: erster EditMode nach 175/175 XML mit SIGSEGV, CLI-Exit 6. Wiederholung 175/175 Exit 0, Status 61473117142. PlayMode 1/1 blieb grün. | [Befehle und Nachweise](docs/P01-04-EVIDENCE.md) | Nächste ID P01-05.
 - 14.12.2026 | P01-05 | VERIFY (#46, PR #47) | `777475f` | EditMode 185/185, PlayMode 1/1, beide Exit 0. GitHub CI 49182631007 und 49182635636, Python 52/52. Schema 0 bleibt beim Laden unverändert. | [Vertrag](docs/adr/ADR-017-versioned-saves.md), [Nachweis](docs/P01-05-EVIDENCE.md) | PR #47 hängt an #45. Keine Save-Oberfläche. Nächste ID P01-06.
+- 14.12.2026 | P01-06 | VERIFY (#48) | Implementierungscommit siehe git log | Manifest, Abhängigkeit, Fremdcodegrenze und Save-Schema 2. EditMode im Arbeitsbaum 198/198, Exit 0. Python 52/52. | [Vertrag](docs/adr/ADR-018-mod-boundaries.md), [Nachweis](docs/P01-06-EVIDENCE.md) | Frische Checkout-Prüfung folgt. Keine Mod-Oberfläche. Nächste ID P02-01.

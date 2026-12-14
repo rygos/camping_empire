@@ -7,10 +7,11 @@ namespace CampingEmpire.Core
 {
     public sealed class SaveDocument
     {
-        public const int CurrentSchemaVersion = 1;
+        public const int CurrentSchemaVersion = 2;
         public const string Magic = "CampingEmpire.Save";
         public const string BaseMod = "base";
 
+        public int Schema { get; }
         public string CatalogHash { get; }
         public ulong Seed { get; }
         public PersistedSimulation Simulation { get; }
@@ -18,32 +19,50 @@ namespace CampingEmpire.Core
         public IReadOnlyList<PersistedRandomStream> RandomStreams { get; }
         public IReadOnlyList<EntityEntry> Entities { get; }
         public IReadOnlyList<string> Mods { get; }
+        public IReadOnlyList<ModIdentity> DocumentedMods { get; }
         public string StateHash { get; }
 
         public SaveDocument(string catalogHash, ulong seed, PersistedSimulation simulation, long lastIssuedId,
             IReadOnlyList<PersistedRandomStream> randomStreams, IReadOnlyList<EntityEntry> entities, IReadOnlyList<string> mods)
+            : this(1, catalogHash, seed, simulation, lastIssuedId, randomStreams, entities, Foundation(mods))
+        {
+        }
+
+        public SaveDocument(string catalogHash, ulong seed, PersistedSimulation simulation, long lastIssuedId,
+            IReadOnlyList<PersistedRandomStream> randomStreams, IReadOnlyList<EntityEntry> entities, IReadOnlyList<ModIdentity> mods)
+            : this(2, catalogHash, seed, simulation, lastIssuedId, randomStreams, entities, Versioned(mods))
+        {
+        }
+
+        private SaveDocument(int schema, string catalogHash, ulong seed, PersistedSimulation simulation, long lastIssuedId,
+            IReadOnlyList<PersistedRandomStream> randomStreams, IReadOnlyList<EntityEntry> entities,
+            (IReadOnlyList<string> Ids, IReadOnlyList<ModIdentity> Identities) mods)
         {
             if (!IsCatalogHash(catalogHash))
                 throw new InvalidDataException("Save catalog hash must be 64 lowercase hex characters.");
-            if (simulation == null || randomStreams == null || entities == null || mods == null)
+            if (simulation == null || randomStreams == null || entities == null)
                 throw new InvalidDataException("Save is missing simulation, random streams, entities or mods.");
             if (lastIssuedId < 0 || entities.Count > SaveLimits.MaximumEntities)
                 throw new InvalidDataException("Saved entity identity is outside the supported range.");
-            if (mods.Count != 1 || mods[0] != BaseMod)
-                throw new InvalidDataException("This save schema accepts only the base mod.");
 
+            Schema = schema;
             CatalogHash = catalogHash;
             Seed = seed;
             Simulation = simulation;
             LastIssuedId = lastIssuedId;
             RandomStreams = CopyStreams(randomStreams);
             Entities = CopyEntities(entities, lastIssuedId);
-            Mods = Array.AsReadOnly(new[] { BaseMod });
+            Mods = mods.Ids;
+            DocumentedMods = mods.Identities;
             StateHash = ComputeHash();
         }
 
         public static SaveDocument Capture(SimulationHost host, EntityRegistry registry, ulong seed,
             IReadOnlyDictionary<RandomStreamId, SimulationRandom> streams, string catalogHash)
+            => Capture(host, registry, seed, streams, catalogHash, null);
+
+        public static SaveDocument Capture(SimulationHost host, EntityRegistry registry, ulong seed,
+            IReadOnlyDictionary<RandomStreamId, SimulationRandom> streams, string catalogHash, IReadOnlyList<ModIdentity> mods)
         {
             if (host == null) throw new ArgumentNullException(nameof(host));
             if (registry == null) throw new ArgumentNullException(nameof(registry));
@@ -61,8 +80,12 @@ namespace CampingEmpire.Core
             if (streams.Count != persisted.Length)
                 throw new InvalidDataException("Save contains an unknown random stream.");
 
-            return new SaveDocument(catalogHash, seed, host.CapturePersisted(), registry.LastIssuedId,
-                persisted, registry.CaptureEntries(), new[] { BaseMod });
+            PersistedSimulation simulation = host.CapturePersisted();
+            IReadOnlyList<EntityEntry> entities = registry.CaptureEntries();
+            if (mods == null)
+                return new SaveDocument(catalogHash, seed, simulation, registry.LastIssuedId, persisted, entities, new[] { BaseMod });
+
+            return new SaveDocument(catalogHash, seed, simulation, registry.LastIssuedId, persisted, entities, mods);
         }
 
         public static SaveDocument MigrateSchema0(DateTime scenarioEpoch, long elapsedMinutes, ulong seed,
@@ -87,6 +110,40 @@ namespace CampingEmpire.Core
                 throw new InvalidDataException("The content catalog does not match the save.");
 
             return new EntityRegistry(catalog, LastIssuedId, Entities);
+        }
+
+        public void RequireActiveMods(IReadOnlyList<ModIdentity> activeMods)
+        {
+            if (activeMods == null)
+            {
+                if (Schema > 1)
+                    throw new InvalidDataException("This save documents a mod list that the session did not supply.");
+                return;
+            }
+
+            for (int i = 0; i < activeMods.Count; i++)
+            {
+                ModIdentity mod = activeMods[i];
+                if (!ModIdentity.IsValidId(mod.Id) || mod.Version < 1)
+                    throw new InvalidDataException("An active mod is missing a valid id or version.");
+                if (i > 0 && string.CompareOrdinal(mod.Id, activeMods[i - 1].Id) <= 0)
+                    throw new InvalidDataException("The active mod list must be unique and sorted by ID.");
+            }
+
+            if (Schema <= 1)
+            {
+                if (activeMods.Count != 1 || activeMods[0].Id != BaseMod)
+                    throw new InvalidDataException("This save accepts only the base mod.");
+                return;
+            }
+
+            if (activeMods.Count != DocumentedMods.Count)
+                throw new InvalidDataException("The active mod list does not match the save.");
+            for (int i = 0; i < activeMods.Count; i++)
+            {
+                if (!activeMods[i].Equals(DocumentedMods[i]))
+                    throw new InvalidDataException("The active mod list does not match the save.");
+            }
         }
 
         public Dictionary<RandomStreamId, SimulationRandom> RestoreRandom()
@@ -145,12 +202,55 @@ namespace CampingEmpire.Core
             return Array.AsReadOnly(copy);
         }
 
+        private static (IReadOnlyList<string> Ids, IReadOnlyList<ModIdentity> Identities) Foundation(IReadOnlyList<string> mods)
+        {
+            if (mods == null)
+                throw new InvalidDataException("Save is missing simulation, random streams, entities or mods.");
+            if (mods.Count != 1 || mods[0] != BaseMod)
+                throw new InvalidDataException("This save schema accepts only the base mod.");
+
+            return (Array.AsReadOnly(new[] { BaseMod }), Array.Empty<ModIdentity>());
+        }
+
+        private static (IReadOnlyList<string> Ids, IReadOnlyList<ModIdentity> Identities) Versioned(IReadOnlyList<ModIdentity> mods)
+        {
+            ModIdentity[] identities = CopyIdentities(mods);
+            var ids = new string[identities.Length];
+            for (int i = 0; i < identities.Length; i++)
+                ids[i] = identities[i].Id;
+            return (Array.AsReadOnly(ids), Array.AsReadOnly(identities));
+        }
+
+        private static ModIdentity[] CopyIdentities(IReadOnlyList<ModIdentity> mods)
+        {
+            if (mods == null || mods.Count == 0 || mods.Count > SaveLimits.MaximumMods)
+                throw new InvalidDataException("The save mod list is outside the supported range.");
+
+            var copy = new ModIdentity[mods.Count];
+            bool baseFound = false;
+            for (int i = 0; i < mods.Count; i++)
+            {
+                ModIdentity mod = mods[i];
+                if (!ModIdentity.IsValidId(mod.Id) || mod.Version < 1)
+                    throw new InvalidDataException("Saved mods must have a valid id and a positive version.");
+                if (i > 0 && string.CompareOrdinal(mod.Id, mods[i - 1].Id) <= 0)
+                    throw new InvalidDataException("Saved mods must be unique and sorted by ID.");
+                if (mod.Id == BaseMod)
+                    baseFound = true;
+                copy[i] = mod;
+            }
+
+            if (!baseFound)
+                throw new InvalidDataException("This save schema requires the base mod.");
+            return copy;
+        }
+
         private string ComputeHash()
         {
             using var data = new MemoryStream();
             using var writer = new BinaryWriter(data);
             writer.Write(Magic);
-            writer.Write(CurrentSchemaVersion);
+            writer.Write(Schema);
             writer.Write(CatalogHash);
             writer.Write(Seed);
             writer.Write(Simulation.ScenarioEpoch.Ticks);
@@ -159,8 +259,12 @@ namespace CampingEmpire.Core
             writer.Write(LastIssuedId);
             writer.Write(Simulation.CommandSequence);
             writer.Write(Mods.Count);
-            foreach (string mod in Mods)
-                writer.Write(mod);
+            for (int i = 0; i < Mods.Count; i++)
+            {
+                writer.Write(Mods[i]);
+                if (Schema == 2)
+                    writer.Write(DocumentedMods[i].Version);
+            }
             writer.Write(RandomStreams.Count);
             foreach (PersistedRandomStream stream in RandomStreams)
             {
