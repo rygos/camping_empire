@@ -1,13 +1,13 @@
 # Status – 14.12.2026
 
-Konzept bestätigt. Unity-Projekt real erstellt. 68 Pakete TODO, P00-01 und P00-03 DONE, P00-02, P00-04, P01-01 bis P01-06 und P02-01 bis P02-06 VERIFY. G00–G13 offen.
+Konzept bestätigt. Unity-Projekt real erstellt. 67 Pakete TODO, P00-01 und P00-03 DONE, P00-02, P00-04, P01-01 bis P01-06, P02-01 bis P02-06 und P03-01 VERIFY. G00–G13 offen.
 
 | Feld | Wert |
 |---|---|
 | Branch / SHA | main (protected); Nachweis-Commit siehe git log |
 | Editor / Pipeline | 6000.7.0f1 (ea2b73bb28cf); URP 17.7.0 nach Betreiberfreigabe in ADR-012 |
-| Aktives Paket | P02-06 Betriebsaufwand und Headless-Karriere VERIFY (#60), Weiterentwicklung auf dem geprüften P02-05-Stand `53d7e50` |
-| Nächstes Paket | P03-01 FPS-Controller und Interaktionssystem nach Abnahme von P02-06 |
+| Aktives Paket | P03-01 FPS-Controller und Interaktionssystem VERIFY (#62), Weiterentwicklung auf dem geprüften P02-06-Stand `8e6b139` |
+| Nächstes Paket | P03-02 Terrain und Chunk-Welt nach Abnahme von P03-01 |
 | Blocker | G00 wartet auf Betreiber-Sichtprüfung und nativen Windows-Nachweis (ADR-011). Sporadische Unity-Exit-SIGSEGV/SIGILL dokumentiert. |
 | Letzte Abnahme | P00-03: 2b8c39e, CI 49044819538, automatisierte Status 61427711372 / 61427764564 grün; kein G00 |
 
@@ -96,3 +96,4 @@ Konzept bestätigt. Unity-Projekt real erstellt. 68 Pakete TODO, P00-01 und P00-
 - 14.12.2026 | P02-04 | VERIFY (#56, PR #57) | `6ca6b80` | EditMode 228/228, PlayMode 1/1, beide Exit 0. GitHub CI 49262744274 und 49262826759, Python 52/52. Die Stornogebühr ersetzt den Übernachtungsumsatz. | [Vertrag](docs/adr/ADR-022-reservations-and-capacity.md), [Nachweis](docs/P02-04-EVIDENCE.md) | PR #57 hängt an #55. Save-Schema unverändert. Nächste ID P02-05.
 - 14.12.2026 | P02-05 | VERIFY (#58, PR #59) | `30d1172` | EditMode 235/235, PlayMode 1/1, beide Exit 0. GitHub CI 49268650262 und 49268660383, Python 52/52. Höhere Preise senken die aggregierte Nachfrage. | [Vertrag](docs/adr/ADR-023-demand-and-competition.md), [Nachweis](docs/P02-05-EVIDENCE.md) | PR #59 hängt an #57. Save-Schema unverändert. Nächste ID P02-06.
 - 14.12.2026 | P02-06 | VERIFY (#60, PR #61) | `5d38539` | EditMode 239/239, PlayMode 1/1, beide Exit 0. GitHub CI 49287398850 und 49287440244, Python 52/52. Tagessummen bleiben das Journal. | [Vertrag](docs/adr/ADR-024-operating-career.md), [Nachweis](docs/P02-06-EVIDENCE.md) | PR #61 hängt an #59. Save-Schema unverändert. Nächste ID P03-01.
+- 14.12.2026 | P03-01 | VERIFY (#62) | Implementierungscommit siehe git log | First-Person-Präsenz. EditMode im Arbeitsbaum 252/252, davon PlayerPresenceTests 13/13, PlayMode 1/1, Exit 0. Python 52/52. | [Vertrag](docs/adr/ADR-025-first-person-presence.md), [Nachweis](docs/P03-01-EVIDENCE.md) | Frische Checkout-Prüfung folgt. Save-Schema unverändert. Nächste ID P03-02.

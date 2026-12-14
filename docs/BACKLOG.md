@@ -127,7 +127,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 ## P03 – Gate G03
 
 ### P03-01 – FPS-Controller und Interaktionssystem
-**Status:** TODO · **Größe:** M · **Abhängigkeiten:** P02-06
+**Status:** VERIFY · **Größe:** M · **Abhängigkeiten:** P02-06
 
 **Umsetzung:** Bewegung, Kamera, Kollision, Interaktionsprompt, Action Maps; keine Spielerbedürfnisse.
 
