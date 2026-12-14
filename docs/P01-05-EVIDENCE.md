@@ -30,10 +30,20 @@ Datei, Katalogkonflikt, die feste Schema-0-Fixture, Pfadflucht und Symlinks.
 Der 1.000-Einträge-Lauf misst die Kodierung. Native Builds und eine
 Save-Oberfläche sind für dieses Paket NOT RUN.
 
-## Bisherige lokale Ergebnisse
+## Prüfergebnisse
 
-Im Arbeitsbaum bestand EditMode 185/185 mit Exit 0, darunter `SaveLoadTests`.
-Der 1.000-Einträge-Roundtrip dauerte 8,126 ms und ergab 112.505 Bytes.
-Repository-Validator 0 Fehler, Python 52/52. Die frische Checkout-Prüfung
-folgt auf dem Commit. Der Symlink-Fall nutzt `libc` und läuft auf dem
-Linux-Editor.
+Implementierung `777475fafc595ebfed93aba57d707da61f1a263d`,
+[PR #47](https://github.com/rygos/camping_empire/pull/47). Unity 6000.7.0f1
+bestand im frischen Checkout EditMode 185/185 und PlayMode 1/1 jeweils mit
+Exit 0. Die Status-IDs sind 61474107554 und 61474148847. XML-SHA-256
+`c8f0bbac156a3e5f547dbbbff0106cb5c2891fee3ce42f5b0ee6be43a07b1d1a` und
+`bd08e0b06f3eec82c26cd869aa073ba13db9581499cca12f0f93ff9fe98a378f`.
+[Push-CI 49182631007](https://github.com/rygos/camping_empire/actions/runs/49182631007)
+und [PR-CI 49182635636](https://github.com/rygos/camping_empire/actions/runs/49182635636)
+bestanden. Der Repository-Validator meldete 0 Fehler und Python bestand 52/52.
+
+Im Arbeitsbaum dauerte der 1.000-Einträge-Roundtrip 8,126 ms und ergab
+112.505 Bytes. Der Symlink-Fall nutzt `libc` und lief auf dem Linux-Editor.
+Private Berichte:
+`TestResults/local-ci/777475fafc595ebfed93aba57d707da61f1a263d/`.
+Native Builds und eine Save-Oberfläche bleiben NOT RUN.
