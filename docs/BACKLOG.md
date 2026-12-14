@@ -185,7 +185,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 **Tests und Abnahme:** Gast duscht/ruht, wartet bei voller Kapazität, wählt Alternative bei Sperre; keine Leistung vor Ankunft.
 
 ### P04-03 – Rezeption und Reservierungs-UI
-**Status:** TODO · **Größe:** L · **Abhängigkeiten:** P04-02
+**Status:** VERIFY · **Größe:** L · **Abhängigkeiten:** P04-02
 
 **Umsetzung:** Kalender, Quote, Gruppen, Check-in/out, Zähler, Anzahlung, Schlüssel und Rechnungen.
 
