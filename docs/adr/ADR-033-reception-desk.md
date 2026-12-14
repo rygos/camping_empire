@@ -1,0 +1,7 @@
+# ADR-033 – Rezeption und Reservierung
+
+Status: technische Festlegung für P04-03. Die Weiterentwicklung läuft auf dem geprüften P04-02-Stand `797921c`. ADR-020 bleibt das Journal, ADR-021 die Quote, ADR-022 die Reservierung, ADR-024 die Abrechnung der Anzahlung, ADR-030 der Gebäudezustand und ADR-031 der Gast. Diese Festlegung steht nicht in der Entscheidungstabelle.
+
+- Die Rezeption führt keinen zweiten Tarif. Drei Nächte entstehen durch `QuoteSchedule.Confirm`. Die Anzahlung nimmt allein `ReservationBook.Confirm`. Eine überlappende Buchung wirft die bestehende Meldung und bucht nichts. Der Haushaltsbeutel bleibt bei null: der Zugangsplatz kostet 0 Cent, das Journal trägt Übernachtung und Zähler.
+- Die Abreise erkennt die Anzahlung wie die Karriere und stellt den Rest sofort zu. Strom und Wasser kommen aus einer zweiten Bestätigung derselben Quote über die gemessene Menge, nicht aus einer neuen Formel. Steuern, die nur durch die Zähler hinzukommen, stehen auf derselben Rechnung. Eine rückwärts laufende Zählerablesung bucht nicht.
+- Der Schlüssel gilt nur zwischen Einchecken und Abreise. Danach verweigert der Zugang mit „Guest has no key.“ Die Abreise verschmutzt den genannten Sanitär und stößt damit die Reinigung an. War er schon schmutzig, bleibt die Abreise gültig. Ein Defekt bricht vor der Buchung ab. Das Save-Schema bleibt 2. Keine neue Zufallsstrom-Kennung, keine Änderung von Quote, Reservierung, Journal, Gast, Gebäude oder Karriere. Der Spieler hat keinen Hunger, keinen Durst und keinen Schlaf. Der Spielstart bleibt unverändert.
