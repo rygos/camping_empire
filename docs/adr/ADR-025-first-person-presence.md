@@ -1,0 +1,12 @@
+# ADR-025 – First-Person-Präsenz und Interaktion
+
+Status: technische Festlegung für P03-01. Die Weiterentwicklung läuft auf dem geprüften P02-06-Stand `8e6b139`. ADR-014 bleibt der Ressourcentvertrag. Diese Festlegung steht nicht in der Entscheidungstabelle.
+
+- Bewegung, Blick, Sichtfeld, Belegung und Interaktion liegen in reinem C#. Der Unity-Adapter liest das Input System und `Time.deltaTime` und übergibt eine Dauer in Millisekunden. Die Simulationsuhr rückt dadurch nicht vor. Ein Schritt über 0 und höchstens 1.000 ms ist gültig. Positionen sind Zentimeter, Winkel Milligrad. Gehen ist 150 cm/s, Rennen 450 cm/s, Körperradius 30 cm. Das sind die Vertragszahlen dieses Pakets, kein Wirtschaftsgesetz. Diagonalbewegung wird auf die gleiche Höchststrecke begrenzt.
+- Gier 0 blickt auf +Z, Gier 90 auf +X. Positive Neigung blickt nach oben und wird auf ±89° begrenzt. Dieselbe Blickrichtung bewegt den Körper und wählt das Ziel. Die Unity-Kamera hängt auf Augenhöhe 160 cm und erhält die entgegengesetzte lokale X-Drehung, weil positive Unity-X nach unten schaut. Das Sichtfeld liegt zwischen 60° und 110°, Voreinstellung 75°.
+- Die Kollision im Kern ist ein achsparalleles Gleiten. Eine Wand von z 100..200 und x −100..100 stoppt den Gang aus dem Ursprung bei z 70 und lässt das Strafen entlang der erweiterten Fläche zu. Der CharacterController ist das Körpervolumen und folgt dieser Pose. Er ist keine zweite Kollisionsinstanz.
+- Interaktion geht vom Auge entlang des Blicks, Reichweite 200 cm, Auswahlzylinder 40 cm. Außerhalb der Reichweite gibt es keinen Prompt. Ein blockiertes Ziel in Reichweite zeigt den Grund und lässt sich nicht benutzen. Die Kanäle sind Gameplay, Vehicle, Planner und UI. UI lässt nur Bestätigen und Abbrechen zu, Vehicle und Planner keine Fußaktionen. Abbrechen ist in jedem Kanal erlaubt. Fahrzeug und Planerkamera bleiben spätere Pakete.
+- Sichtfeld, Empfindlichkeit, Y-Invert und Tastatur-/Maus-Belegung bleiben an der Präsenz. `GameSettings` und das Speicherformat `1|Sprache|Lautstärke` ändern sich nicht. Das Welt-Save-Schema bleibt 2. Schema 1 und Schema 2 ändern ihre Bytes nicht.
+- Der Spieler hat keinen Hunger, keinen Durst und keinen Schlaf. Gäste und Mitarbeiter behalten ihre eigenen Bedürfnisse. Der Prompt ist Deutsch und Englisch und liegt auf dem vorhandenen Oberflächendokument, damit der Szenenwechsel ein Dokument behält.
+
+Keine zweite Kapitalquelle, keine Änderung der Referenzkarriere und kein Bedürfnissystem für den Spieler.

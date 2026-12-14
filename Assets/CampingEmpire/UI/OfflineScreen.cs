@@ -9,6 +9,7 @@ namespace CampingEmpire.UI
     public sealed class OfflineScreen : MonoBehaviour
     {
         private Label error;
+        private Label prompt;
         private Button navigation;
         private VisualElement controls;
 
@@ -57,6 +58,28 @@ namespace CampingEmpire.UI
         {
             if (error != null)
                 error.text = message;
+        }
+
+        public void ShowPrompt(string text)
+        {
+            var root = GetComponent<UIDocument>().rootVisualElement;
+            if (root == null)
+                return;
+            if (prompt == null || prompt.parent == null)
+            {
+                prompt = new Label { name = "interaction-prompt", pickingMode = PickingMode.Ignore };
+                prompt.style.position = Position.Absolute;
+                prompt.style.left = 0;
+                prompt.style.right = 0;
+                prompt.style.bottom = 72;
+                prompt.style.fontSize = 20;
+                prompt.style.unityTextAlign = TextAnchor.MiddleCenter;
+                prompt.style.unityFontStyleAndWeight = FontStyle.Bold;
+                root.Add(prompt);
+            }
+
+            prompt.text = text ?? string.Empty;
+            prompt.style.display = string.IsNullOrEmpty(prompt.text) ? DisplayStyle.None : DisplayStyle.Flex;
         }
 
         private VisualElement CreatePanel(string title, string subtitle)

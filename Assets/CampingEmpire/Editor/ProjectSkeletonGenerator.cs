@@ -36,7 +36,7 @@ namespace CampingEmpire.Editor
             });
             CreateSceneIfMissing(SceneCatalog.World, () =>
             {
-                AddCamera(new Vector3(0, 12, -16), Quaternion.Euler(30, 0, 0));
+                var camera = AddCamera(new Vector3(0, 12, -16), Quaternion.Euler(30, 0, 0));
                 var sun = new GameObject("Development Sun").AddComponent<Light>();
                 sun.type = LightType.Directional;
                 sun.intensity = 1.2f;
@@ -46,6 +46,7 @@ namespace CampingEmpire.Editor
                 ground.transform.localScale = new Vector3(5, 1, 5);
                 ground.GetComponent<Renderer>().sharedMaterial = LoadOrCreateGround();
                 AddScreen(panel, true);
+                FirstPersonPresence.Ensure(camera);
             });
 
             EditorBuildSettings.scenes = new[]
@@ -99,7 +100,7 @@ namespace CampingEmpire.Editor
                 throw new InvalidOperationException("Could not save scene: " + path);
         }
 
-        private static void AddCamera(Vector3 position, Quaternion rotation)
+        private static Camera AddCamera(Vector3 position, Quaternion rotation)
         {
             var cameraObject = new GameObject("Main Camera");
             cameraObject.tag = "MainCamera";
@@ -108,6 +109,7 @@ namespace CampingEmpire.Editor
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = new Color(0.16f, 0.23f, 0.29f);
             cameraObject.AddComponent<AudioListener>();
+            return camera;
         }
 
         private static void AddScreen(PanelSettings panel, bool world)

@@ -68,7 +68,16 @@ namespace CampingEmpire.UnityAdapters
         {
             AudioListener.volume = settings.Current.MasterVolumePercent / 100f;
             if (world)
+            {
                 screen.ShowWorld(settings.Current, Navigate);
+                var camera = Camera.main;
+                if (camera != null)
+                {
+                    var presence = FirstPersonPresence.Ensure(camera);
+                    presence.SetLanguage(settings.Current.Language);
+                    presence.SetPrompt(screen.ShowPrompt);
+                }
+            }
             else
                 screen.ShowMenu(settings.Current, Navigate, ChangeSettings);
         }
