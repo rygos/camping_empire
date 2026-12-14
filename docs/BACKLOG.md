@@ -192,7 +192,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 **Tests und Abnahme:** E2E drei Nächte, Anzahlung, Zähler und Schlussrechnung; Doppelbelegung abgelehnt; Abreise räumt Berechtigungen und stößt Reinigung an.
 
 ### P04-04 – Anreise und Fahrzeuge
-**Status:** TODO · **Größe:** M · **Abhängigkeiten:** P04-03
+**Status:** VERIFY · **Größe:** M · **Abhängigkeiten:** P04-03
 
 **Umsetzung:** Zufahrt, Parkplatz/Parzelle, Wohnwagen/Wohnmobil/Zelt, Route, Stau und Ausreise.
 
