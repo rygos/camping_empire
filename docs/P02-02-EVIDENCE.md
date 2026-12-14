@@ -40,12 +40,21 @@ Kalenderreihenfolge. Überlauf, Negativbestand und unausgeglichene Buchungen
 werden abgelehnt. Save-Schema und Referenzkatalog bleiben unverändert.
 Quotes, Reservierung, Nachfrage und die Karte sind für dieses Paket NOT RUN.
 
-## Bisherige lokale Ergebnisse
+## Prüfergebnisse
 
-Im Arbeitsbaum fiel der erste `LedgerTests`-Lauf mit 7/8 aus, weil die
-Ertragsprüfung die Rechnung bereits enthielt. Der zweite Lauf fing eine
-wiederholte Zahlungs-ID erst an der Betragsprüfung. Die ID wird seitdem
-zuerst geprüft. Danach bestand `LedgerTests` 8/8 und die Gesamtsuite
-EditMode 213/213, beide mit Exit 0. Python bestand 52/52 in 0.113s. Der
-Repository-Validator meldete 0 Fehler. Die frische Checkout-Prüfung folgt
-auf dem Commit.
+Implementierung `19dadcc747c56367bf371e710b64a2a9696e0577`,
+[PR #53](https://github.com/rygos/camping_empire/pull/53). Unity 6000.7.0f1
+bestand im frischen Checkout EditMode 213/213 und PlayMode 1/1 jeweils mit
+Exit 0. Die Status-IDs sind 61494089313 und 61494150118. XML-SHA-256
+`ec9f510efb460d7b5ea37d0d86667ab90840ed51b55f359592b64d7e1ccd353c` und
+`959a984a7ddb50986ef319c007344785af98da36d643a6d03e2d08c15d0fd38b`.
+[Push-CI 49235946347](https://github.com/rygos/camping_empire/actions/runs/49235946347)
+und [PR-CI 49235951390](https://github.com/rygos/camping_empire/actions/runs/49235951390)
+bestanden. Der Repository-Validator meldete 0 Fehler und Python bestand 52/52.
+
+Im Arbeitsbaum fiel der erste Lauf mit 7/8 aus, weil die Ertragsprüfung die
+Rechnung bereits enthielt. Der zweite Lauf fing eine wiederholte Zahlungs-ID
+erst an der Betragsprüfung. Die ID wird seitdem zuerst geprüft. Danach
+bestand EditMode 213/213 mit Exit 0. Private Berichte:
+`TestResults/local-ci/19dadcc747c56367bf371e710b64a2a9696e0577/`.
+Quotes, Reservierung, Nachfrage und die Karte bleiben NOT RUN.
