@@ -141,7 +141,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 **Tests und Abnahme:** Startplatz begehbar; Chunk unload/reload erhält Entitäten/Zustand; Kollision und Koordinaten konsistent.
 
 ### P03-03 – Freies Bauen und Parzelleneditor
-**Status:** TODO · **Größe:** L · **Abhängigkeiten:** P03-02
+**Status:** VERIFY · **Größe:** L · **Abhängigkeiten:** P03-02
 
 **Umsetzung:** Planner-Kamera, Ghost/Rotation, optionales Raster, Polygon, Land-/Footprint-/Kostenvalidierung.
 
