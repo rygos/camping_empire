@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- P02-03: Tarife und fixierte Quotes für Saison, Personen, Fahrzeug, Hund, Zähler, Rabatt, Kanal und Storno. 123 EUR bleiben der Übernachtungspreis vor Abgaben.
 - P02-02: Doppelte Buchführung mit Journal, Kostenstellen, Rechnung, Zahlung, Gegenbuchung und Tages-/Monatsabschluss. Startgeld bleibt die Opening-Buchung.
 - P02-01: Referenzkarriere mit Pacht, Tarifen, Parzellen, Startversorgung und Opening-Entries. Kontostand und Anlagen entstehen nur aus diesen Buchungen.
 - P01-06: Datenmod-Manifeste mit Versions- und Abhängigkeitsprüfung, abgelehnten Fremdcodepfaden und einer versionierten Modliste in Save-Schema 2 ergänzt.

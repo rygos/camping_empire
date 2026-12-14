@@ -1,13 +1,13 @@
 # Status – 14.12.2026
 
-Konzept bestätigt. Unity-Projekt real erstellt. 72 Pakete TODO, P00-01 und P00-03 DONE, P00-02, P00-04, P01-01 bis P01-06, P02-01 und P02-02 VERIFY. G00–G13 offen.
+Konzept bestätigt. Unity-Projekt real erstellt. 71 Pakete TODO, P00-01 und P00-03 DONE, P00-02, P00-04, P01-01 bis P01-06 und P02-01 bis P02-03 VERIFY. G00–G13 offen.
 
 | Feld | Wert |
 |---|---|
 | Branch / SHA | main (protected); Nachweis-Commit siehe git log |
 | Editor / Pipeline | 6000.7.0f1 (ea2b73bb28cf); URP 17.7.0 nach Betreiberfreigabe in ADR-012 |
-| Aktives Paket | P02-02 Doppelte Buchführung VERIFY (#52), Weiterentwicklung auf dem geprüften P02-01-Stand `7bbc0ad` |
-| Nächstes Paket | P02-03 Tarife und Quotes nach Abnahme von P02-02 |
+| Aktives Paket | P02-03 Tarife und Quotes VERIFY (#54), Weiterentwicklung auf dem geprüften P02-02-Stand `57b4376` |
+| Nächstes Paket | P02-04 Reservierung und Kapazität nach Abnahme von P02-03 |
 | Blocker | G00 wartet auf Betreiber-Sichtprüfung und nativen Windows-Nachweis (ADR-011). Sporadische Unity-Exit-SIGSEGV/SIGILL dokumentiert. |
 | Letzte Abnahme | P00-03: 2b8c39e, CI 49044819538, automatisierte Status 61427711372 / 61427764564 grün; kein G00 |
 
@@ -92,3 +92,4 @@ Konzept bestätigt. Unity-Projekt real erstellt. 72 Pakete TODO, P00-01 und P00-
 - 14.12.2026 | P01-06 | VERIFY (#48, PR #49) | `4bbc894` | EditMode 198/198, PlayMode 1/1, beide Exit 0. GitHub CI 49185327675 und 49185627633, Python 52/52. Schema 1 bleibt beim Laden unverändert. | [Vertrag](docs/adr/ADR-018-mod-boundaries.md), [Nachweis](docs/P01-06-EVIDENCE.md) | PR #49 hängt an #47. Keine Mod-Oberfläche. Nächste ID P02-01.
 - 14.12.2026 | P02-01 | VERIFY (#50, PR #51) | `876ffc8` | EditMode 205/205, PlayMode 1/1, beide Exit 0. GitHub CI 49188488262 und 49188512516, Python 52/52. Kontostand kommt nur aus der Bankbuchung. | [Vertrag](docs/adr/ADR-019-career-scenario.md), [Nachweis](docs/P02-01-EVIDENCE.md) | PR #51 hängt an #49. Keine Buchhaltung. Nächste ID P02-02.
 - 14.12.2026 | P02-02 | VERIFY (#52, PR #53) | `19dadcc` | EditMode 213/213, PlayMode 1/1, beide Exit 0. GitHub CI 49235946347 und 49235951390, Python 52/52. Startgeld bleibt die Opening-Buchung. | [Vertrag](docs/adr/ADR-020-double-entry-ledger.md), [Nachweis](docs/P02-02-EVIDENCE.md) | PR #53 hängt an #51. Save-Schema unverändert. Nächste ID P02-03.
+- 14.12.2026 | P02-03 | VERIFY (#54, PR #55) | `722f67a` | EditMode 219/219, PlayMode 1/1, beide Exit 0. GitHub CI 49254902524 und 49254912750, Python 52/52. 12.300 Cent bleiben der Preis vor Abgaben. | [Vertrag](docs/adr/ADR-021-tariffs-and-quotes.md), [Nachweis](docs/P02-03-EVIDENCE.md) | PR #55 hängt an #53. Save-Schema unverändert. Nächste ID P02-04.

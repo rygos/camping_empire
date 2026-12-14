@@ -97,7 +97,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 **Tests und Abnahme:** Jede Buchung saldiert null; Rechnung/Teilzahlung/Refund/Anzahlung/Kurtaxe/Steuer-Beispiele aus ECONOMY; Überlauf und doppelte Zahlung abgelehnt.
 
 ### P02-03 – Tarife und Quotes
-**Status:** TODO · **Größe:** M · **Abhängigkeiten:** P02-02
+**Status:** VERIFY · **Größe:** M · **Abhängigkeiten:** P02-02
 
 **Umsetzung:** Saison-, Personen-, Fahrzeug-, Hund-, Strom-, Rabatt- und Kanalregeln, Fixpreis, Storno.
 
