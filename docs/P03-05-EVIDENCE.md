@@ -35,10 +35,20 @@ verbindet nicht. Ein Angebot bucht nicht. Fehlendes Guthaben, Wasser und die
 Kartengrenze buchen nicht. Das Welt-Save-Schema bleibt 2. Der Spieler hat
 keinen Hunger, keinen Durst und keinen Schlaf. Das Band backt kein NavMesh.
 
-## Bisherige lokale Ergebnisse
+## Prüfergebnisse
 
-Im Arbeitsbaum bestand `PathNetworkTests` 9/9 mit Exit 0, danach die Gesamtsuite
-EditMode 275/275 mit Exit 0 und PlayMode 1/1 mit Exit 0. Python bestand 52/52
-in 0.101s. Berichte: `/tmp/editmode-p03-05-filter.xml`,
-`/tmp/editmode-p03-05.xml`, `/tmp/playmode-p03-05.xml`. Die frische
-Checkout-Prüfung ist NOT RUN.
+Implementierung `c950430d7565af892f00e210b5ca90d6eefd6074`,
+[PR #71](https://github.com/rygos/camping_empire/pull/71). Unity 6000.7.0f1
+bestand im frischen Checkout EditMode 275/275 und PlayMode 1/1 jeweils mit
+Exit 0. Die Status-IDs sind 61578158569 und 61578269307. XML-SHA-256
+`86c409c60228a506b21ebf5b0bc38ae888ca6f4f39e72dc374ac467b766c0ef8` und
+`df4bd7dda8fce88537083e8182f1ed32323f1c538cd898a233f187a3471161c6`.
+[Push-CI 49409565899](https://github.com/rygos/camping_empire/actions/runs/49409565899)
+und [PR-CI 49409600716](https://github.com/rygos/camping_empire/actions/runs/49409600716)
+bestanden. Der Repository-Validator meldete 0 Fehler und Python bestand 52/52
+in 0.183s und 0.105s.
+
+Im Arbeitsbaum bestand `PathNetworkTests` 9/9 mit Exit 0, danach die
+Gesamtsuite EditMode 275/275 und PlayMode 1/1 jeweils mit Exit 0. Python
+bestand 52/52 in 0.101s. Private Berichte:
+`TestResults/local-ci/c950430d7565af892f00e210b5ca90d6eefd6074/`.
