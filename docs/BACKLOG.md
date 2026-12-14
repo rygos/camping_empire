@@ -171,7 +171,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 ## P04 – Gate G04
 
 ### P04-01 – Gästeprofile und Lebenszyklus
-**Status:** TODO · **Größe:** L · **Abhängigkeiten:** P03-06
+**Status:** VERIFY · **Größe:** L · **Abhängigkeiten:** P03-06
 
 **Umsetzung:** Gruppen, individuelle Bedürfnisse, Budget, Erinnerungen, Arrival/Departure-Plan.
 
