@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- P03-04: Kalender mit Saison, Ferienprofil, Tag und Nacht, wiederholbarem Wetter und Tempoanzeige. Licht folgt der Probe und rückt die Uhr nicht vor. Das Save-Schema bleibt 2.
 - P03-03: Freies Bauen mit Polygon, 17°-Drehung, optionalem Raster und Planerkamera. Überlappung, fremdes Land und fehlendes Bankguthaben buchen nicht. Das Save-Schema bleibt 2.
 - P03-02: Mitteleuropäische Graybox mit Straße, Wiese, Wald und See, stabilen World-IDs und Chunk-Streaming. Kollision bleibt der Kern. Das Save-Schema bleibt 2.
 - P03-01: First-Person-Bewegung, Blick, Kollision, Interaktionsprompt und Action Maps. Keine Spielerbedürfnisse. Das Save-Schema bleibt 2.
