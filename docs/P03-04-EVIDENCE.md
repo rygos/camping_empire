@@ -35,10 +35,20 @@ und 10× stehen auf dem Weltbildschirm und nicht im Menü. Das Licht wechselt
 zwischen Tag und Nacht, ohne die Simulationsuhr vorzurücken. Das Welt-Save-Schema
 bleibt 2. Der Spieler hat keinen Hunger, keinen Durst und keinen Schlaf.
 
-## Bisherige lokale Ergebnisse
+## Prüfergebnisse
 
-Im Arbeitsbaum bestand `SkyCalendarTests` 4/4 mit Exit 0, danach die Gesamtsuite
-EditMode 266/266 mit Exit 0 und PlayMode 1/1 mit Exit 0. Python bestand 52/52
-in 0.099s. Berichte: `/tmp/editmode-p03-04-filter.xml`,
-`/tmp/editmode-p03-04.xml`, `/tmp/playmode-p03-04.xml`. Die frische
-Checkout-Prüfung ist NOT RUN.
+Implementierung `bbeb32cc7d2fa9263e71484553c6fe2bbce3adda`,
+[PR #69](https://github.com/rygos/camping_empire/pull/69). Unity 6000.7.0f1
+bestand im frischen Checkout EditMode 266/266 und PlayMode 1/1 jeweils mit
+Exit 0. Die Status-IDs sind 61575346671 und 61575463230. XML-SHA-256
+`cc19fd6a54663a6b78cb145735e8ce022e798dde0a6b3e0cff7de3d7faeea293` und
+`002c7e56a26a8be91c404d68f79b41afb3340f71ea9f4ddb89c37b923279d1ce`.
+[Push-CI 49403803156](https://github.com/rygos/camping_empire/actions/runs/49403803156)
+und [PR-CI 49403828764](https://github.com/rygos/camping_empire/actions/runs/49403828764)
+bestanden. Der Repository-Validator meldete 0 Fehler und Python bestand 52/52
+in 0.192s und 0.105s.
+
+Im Arbeitsbaum bestand `SkyCalendarTests` 4/4 mit Exit 0, danach die
+Gesamtsuite EditMode 266/266 und PlayMode 1/1 jeweils mit Exit 0. Python
+bestand 52/52 in 0.099s. Private Berichte:
+`TestResults/local-ci/bbeb32cc7d2fa9263e71484553c6fe2bbce3adda/`.
