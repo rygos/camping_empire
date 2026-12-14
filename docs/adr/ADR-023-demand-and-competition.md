@@ -1,0 +1,13 @@
+# ADR-023 – Nachfrage und Konkurrenz
+
+Status: technische Festlegung für P02-05. Die Weiterentwicklung läuft auf dem geprüften P02-04-Stand `51534f2`. ADR-003 bleibt der Integer-Geldvertrag, ADR-021 die Quote und ADR-022 die Reservierung. Diese Festlegung steht nicht in der Entscheidungstabelle.
+
+- Kandidaten entstehen je Segment aus der Basiszahl mal Saison, Wetterprognose, Ereignis, Marketing, Reputation und Standort. Jeder Faktor ist eine Ganzzahl in Zehntausendsteln zwischen 0 und 1.000.000. Die Rundung ist dieselbe kaufmännische Zehntausendstel-Rundung wie im Journal. Ein Rest über einem Zehntausendstel zieht mit dem Nachfrage-Strom höchstens einen zusätzlichen Kandidaten. Die Zahl hängt nicht von der Anzahl der Angebote oder Stellplätze ab. Keine Angebote erzeugen die Nichtbuchung, nicht weniger Kandidaten.
+- Der Zufallsstrom ist der bestehende `GuestDemand`. Es kommt kein neuer Stream hinzu. Je Segment in der übergebenen Reihenfolge zieht zuerst die Kandidatenzahl und danach jede Entscheidung. Ein Budgetintervall der Breite 0 zieht nicht; eine positive Breite zieht das Haushaltsbudget vor den Filtern. Dieselben Seeds und dieselben Eingaben erzeugen dieselben Entscheidungen. Der Hash-Bereich ist `CampingEmpire.Demand`.
+- Harte Filter vor der Bewertung: Platzgröße, Gruppenkapazität, Hund, Barrierefreiheit, Verfügbarkeit und Haushaltsbudget. Das Budget gilt für den Gastpreis. Die Provision zählt nicht dazu. Ein ausgefiltertes Angebot kann nicht gewählt werden, auch wenn es billiger oder besser ausgestattet ist.
+- Die Bewertung ist ganzzahlig: Qualität mal Gewicht plus Ausstattungsübereinstimmung minus Preisempfindlichkeit mal ln(Gastpreis/Referenzpreis) minus Weg- und Wartestrafe. Der Logarithmus ist ein gerundeter ganzzahliger natürlicher Logarithmus in Millionsteln und auf ein Verhältnis von 1/64 bis 64 begrenzt. ln(2) ist 693.147 Millionstel. Kein Gleitkomma.
+- Alternativen sind die eigenen Angebote, die Konkurrenz und die Nichtbuchung. Die Nichtbuchung hat den Nutzen 0. Die beste Alternative hat das Gewicht 1.000.000. Je 256 Punkte Abstand halbiert sich das Gewicht, das kleinste Gewicht ist 1. Die Auswahl ist ein gezogener Index in dieser Summe.
+- Die Kanalprovision wird am gewählten Angebot ausgewiesen und nicht dem Gastpreis zugeschlagen. Stammt das Angebot aus einer Quote, bleibt deren bereits berechnete Provision unverändert. Die Nachfrage reserviert keinen Platz, nimmt keine Anzahlung und schreibt kein Journal.
+- Höchstens 32 Segmente, 64 Angebote und 4.096 Kandidaten. Das Save-Schema bleibt unverändert. Belegung, Karte, Gästetagespläne und die Persistenz bleiben den folgenden Paketen.
+
+Keine Nachfrageoberfläche und keine Änderung der Referenzkarriere.
