@@ -33,10 +33,20 @@ ist die Alternative. Vor der Ankunft gibt es keinen Weg, keine Dusche und
 keine Ruhe. Die Dusche ist freier Zugang und bucht nicht. Das Welt-Save-Schema
 bleibt 2. Der Spieler hat keinen Hunger, keinen Durst und keinen Schlaf.
 
-## Bisherige lokale Ergebnisse
+## Prüfergebnisse
 
-Im Arbeitsbaum bestand `GuestDayTests` 4/4 mit Exit 0, danach die Gesamtsuite
-EditMode 287/287 mit Exit 0 und PlayMode 1/1 mit Exit 0. Python bestand 52/52
-in 0.111s. Berichte: `/tmp/editmode-p04-02-filter.xml`,
-`/tmp/editmode-p04-02.xml`, `/tmp/playmode-p04-02.xml`. Die frische
-Checkout-Prüfung ist NOT RUN.
+Implementierung `906c10b87d096680769348b46c7ce10d9a943dcc`,
+[PR #77](https://github.com/rygos/camping_empire/pull/77). Unity 6000.7.0f1
+bestand im frischen Checkout EditMode 287/287 und PlayMode 1/1 jeweils mit
+Exit 0. Die Status-IDs sind 61583120387 und 61583219874. XML-SHA-256
+`09d8645eea3c52c154878afa0082a25349f94e1f70ea98a34664aa977bfa79c9` und
+`b19a9afd36731d46dbe39a766eead1354e3ffa5ad43495967607282226bf805a`.
+[Push-CI 49420001965](https://github.com/rygos/camping_empire/actions/runs/49420001965)
+und [PR-CI 49420009424](https://github.com/rygos/camping_empire/actions/runs/49420009424)
+bestanden. Der Repository-Validator meldete 0 Fehler und Python bestand 52/52
+in 0.135s und 0.124s.
+
+Im Arbeitsbaum bestand `GuestDayTests` 4/4 mit Exit 0, danach die
+Gesamtsuite EditMode 287/287 und PlayMode 1/1 jeweils mit Exit 0. Python
+bestand 52/52 in 0.111s. Private Berichte:
+`TestResults/local-ci/906c10b87d096680769348b46c7ce10d9a943dcc/`.
