@@ -34,10 +34,20 @@ und ist danach wieder in der Szene sichtbar. Kein Prefab liefert die Maße.
 Das Welt-Save-Schema bleibt 2. Der Spieler hat keinen Hunger, keinen Durst
 und keinen Schlaf.
 
-## Bisherige lokale Ergebnisse
+## Prüfergebnisse
 
-Im Arbeitsbaum bestand `FacilityBoardTests` 3/3 mit Exit 0, danach die Gesamtsuite
-EditMode 278/278 mit Exit 0 und PlayMode 1/1 mit Exit 0. Python bestand 52/52
-in 0.105s. Berichte: `/tmp/editmode-p03-06-filter.xml`,
-`/tmp/editmode-p03-06.xml`, `/tmp/playmode-p03-06.xml`. Die frische
-Checkout-Prüfung ist NOT RUN.
+Implementierung `9607cb43faf51cfc5ea8b79bca11e52447b71416`,
+[PR #73](https://github.com/rygos/camping_empire/pull/73). Unity 6000.7.0f1
+bestand im frischen Checkout EditMode 278/278 und PlayMode 1/1 jeweils mit
+Exit 0. Die Status-IDs sind 61579030989 und 61579125854. XML-SHA-256
+`9045927015194209b4dac429670040ceb2ef474bd5248bf530c538a4c5379251` und
+`574bfe33f09e16b4e446ac7d459d4b45a3fa65a943ba81bcb50fc6afdd62445b`.
+[Push-CI 49411449720](https://github.com/rygos/camping_empire/actions/runs/49411449720)
+und [PR-CI 49411460254](https://github.com/rygos/camping_empire/actions/runs/49411460254)
+bestanden. Der Repository-Validator meldete 0 Fehler und Python bestand 52/52
+in 0.121s und 0.102s.
+
+Im Arbeitsbaum bestand `FacilityBoardTests` 3/3 mit Exit 0, danach die
+Gesamtsuite EditMode 278/278 und PlayMode 1/1 jeweils mit Exit 0. Python
+bestand 52/52 in 0.105s. Private Berichte:
+`TestResults/local-ci/9607cb43faf51cfc5ea8b79bca11e52447b71416/`.
