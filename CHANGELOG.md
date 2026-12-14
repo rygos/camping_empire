@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- P03-06: Rezeption, Sanitär und Stellplatzanschluss als Definition. Schmutz und Defekt bleiben beim Chunkwechsel sichtbar. Pflege bucht nicht. Das Save-Schema bleibt 2.
 - P03-05: Fuß- und Fahrzeugwege mit Proben, Rettungszugang und Abriss. Eine fehlende Route versetzt niemanden. Das Save-Schema bleibt 2.
 - P03-04: Kalender mit Saison, Ferienprofil, Tag und Nacht, wiederholbarem Wetter und Tempoanzeige. Licht folgt der Probe und rückt die Uhr nicht vor. Das Save-Schema bleibt 2.
 - P03-03: Freies Bauen mit Polygon, 17°-Drehung, optionalem Raster und Planerkamera. Überlappung, fremdes Land und fehlendes Bankguthaben buchen nicht. Das Save-Schema bleibt 2.
