@@ -9,6 +9,8 @@ namespace CampingEmpire.Core
         private readonly HashSet<long> acceptedIds = new HashSet<long>();
         private long sequence;
 
+        internal long Sequence => sequence;
+
         public CommandError Schedule(long minute, long currentMinute, SimulationCommand command)
         {
             if (acceptedIds.Contains(command.Id))
@@ -40,10 +42,45 @@ namespace CampingEmpire.Core
             return false;
         }
 
+        internal long[] CaptureAcceptedIds()
+        {
+            var ids = new long[acceptedIds.Count];
+            acceptedIds.CopyTo(ids);
+            Array.Sort(ids);
+            return ids;
+        }
+
+        internal PersistedCommand[] CapturePending()
+        {
+            var commands = new PersistedCommand[pending.Count];
+            int index = 0;
+            foreach (ScheduledCommand scheduled in pending)
+            {
+                if (!(scheduled.Command is TransferResourcesCommand transfer))
+                    throw new InvalidOperationException("Only resource transfers can be persisted.");
+
+                commands[index++] = new PersistedCommand(scheduled.Minute, scheduled.Sequence, transfer);
+            }
+
+            return commands;
+        }
+
+        internal void Restore(PersistedSimulation state)
+        {
+            if (sequence != 0 || acceptedIds.Count != 0 || pending.Count != 0)
+                throw new InvalidOperationException("Command queue restore requires an empty queue.");
+
+            sequence = state.CommandSequence;
+            foreach (long id in state.AcceptedCommandIds)
+                acceptedIds.Add(id);
+            foreach (PersistedCommand command in state.PendingCommands)
+                pending.Add(new ScheduledCommand(command.Minute, command.Sequence, command.Command));
+        }
+
         private readonly struct ScheduledCommand : IComparable<ScheduledCommand>
         {
             public long Minute { get; }
-            private long Sequence { get; }
+            internal long Sequence { get; }
             public SimulationCommand Command { get; }
 
             public ScheduledCommand(long minute, long sequence, SimulationCommand command)

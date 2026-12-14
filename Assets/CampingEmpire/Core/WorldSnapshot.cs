@@ -35,5 +35,11 @@ namespace CampingEmpire.Core
             Revision = revision;
             Transfer = transfer;
         }
+
+        internal static ResourceTransferred Restore(PersistedJournalEntry entry)
+        {
+            var command = new TransferResourcesCommand(entry.CommandId, entry.ActorId, null, new[] { entry.Transfer });
+            return new ResourceTransferred(command, entry.Transfer, entry.Minute, entry.Revision);
+        }
     }
 }

@@ -6,8 +6,8 @@ Konzept bestätigt. Unity-Projekt real erstellt. 76 Pakete TODO, P00-01 und P00-
 |---|---|
 | Branch / SHA | main (protected); Nachweis-Commit siehe git log |
 | Editor / Pipeline | 6000.7.0f1 (ea2b73bb28cf); URP 17.7.0 nach Betreiberfreigabe in ADR-012 |
-| Aktives Paket | P01-04 Headless Szenario-Harness VERIFY (#44), Betreiberfreigabe zur Weiterentwicklung auf dem geprüften P01-03-Stand |
-| Nächstes Paket | P01-05 Save, Load und Migration nach Abnahme von P01-04 |
+| Aktives Paket | P01-05 Save, Load und Migration VERIFY (#46), Weiterentwicklung auf dem geprüften P01-04-Stand `00aa4f9` |
+| Nächstes Paket | P01-06 Mod- und Inhaltsgrenzen nach Abnahme von P01-05 |
 | Blocker | G00 wartet auf Betreiber-Sichtprüfung und nativen Windows-Nachweis (ADR-011). Sporadische Unity-Exit-SIGSEGV/SIGILL dokumentiert. |
 | Letzte Abnahme | P00-03: 2b8c39e, CI 49044819538, automatisierte Status 61427711372 / 61427764564 grün; kein G00 |
 
@@ -88,3 +88,4 @@ Konzept bestätigt. Unity-Projekt real erstellt. 76 Pakete TODO, P00-01 und P00-
 - 14.12.2026 | P01-04 | VERIFY (#44) | Implementierungscommit siehe git log | Feste Headless-Fixtures, echte Core-Commands, kanonischer Hash und CSV mit optionaler Spur, Zeitbudget | [Testplan und CLI](docs/P01-04-EVIDENCE.md), [ADR-016](docs/adr/ADR-016-headless-fixtures.md) | Entwicklung auf geprüftem P01-03-Stand `6304ba1` fortgesetzt. G00 bleibt offen. Nächste ID P01-05.
 - 14.12.2026 | P01-04 | VERIFY (#44, PR #45) | `7739b4d` | EditMode 175/175, PlayMode 1/1, beide Exit 0. GitHub CI 49178080850 und 49178028013, Python 52/52. Fünf erfolgreiche Headless-Läufe und zwei erwartete Fehlerfälle, Replay mit bytegleichen CSVs. | [Befehle und Nachweise](docs/P01-04-EVIDENCE.md) | PR #45 hängt an #43. Synthetische Last. Nächste ID P01-05.
 - 14.12.2026 | P01-04 | VERIFY (#44, PR #45) | `237d316` | Nachweiscommit: erster EditMode nach 175/175 XML mit SIGSEGV, CLI-Exit 6. Wiederholung 175/175 Exit 0, Status 61473117142. PlayMode 1/1 blieb grün. | [Befehle und Nachweise](docs/P01-04-EVIDENCE.md) | Nächste ID P01-05.
+- 14.12.2026 | P01-05 | VERIFY (#46) | Implementierungscommit siehe git log | Schema 1 mit Prüfsumme, Slots, Autosave, Backup und Schema-0-Migration. EditMode im Arbeitsbaum 185/185, Exit 0. Python 52/52. | [Vertrag](docs/adr/ADR-017-versioned-saves.md), [Nachweis](docs/P01-05-EVIDENCE.md) | Frische Checkout-Prüfung folgt. Keine Save-Oberfläche. Nächste ID P01-06.
