@@ -155,7 +155,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 **Tests und Abnahme:** Jahreswechsel und Wetter-Replay identisch; Pause und 10x sichtbar; Rendering wechselt ohne Simulationseffekt; Winterdaten vorhanden.
 
 ### P03-05 – Wege, Navigation und Zugriff
-**Status:** TODO · **Größe:** L · **Abhängigkeiten:** P03-03
+**Status:** VERIFY · **Größe:** L · **Abhängigkeiten:** P03-03
 
 **Umsetzung:** Fuß-/Fahrzeuggraph, Splines, dynamischer NavMesh, gesperrte/rollstuhlgerechte Wege.
 
