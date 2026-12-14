@@ -77,6 +77,10 @@ namespace CampingEmpire.UnityAdapters
                     presence.SetLanguage(settings.Current.Language);
                     presence.SetPrompt(screen.ShowPrompt);
                 }
+
+                var map = ChunkWorld.CreateGraybox();
+                map.LoadAround(ChunkWorld.StartXCentimeters, ChunkWorld.StartZCentimeters, 1);
+                GrayboxTerrain.Present(map);
             }
             else
                 screen.ShowMenu(settings.Current, Navigate, ChangeSettings);
