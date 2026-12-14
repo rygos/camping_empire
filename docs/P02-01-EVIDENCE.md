@@ -35,10 +35,20 @@ Dokumente, Profile, Beträge, Grenzen und fehlende Katalogdefinitionen werden
 abgelehnt. Save-Schema, Referenzkatalog und Buchhaltung bleiben unverändert.
 Native Builds, Quotes, Reservierung und die Karte sind für dieses Paket NOT RUN.
 
-## Bisherige lokale Ergebnisse
+## Prüfergebnisse
 
-Im Arbeitsbaum bestand `CareerScenarioTests` 7/7 und die Gesamtsuite EditMode
-205/205, beide mit Exit 0. Der erste Lauf lehnte `{` als unvollständiges
-Objekt ab; die Prüfung erwartet seitdem diese Meldung. Danach bestand die
-Gesamtsuite 205/205 mit Exit 0. Python bestand 52/52. Die frische
-Checkout-Prüfung folgt auf dem Commit.
+Implementierung `876ffc8c0c7c97eae34f5d7d64fbc04f6c205623`,
+[PR #51](https://github.com/rygos/camping_empire/pull/51). Unity 6000.7.0f1
+bestand im frischen Checkout EditMode 205/205 und PlayMode 1/1 jeweils mit
+Exit 0. Die Status-IDs sind 61476292527 und 61476346290. XML-SHA-256
+`6f9578dfaaa8e6262a418e28242db9875aab0a43d992b3acbaf971fa1a7b401a` und
+`6de4376fd1da607c8ca30b39cdaf30d9836862d36e6297cd4c1fe6263ec43dbd`.
+[Push-CI 49188488262](https://github.com/rygos/camping_empire/actions/runs/49188488262)
+und [PR-CI 49188512516](https://github.com/rygos/camping_empire/actions/runs/49188512516)
+bestanden. Der Repository-Validator meldete 0 Fehler und Python bestand 52/52.
+
+Im Arbeitsbaum fiel der erste Lauf an, weil `{` als unvollständiges Objekt
+abgelehnt wird. Die Prüfung erwartet seitdem diese Meldung. Danach bestand
+EditMode 205/205 mit Exit 0. Private Berichte:
+`TestResults/local-ci/876ffc8c0c7c97eae34f5d7d64fbc04f6c205623/`.
+Native Builds, Quotes, Reservierung und die Karte bleiben NOT RUN.
