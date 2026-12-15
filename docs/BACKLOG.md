@@ -215,7 +215,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 ## P05 – Gate G05
 
 ### P05-01 – WorkOrder-Kern
-**Status:** TODO · **Größe:** L · **Abhängigkeiten:** P04-06
+**Status:** VERIFY · **Größe:** L · **Abhängigkeiten:** P04-06
 
 **Umsetzung:** Generator, Claim, Progress, Skill, Tools/Material, Priorität, Completion, Abbruch/Lease.
 
