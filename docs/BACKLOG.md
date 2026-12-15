@@ -236,7 +236,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 **Tests und Abnahme:** Schmutz sinkt messbar; ohne Material blockiert; volle Müllkapazität erzeugt Auftrag; keine Doppelreinigungskosten.
 
 ### P05-04 – Reparatur und Werkzeuge
-**Status:** TODO · **Größe:** M · **Abhängigkeiten:** P05-01
+**Status:** VERIFY · **Größe:** M · **Abhängigkeiten:** P05-01
 
 **Umsetzung:** Lampen, Sicherung, Wasser, Zäune/Wege, Teile und Zustand, sichere Reparaturabstraktion.
 

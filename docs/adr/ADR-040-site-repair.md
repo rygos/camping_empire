@@ -1,0 +1,8 @@
+# ADR-040 – Reparatur und Werkzeuge
+
+Status: technische Festlegung für P05-04. Die Weiterentwicklung läuft auf dem geprüften P05-03-Stand `26a8e00`. ADR-037 bleibt der Auftrag, ADR-030 der Gebäudezustand. Diese Festlegung steht nicht in der Entscheidungstabelle.
+
+- Lampe, Sicherung, Wasser, Zaun und Weg tragen einen eigenen Defekt und einen Ort in Zentimetern. Die Werkbank `point.bench` hält Birne, Sicherung, Dichtung, Latte und Splitt. Eine Reparatur dauert 20 Spielminuten und verbraucht ein passendes Teil. Schraubendreher, Prüfer, Schlüssel, Schlägel und Stampfer gehören je zu einer Art. Spieler und Mitarbeiter nutzen dieselbe Regel.
+- Der Defekt ist die Balkenhöhe. Die Fertigstellung setzt nur diese Stelle auf 0. Eine zweite Reparatur bleibt „Fixture needs no repair.“ und verbraucht nichts weiter. Das falsche Werkzeug bleibt „Tool does not fit the fixture.“ und legt keinen Auftrag an.
+- Ohne Auftrag und weiter als 200 cm bleibt „Repair is out of reach.“ Der Defekt und der Teilevorrat bleiben. Ein vorhandener Auftrag erlaubt die Fertigstellung. In Reichweite legt die Fertigstellung den Auftrag selbst an. Pause stoppt die Arbeit.
+- Die Reparatur tauscht ein Teil in Spielminuten. Sie beschreibt kein reales Verfahren. Das Welt-Save-Schema bleibt 2. Keine neue Zufallsstrom-Kennung, keine Buchung, keine Änderung von Gast, Karte, Rezeption, Anreise, Karriere, Fläche, Reinigung oder dem Auftragskern. Der Gebäudezustand aus ADR-030 bleibt unverändert. Der Spieler hat keinen Hunger, keinen Durst und keinen Schlaf. Der Spielstart bleibt unverändert. Der Bildschirm ist ein EditMode-UIDocument und hängt nicht am Spielstart. Die Balken sind nicht die Release-Optik.
