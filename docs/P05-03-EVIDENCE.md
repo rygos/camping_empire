@@ -32,10 +32,20 @@ Eimer erzeugt genau einen Auftrag. Eine zweite Reinigung verbraucht nichts
 weiter. Das Welt-Save-Schema bleibt 2. Der Spieler hat keinen Hunger, keinen
 Durst und keinen Schlaf.
 
-## Bisherige lokale Ergebnisse
+## Prüfergebnisse
+
+Implementierung `d065fc37abe74115ce2427704e50a707e13bafb2`,
+[PR #91](https://github.com/rygos/camping_empire/pull/91). Unity 6000.7.0f1
+bestand im frischen Checkout EditMode 302/302 und PlayMode 1/1 jeweils mit
+Exit 0. Die Status-IDs sind 61591663350 und 61591733110. XML-SHA-256
+`e9284cf682a2c5269dfa47db1a86c22b6bf1fdea08965a3e23c00446381bf36d` und
+`a13a47e11627ef53d57e9d1d8f8df35abacc6466092d4f231cdd5fe9a20d2854`.
+[Push-CI 49438879296](https://github.com/rygos/camping_empire/actions/runs/49438879296)
+und [PR-CI 49438889501](https://github.com/rygos/camping_empire/actions/runs/49438889501)
+bestanden. Der Repository-Validator meldete 0 Fehler und Python bestand 52/52
+in 0.131s und 0.096s.
 
 Im Arbeitsbaum bestand `HousekeepingTests` 2/2 mit Exit 0, danach die
-Gesamtsuite EditMode 302/302 mit Exit 0 und PlayMode 1/1 mit Exit 0. Python
-bestand 52/52 in 0.100s. Berichte: `/tmp/editmode-p05-03-filter.xml`,
-`/tmp/editmode-p05-03-full.xml`, `/tmp/playmode-p05-03.xml`. Die frische
-Checkout-Prüfung ist NOT RUN.
+Gesamtsuite EditMode 302/302 und PlayMode 1/1 jeweils mit Exit 0. Python
+bestand 52/52 in 0.100s. Private Berichte:
+`TestResults/local-ci/d065fc37abe74115ce2427704e50a707e13bafb2/`.
