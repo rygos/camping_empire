@@ -32,10 +32,20 @@ der Arbeit behalten den Fortschritt. Abgeben behält den Rest. Die
 Fertigstellung schreibt die Ausgabe genau einmal. Das Welt-Save-Schema bleibt
 2. Der Spieler hat keinen Hunger, keinen Durst und keinen Schlaf.
 
-## Bisherige lokale Ergebnisse
+## Prüfergebnisse
+
+Implementierung `d1f1a9085738480ebaf16be11bf0c3e3b9c21b83`,
+[PR #87](https://github.com/rygos/camping_empire/pull/87). Unity 6000.7.0f1
+bestand im frischen Checkout EditMode 298/298 und PlayMode 1/1 jeweils mit
+Exit 0. Die Status-IDs sind 61589964345 und 61590041446. XML-SHA-256
+`370a7503551ac636aa855bd9ea95395bbeaf6548f83cbefefa046254c224946c` und
+`d811ed7636abe7e2d320f00685b14ca37588c660155fe26019be08a21f4e8f12`.
+[Push-CI 49435004233](https://github.com/rygos/camping_empire/actions/runs/49435004233)
+und [PR-CI 49435012483](https://github.com/rygos/camping_empire/actions/runs/49435012483)
+bestanden. Der Repository-Validator meldete 0 Fehler und Python bestand 52/52
+in 0.104s und 0.130s.
 
 Im Arbeitsbaum bestand `WorkOrderTests` 2/2 mit Exit 0, danach die
-Gesamtsuite EditMode 298/298 mit Exit 0 und PlayMode 1/1 mit Exit 0. Python
-bestand 52/52 in 0.098s. Berichte: `/tmp/editmode-p05-01-filter.xml`,
-`/tmp/editmode-p05-01-full.xml`, `/tmp/playmode-p05-01.xml`. Die frische
-Checkout-Prüfung ist NOT RUN.
+Gesamtsuite EditMode 298/298 und PlayMode 1/1 jeweils mit Exit 0. Python
+bestand 52/52 in 0.098s. Private Berichte:
+`TestResults/local-ci/d1f1a9085738480ebaf16be11bf0c3e3b9c21b83/`.
