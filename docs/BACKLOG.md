@@ -243,7 +243,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 **Tests und Abnahme:** Defekt sichtbar, repariert mit Teil und Zeit; falsches Tool blockiert; keine Reparatur auf Distanz ohne Task.
 
 ### P05-05 – Arbeitsgeräte und Fahrzeuge
-**Status:** TODO · **Größe:** L · **Abhängigkeiten:** P05-02,P05-03,P05-04
+**Status:** VERIFY · **Größe:** L · **Abhängigkeiten:** P05-02,P05-03,P05-04
 
 **Umsetzung:** Aufsitzmäher, Motorsense, Hochdruckreiniger, Golfcart, Traktor, Transporter, Anhänger, Schneepflug-Basis.
 

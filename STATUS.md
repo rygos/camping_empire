@@ -1,13 +1,13 @@
 # Status – 15.12.2026
 
-Konzept bestätigt. Unity-Projekt real erstellt. 52 Pakete TODO, P00-01 und P00-03 DONE, P00-02, P00-04, P01-01 bis P01-06, P02-01 bis P02-06, P03-01 bis P03-06, P04-01 bis P04-06, P05-01, P05-02, P05-03, P05-04 VERIFY. G00–G13 offen.
+Konzept bestätigt. Unity-Projekt real erstellt. 51 Pakete TODO, P00-01 und P00-03 DONE, P00-02, P00-04, P01-01 bis P01-06, P02-01 bis P02-06, P03-01 bis P03-06, P04-01 bis P04-06, P05-01, P05-02, P05-03, P05-04, P05-05 VERIFY. G00–G13 offen.
 
 | Feld | Wert |
 |---|---|
 | Branch / SHA | main (protected); Nachweis-Commit siehe git log |
 | Editor / Pipeline | 6000.7.0f1 (ea2b73bb28cf); URP 17.7.0 nach Betreiberfreigabe in ADR-012 |
-| Aktives Paket | P05-04 Reparatur und Werkzeuge VERIFY (#92), Weiterentwicklung auf dem geprüften P05-03-Stand `26a8e00` |
-| Nächstes Paket | P05-05 Arbeitsgeräte und Fahrzeuge nach Abnahme von P05-04 |
+| Aktives Paket | P05-05 Arbeitsgeräte und Fahrzeuge VERIFY (#94), Weiterentwicklung auf dem geprüften P05-04-Stand `a476634` |
+| Nächstes Paket | P05-06 Mitarbeiter und Schichten nach Abnahme von P05-05 |
 | Blocker | G00 wartet auf Betreiber-Sichtprüfung und nativen Windows-Nachweis (ADR-011). Sporadische Unity-Exit-SIGSEGV/SIGILL dokumentiert. |
 | Letzte Abnahme | P00-03: 2b8c39e, CI 49044819538, automatisierte Status 61427711372 / 61427764564 grün; kein G00 |
 
@@ -112,3 +112,4 @@ Konzept bestätigt. Unity-Projekt real erstellt. 52 Pakete TODO, P00-01 und P00-
 - 15.12.2026 | P05-02 | VERIFY (#88, PR #89) | `a87b9b2` | EditMode 300/300, PlayMode 1/1, beide Exit 0. GitHub CI 49436888480 und 49436896058, Python 52/52. Die gemähte Fläche ist sichtbar kürzer. | [Vertrag](docs/adr/ADR-038-ground-care.md), [Nachweis](docs/P05-02-EVIDENCE.md) | PR #89 hängt an #87. Save-Schema unverändert. Nächste ID P05-03.
 - 15.12.2026 | P05-03 | VERIFY (#90, PR #91) | `d065fc3` | EditMode 302/302, PlayMode 1/1, beide Exit 0. GitHub CI 49438879296 und 49438889501, Python 52/52. Schmutz sinkt messbar. | [Vertrag](docs/adr/ADR-039-housekeeping.md), [Nachweis](docs/P05-03-EVIDENCE.md) | PR #91 hängt an #89. Save-Schema unverändert. Nächste ID P05-04.
 - 15.12.2026 | P05-04 | VERIFY (#92, PR #93) | `f495fcd` | EditMode 304/304, PlayMode 1/1, beide Exit 0. GitHub CI 49440631849 und 49440639074, Python 52/52. Der Defekt ist sichtbar. | [Vertrag](docs/adr/ADR-040-site-repair.md), [Nachweis](docs/P05-04-EVIDENCE.md) | PR #93 hängt an #91. Save-Schema unverändert. Nächste ID P05-05.
+- 15.12.2026 | P05-05 | VERIFY (#94) | Implementierungscommit siehe git log | Geräte. EditMode im Arbeitsbaum 306/306, davon YardTests 2/2, PlayMode 1/1, Exit 0. Python 52/52. | [Vertrag](docs/adr/ADR-041-machine-yard.md), [Nachweis](docs/P05-05-EVIDENCE.md) | Frische Checkout-Prüfung folgt. Save-Schema unverändert. Nächste ID P05-06.
