@@ -222,7 +222,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 **Tests und Abnahme:** Spieler/NPC Race genau ein Claim; Pause und Save mitten in Arbeit; Reassign bewahrt Progress; keine doppelte Ausgabe.
 
 ### P05-02 – Mähen und Heckenpflege
-**Status:** TODO · **Größe:** L · **Abhängigkeiten:** P05-01
+**Status:** VERIFY · **Größe:** L · **Abhängigkeiten:** P05-01
 
 **Umsetzung:** Gras-/Heckenwachstum, Flächenarbeit, Handmäher/Heckenschere, Laub/Gießen, Zustandsvisualisierung.
 
