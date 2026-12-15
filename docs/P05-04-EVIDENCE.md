@@ -33,10 +33,20 @@ bleibt der Defekt. Eine zweite Reparatur verbraucht nichts weiter. Das
 Welt-Save-Schema bleibt 2. Der Spieler hat keinen Hunger, keinen Durst und
 keinen Schlaf.
 
-## Bisherige lokale Ergebnisse
+## Prüfergebnisse
 
-Im Arbeitsbaum bestand `RepairTests` 2/2 mit Exit 0, danach die Gesamtsuite
-EditMode 304/304 mit Exit 0 und PlayMode 1/1 mit Exit 0. Python bestand
-52/52 in 0.094s. Berichte: `/tmp/editmode-p05-04-filter.xml`,
-`/tmp/editmode-p05-04-full.xml`, `/tmp/playmode-p05-04.xml`. Die frische
-Checkout-Prüfung ist NOT RUN.
+Implementierung `f495fcd556ae7686532d48df99d49aa8fb1c8700`,
+[PR #93](https://github.com/rygos/camping_empire/pull/93). Unity 6000.7.0f1
+bestand im frischen Checkout EditMode 304/304 und PlayMode 1/1 jeweils mit
+Exit 0. Die Status-IDs sind 61592425086 und 61592491929. XML-SHA-256
+`3dc712db77ad9b3f24cec4f43f1324c66ca8bb66a936ff994903e5172e446e10` und
+`a8062ae3041e7e01e27bef8b26900591cce3071bf8daffe4ae628103b109ea59`.
+[Push-CI 49440631849](https://github.com/rygos/camping_empire/actions/runs/49440631849)
+und [PR-CI 49440639074](https://github.com/rygos/camping_empire/actions/runs/49440639074)
+bestanden. Der Repository-Validator meldete 0 Fehler und Python bestand 52/52
+in 0.110s und 0.090s.
+
+Im Arbeitsbaum bestand `RepairTests` 2/2 mit Exit 0, danach die
+Gesamtsuite EditMode 304/304 und PlayMode 1/1 jeweils mit Exit 0. Python
+bestand 52/52 in 0.094s. Private Berichte:
+`TestResults/local-ci/f495fcd556ae7686532d48df99d49aa8fb1c8700/`.
