@@ -199,7 +199,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 **Tests und Abnahme:** Zwei Anreisen konkurrieren um Zufahrt ohne Überlappung; falsche Fahrzeuggröße blockiert; No-show und verspätete Anreise korrekt.
 
 ### P04-05 – Zugang und Gästeverwaltung
-**Status:** TODO · **Größe:** M · **Abhängigkeiten:** P04-03
+**Status:** VERIFY · **Größe:** M · **Abhängigkeiten:** P04-03
 
 **Umsetzung:** Gästekarten, RFID, Zonen, Besucher, Öffnungszeiten, Credential-Expiry, Gastdetail.
 
