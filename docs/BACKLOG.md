@@ -206,7 +206,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 **Tests und Abnahme:** Tagesgast nur gebuchte Zone; Checkout widerruft Karte; abgelaufene Karte abgelehnt; sichtbarer Grund.
 
 ### P04-06 – Zufriedenheit, Beschwerde, Review
-**Status:** TODO · **Größe:** M · **Abhängigkeiten:** P04-04,P04-05
+**Status:** VERIFY · **Größe:** M · **Abhängigkeiten:** P04-04,P04-05
 
 **Umsetzung:** Erlebnisse, Erwartungen, Wartezeit, Hygiene/Lärm/WLAN, Kommentare, Wiederkehr.
 

@@ -1,13 +1,13 @@
 # Status – 15.12.2026
 
-Konzept bestätigt. Unity-Projekt real erstellt. 57 Pakete TODO, P00-01 und P00-03 DONE, P00-02, P00-04, P01-01 bis P01-06, P02-01 bis P02-06, P03-01 bis P03-06, P04-01 bis P04-05 VERIFY. G00–G13 offen.
+Konzept bestätigt. Unity-Projekt real erstellt. 56 Pakete TODO, P00-01 und P00-03 DONE, P00-02, P00-04, P01-01 bis P01-06, P02-01 bis P02-06, P03-01 bis P03-06, P04-01 bis P04-06 VERIFY. G00–G13 offen.
 
 | Feld | Wert |
 |---|---|
 | Branch / SHA | main (protected); Nachweis-Commit siehe git log |
 | Editor / Pipeline | 6000.7.0f1 (ea2b73bb28cf); URP 17.7.0 nach Betreiberfreigabe in ADR-012 |
-| Aktives Paket | P04-05 Zugang und Gästeverwaltung VERIFY (#82), Weiterentwicklung auf dem geprüften P04-04-Stand `948631d` |
-| Nächstes Paket | P04-06 Zufriedenheit, Beschwerde, Review nach Abnahme von P04-05 |
+| Aktives Paket | P04-06 Zufriedenheit, Beschwerde, Review VERIFY (#84), Weiterentwicklung auf dem geprüften P04-05-Stand `17f7ab8` |
+| Nächstes Paket | P05-01 WorkOrder-Kern nach Abnahme von P04-06 |
 | Blocker | G00 wartet auf Betreiber-Sichtprüfung und nativen Windows-Nachweis (ADR-011). Sporadische Unity-Exit-SIGSEGV/SIGILL dokumentiert. |
 | Letzte Abnahme | P00-03: 2b8c39e, CI 49044819538, automatisierte Status 61427711372 / 61427764564 grün; kein G00 |
 
@@ -107,3 +107,4 @@ Konzept bestätigt. Unity-Projekt real erstellt. 57 Pakete TODO, P00-01 und P00-
 - 15.12.2026 | P04-03 | VERIFY (#78, PR #79) | `5a9f5c9` | EditMode 289/289, PlayMode 1/1, beide Exit 0. GitHub CI 49422498375 und 49422505834, Python 52/52. Die Abreise nimmt den Schlüssel. | [Vertrag](docs/adr/ADR-033-reception-desk.md), [Nachweis](docs/P04-03-EVIDENCE.md) | PR #79 hängt an #77. Save-Schema unverändert. Nächste ID P04-04.
 - 15.12.2026 | P04-04 | VERIFY (#80, PR #81) | `dedd089` | EditMode 292/292, PlayMode 1/1, beide Exit 0. GitHub CI 49424318650 und 49424325185, Python 52/52. Der zweite Wagen wartet am Tor. | [Vertrag](docs/adr/ADR-034-arrival-yard.md), [Nachweis](docs/P04-04-EVIDENCE.md) | PR #81 hängt an #79. Save-Schema unverändert. Nächste ID P04-05.
 - 15.12.2026 | P04-05 | VERIFY (#82, PR #83) | `dc2bd22` | EditMode 294/294, PlayMode 1/1, beide Exit 0. GitHub CI 49426857161 und 49426864401, Python 52/52. Ein Tagesgast kommt nur in die gebuchte Zone. | [Vertrag](docs/adr/ADR-035-access-gate.md), [Nachweis](docs/P04-05-EVIDENCE.md) | PR #83 hängt an #81. Save-Schema unverändert. Nächste ID P04-06.
+- 15.12.2026 | P04-06 | VERIFY (#84, PR #85) | `fe1ddb0` | EditMode 296/296, PlayMode 1/1, beide Exit 0. GitHub CI 49428455036 und 49428462284, Python 52/52. Schlechter Service senkt den Wert. | [Vertrag](docs/adr/ADR-036-guest-opinion.md), [Nachweis](docs/P04-06-EVIDENCE.md) | PR #85 hängt an #83. Save-Schema unverändert. Nächste ID P05-01.
