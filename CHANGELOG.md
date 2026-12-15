@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- P05-04: Der Defekt ist sichtbar. Die Reparatur verbraucht ein Teil und Zeit. Das falsche Werkzeug blockiert. Auf Distanz ohne Auftrag bleibt der Defekt. Das Save-Schema bleibt 2.
 - P05-03: Schmutz sinkt messbar. Ohne Mittel bleibt der Raum schmutzig. Ein voller Eimer erzeugt einen Auftrag. Eine zweite Reinigung verbraucht nichts weiter. Das Save-Schema bleibt 2.
 - P05-02: Die gemähte Fläche ist sichtbar kürzer. Zeit und Verbrauch folgen der Fläche. Nur die bearbeitete Fläche ändert sich. Spieler und Mitarbeiter erzielen dasselbe Ergebnis. Das Save-Schema bleibt 2.
 - P05-01: Spieler und Mitarbeiter können einen Auftrag nur einmal übernehmen. Pause und Save halten den Fortschritt. Abgeben behält den Rest. Die Fertigstellung schreibt die Ausgabe genau einmal. Das Save-Schema bleibt 2.
