@@ -35,10 +35,20 @@ null. Die Abmeldung an der Zone ruft nicht die Gastabreise auf. Das
 Welt-Save-Schema bleibt 2. Der Spieler hat keinen Hunger, keinen Durst und
 keinen Schlaf.
 
-## Bisherige lokale Ergebnisse
+## Prüfergebnisse
+
+Implementierung `dc2bd22c051934300c15cbe3d4d76007cfd3f3bf`,
+[PR #83](https://github.com/rygos/camping_empire/pull/83). Unity 6000.7.0f1
+bestand im frischen Checkout EditMode 294/294 und PlayMode 1/1 jeweils mit
+Exit 0. Die Status-IDs sind 61586281300 und 61586365693. XML-SHA-256
+`6e61baad936f85c1e3296d7f2bf09ef6505980ea74fd9f54b94b6d2ad8a20e2e` und
+`574c810e19d79c00026d7b492ef2f60b6b5e411438237f95687d9e0b56883956`.
+[Push-CI 49426857161](https://github.com/rygos/camping_empire/actions/runs/49426857161)
+und [PR-CI 49426864401](https://github.com/rygos/camping_empire/actions/runs/49426864401)
+bestanden. Der Repository-Validator meldete 0 Fehler und Python bestand 52/52
+in 0.099s und 0.108s.
 
 Im Arbeitsbaum bestand `AccessGateTests` 2/2 mit Exit 0, danach die
-Gesamtsuite EditMode 294/294 mit Exit 0 und PlayMode 1/1 mit Exit 0. Python
-bestand 52/52 in 0.097s. Berichte: `/tmp/editmode-p04-05-filter.xml`,
-`/tmp/editmode-p04-05.xml`, `/tmp/playmode-p04-05.xml`. Die frische
-Checkout-Prüfung ist NOT RUN.
+Gesamtsuite EditMode 294/294 und PlayMode 1/1 jeweils mit Exit 0. Python
+bestand 52/52 in 0.097s. Private Berichte:
+`TestResults/local-ci/dc2bd22c051934300c15cbe3d4d76007cfd3f3bf/`.
