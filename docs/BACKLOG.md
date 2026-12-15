@@ -229,7 +229,7 @@ Die Betreiberfreigabe zur Fortsetzung ist in [ADR-012](adr/ADR-012-urp-selection
 **Tests und Abnahme:** Gemähte Fläche sichtbar kürzer, Zeit/Verbrauch proportional; nur bearbeitete Fläche ändert sich; gleiches Ergebnis NPC/Spieler.
 
 ### P05-03 – Reinigung und Müll
-**Status:** TODO · **Größe:** M · **Abhängigkeiten:** P05-01
+**Status:** VERIFY · **Größe:** M · **Abhängigkeiten:** P05-01
 
 **Umsetzung:** WC/Dusche/Unterkunft, Schmutz, Verbrauch, Müll, Reinigungspunkt/Material.
 

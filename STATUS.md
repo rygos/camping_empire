@@ -1,13 +1,13 @@
 # Status – 15.12.2026
 
-Konzept bestätigt. Unity-Projekt real erstellt. 54 Pakete TODO, P00-01 und P00-03 DONE, P00-02, P00-04, P01-01 bis P01-06, P02-01 bis P02-06, P03-01 bis P03-06, P04-01 bis P04-06, P05-01, P05-02 VERIFY. G00–G13 offen.
+Konzept bestätigt. Unity-Projekt real erstellt. 53 Pakete TODO, P00-01 und P00-03 DONE, P00-02, P00-04, P01-01 bis P01-06, P02-01 bis P02-06, P03-01 bis P03-06, P04-01 bis P04-06, P05-01, P05-02, P05-03 VERIFY. G00–G13 offen.
 
 | Feld | Wert |
 |---|---|
 | Branch / SHA | main (protected); Nachweis-Commit siehe git log |
 | Editor / Pipeline | 6000.7.0f1 (ea2b73bb28cf); URP 17.7.0 nach Betreiberfreigabe in ADR-012 |
-| Aktives Paket | P05-02 Mähen und Heckenpflege VERIFY (#88), Weiterentwicklung auf dem geprüften P05-01-Stand `d4f8a99` |
-| Nächstes Paket | P05-03 Reinigung und Müll nach Abnahme von P05-02 |
+| Aktives Paket | P05-03 Reinigung und Müll VERIFY (#90), Weiterentwicklung auf dem geprüften P05-02-Stand `ba7088e` |
+| Nächstes Paket | P05-04 Reparatur und Werkzeuge nach Abnahme von P05-03 |
 | Blocker | G00 wartet auf Betreiber-Sichtprüfung und nativen Windows-Nachweis (ADR-011). Sporadische Unity-Exit-SIGSEGV/SIGILL dokumentiert. |
 | Letzte Abnahme | P00-03: 2b8c39e, CI 49044819538, automatisierte Status 61427711372 / 61427764564 grün; kein G00 |
 
@@ -110,3 +110,4 @@ Konzept bestätigt. Unity-Projekt real erstellt. 54 Pakete TODO, P00-01 und P00-
 - 15.12.2026 | P04-06 | VERIFY (#84, PR #85) | `fe1ddb0` | EditMode 296/296, PlayMode 1/1, beide Exit 0. GitHub CI 49428455036 und 49428462284, Python 52/52. Schlechter Service senkt den Wert. | [Vertrag](docs/adr/ADR-036-guest-opinion.md), [Nachweis](docs/P04-06-EVIDENCE.md) | PR #85 hängt an #83. Save-Schema unverändert. Nächste ID P05-01.
 - 15.12.2026 | P05-01 | VERIFY (#86, PR #87) | `d1f1a90` | EditMode 298/298, PlayMode 1/1, beide Exit 0. GitHub CI 49435004233 und 49435012483, Python 52/52. Spieler und Mitarbeiter übernehmen einen Auftrag nur einmal. | [Vertrag](docs/adr/ADR-037-work-order.md), [Nachweis](docs/P05-01-EVIDENCE.md) | PR #87 hängt an #85. Save-Schema unverändert. Nächste ID P05-02.
 - 15.12.2026 | P05-02 | VERIFY (#88, PR #89) | `a87b9b2` | EditMode 300/300, PlayMode 1/1, beide Exit 0. GitHub CI 49436888480 und 49436896058, Python 52/52. Die gemähte Fläche ist sichtbar kürzer. | [Vertrag](docs/adr/ADR-038-ground-care.md), [Nachweis](docs/P05-02-EVIDENCE.md) | PR #89 hängt an #87. Save-Schema unverändert. Nächste ID P05-03.
+- 15.12.2026 | P05-03 | VERIFY (#90, PR #91) | `d065fc3` | EditMode 302/302, PlayMode 1/1, beide Exit 0. GitHub CI 49438879296 und 49438889501, Python 52/52. Schmutz sinkt messbar. | [Vertrag](docs/adr/ADR-039-housekeeping.md), [Nachweis](docs/P05-03-EVIDENCE.md) | PR #91 hängt an #89. Save-Schema unverändert. Nächste ID P05-04.
