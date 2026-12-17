@@ -128,7 +128,8 @@ def test_command(mode, report, log):
     if mode not in MODES:
         raise ValueError("Unsupported test mode")
     flags = ["-nographics"] if mode == "EditMode" else []
-    return ["unity", "test", ".", "--editor-version", PIN, "--mode", mode,
+    # Human output can be empty on success. Keep a CLI report alongside the editor log and NUnit XML.
+    return ["unity", "--format", "json", "test", ".", "--editor-version", PIN, "--mode", mode,
             "--output", str(report), "--timeout", "1200", "--", *flags,
             "-logFile", str(log)]
 
