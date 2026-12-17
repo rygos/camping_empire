@@ -31,6 +31,9 @@ namespace CampingEmpire.Core
         public string Holder { get; }
         public string Occupant { get; }
         public DetailBand Detail { get; }
+        public bool CanBoard { get; }
+        public bool Carried { get; }
+        public bool InUse { get; }
 
         internal WorkMachine(MachineState machine, DetailBand detail)
         {
@@ -44,6 +47,9 @@ namespace CampingEmpire.Core
             Holder = machine.Holder;
             Occupant = machine.Occupant;
             Detail = detail;
+            CanBoard = machine.CanBoard;
+            Carried = machine.Carried;
+            InUse = machine.InUse;
         }
     }
 

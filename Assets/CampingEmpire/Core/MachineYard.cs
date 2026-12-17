@@ -14,6 +14,7 @@ namespace CampingEmpire.Core
         public const int BurnPerMinute = 1;
         public const int NearCentimeters = 2_000;
         public const int MidCentimeters = 8_000;
+        public const int WorkBayCentimeters = 4_000;
         public const string PlayerId = "actor.player";
         public const string KeeperId = "actor.keeper";
         public const string RiderId = "rig.rider";
@@ -110,6 +111,8 @@ namespace CampingEmpire.Core
                 throw new InvalidDataException("Actor does not hold the machine.");
             if (item.CanBoard && !string.Equals(item.Occupant, actorId, StringComparison.Ordinal))
                 throw new InvalidDataException("Actor is not aboard.");
+            if (item.CanBoard && item.Fuel < BurnPerMinute && place != item.Place)
+                throw new InvalidDataException("Fuel is short.");
             if (place < 0)
                 throw new InvalidDataException("Place cannot be negative.");
             if (Hits(item, place))
@@ -134,7 +137,23 @@ namespace CampingEmpire.Core
             return Copy(item);
         }
 
-        public void Tick(int minutes)
+        public void Run(string machineId, string actorId, int minutes)
+        {
+            MachineState item = Require(machineId);
+            RequireActor(actorId);
+            if (item.Holder != actorId)
+                throw new InvalidDataException("Actor does not hold the machine.");
+            if (!item.InUse)
+                throw new InvalidDataException("Machine is idle.");
+            Tick(minutes);
+        }
+
+        public void Tick(int minutes) => Advance(minutes, requireFullRun: true);
+
+        // An empty tank stops only its machine. The rest of the world keeps ticking.
+        public void AdvanceMinute() => Advance(1, requireFullRun: false);
+
+        private void Advance(int minutes, bool requireFullRun)
         {
             if (minutes < 0)
                 throw new InvalidDataException("Yard minutes cannot be negative.");
@@ -144,16 +163,19 @@ namespace CampingEmpire.Core
                 return;
 
             int burn = checked(minutes * BurnPerMinute);
-            foreach (MachineState item in machines.Values)
+            if (requireFullRun)
             {
-                if (item.InUse && item.Fuel < burn)
-                    throw new InvalidDataException("Fuel is short.");
+                foreach (MachineState item in machines.Values)
+                {
+                    if (item.InUse && item.Fuel < burn)
+                        throw new InvalidDataException("Fuel is short.");
+                }
             }
 
             int nextClock = checked(clock + minutes);
             foreach (MachineState item in machines.Values)
             {
-                if (!item.InUse)
+                if (!item.InUse || item.Fuel < burn)
                     continue;
                 item.Fuel -= burn;
                 item.Runtime = checked(item.Runtime + minutes);

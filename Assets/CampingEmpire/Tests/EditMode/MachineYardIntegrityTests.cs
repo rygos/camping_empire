@@ -73,6 +73,50 @@ namespace CampingEmpire.Tests
         }
 
         [Test]
+        public void EmptyTankStopsOnlyItsMachineWhenTheWorldAdvances()
+        {
+            var yard = MachineYard.Open();
+            yard.Board(MachineYard.RiderId, MachineYard.PlayerId);
+            yard.Tick(MachineYard.OpeningFuel - 1);
+            yard.Reserve(MachineYard.TrimmerId, MachineYard.KeeperId);
+            yard.AdvanceMinute();
+            var restored = MachineYard.Load(yard.Save());
+            Assert.Throws<InvalidDataException>(() => restored.Tick(1));
+
+            restored.AdvanceMinute();
+
+            Assert.That(restored.Clock, Is.EqualTo(MachineYard.OpeningFuel + 1));
+            Assert.That(restored.Find(MachineYard.RiderId).Runtime, Is.EqualTo(MachineYard.OpeningFuel));
+            Assert.That(restored.Find(MachineYard.RiderId).Fuel, Is.Zero);
+            Assert.That(restored.Find(MachineYard.TrimmerId).Runtime, Is.EqualTo(2));
+            Assert.That(restored.Find(MachineYard.TrimmerId).Fuel, Is.EqualTo(MachineYard.OpeningFuel - 2));
+        }
+
+        [Test]
+        public void ReservedVehicleCannotRunUntilItsHolderBoards()
+        {
+            var yard = MachineYard.Open();
+            yard.Reserve(MachineYard.VanId, MachineYard.PlayerId);
+            string before = yard.Save();
+
+            Assert.Throws<InvalidDataException>(() => yard.Run(MachineYard.VanId, MachineYard.PlayerId, 5));
+            Assert.That(yard.Save(), Is.EqualTo(before));
+        }
+
+        [Test]
+        public void EmptyVehicleCanBeReturnedButCannotDriveToANewBay()
+        {
+            var yard = MachineYard.Open();
+            yard.Board(MachineYard.RiderId, MachineYard.PlayerId);
+            yard.Move(MachineYard.RiderId, MachineYard.PlayerId, 4_000);
+            yard.Tick(MachineYard.OpeningFuel);
+
+            Assert.Throws<InvalidDataException>(() => yard.Move(MachineYard.RiderId, MachineYard.PlayerId, 6_000));
+            Assert.That(yard.Find(MachineYard.RiderId).Place, Is.EqualTo(4_000));
+            Assert.That(yard.ReturnMachine(MachineYard.RiderId, MachineYard.PlayerId).Place, Is.Zero);
+        }
+
+        [Test]
         public void EmptyTanksAndParkedAttachmentsSurviveAResume()
         {
             var yard = MachineYard.Open();

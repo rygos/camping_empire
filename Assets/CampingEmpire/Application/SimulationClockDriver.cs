@@ -42,6 +42,16 @@ namespace CampingEmpire.Application
             this.realTimeTicksPerMinute = realTimeTicksPerMinute;
         }
 
+        public void AddFrameSeconds(double seconds)
+        {
+            if (seconds < 0 || double.IsNaN(seconds) || double.IsInfinity(seconds))
+                throw new ArgumentOutOfRangeException(nameof(seconds));
+
+            // Unity's Mono rounds FromSeconds to milliseconds, losing short frames entirely.
+            long ticks = (long)Math.Round(Math.Min(seconds, 1d) * TimeSpan.TicksPerSecond);
+            AddElapsed(TimeSpan.FromTicks(ticks));
+        }
+
         public void AddElapsed(TimeSpan elapsed)
         {
             if (elapsed < TimeSpan.Zero)
