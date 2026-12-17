@@ -37,7 +37,7 @@ namespace CampingEmpire.UnityAdapters
                 Finish(false, "main menu");
                 yield break;
             }
-            var menu = FindFirstObjectByType<OfflineEntry>();
+            var menu = FindAnyObjectByType<OfflineEntry>();
             if (menu == null)
             {
                 Finish(false, "menu entry");
@@ -45,8 +45,9 @@ namespace CampingEmpire.UnityAdapters
             }
             menu.Navigate();
             yield return WaitFor(SceneCatalog.World, "return-menu");
-            var world = FindFirstObjectByType<OfflineEntry>();
-            if (!ready || world == null || GameObject.Find("Development Ground") == null)
+            var world = FindAnyObjectByType<OfflineEntry>();
+            if (!ready || world == null || GameObject.Find("Development Ground") == null
+                || !IsClickable(world.GetComponent<UIDocument>(), "open-yard"))
             {
                 Finish(false, "world");
                 yield break;
@@ -64,8 +65,7 @@ namespace CampingEmpire.UnityAdapters
             {
                 if (SceneManager.GetActiveScene().name == scene)
                 {
-                    var screen = FindFirstObjectByType<UIDocument>();
-                    if (screen != null && screen.rootVisualElement?.Q<Button>(button) != null)
+                    if (IsClickable(FindAnyObjectByType<UIDocument>(), button))
                     {
                         ready = true;
                         yield break;
@@ -73,6 +73,14 @@ namespace CampingEmpire.UnityAdapters
                 }
                 yield return null;
             }
+        }
+
+        private static bool IsClickable(UIDocument screen, string name)
+        {
+            var button = screen != null ? screen.rootVisualElement?.Q<Button>(name) : null;
+            return button?.panel != null && button.enabledInHierarchy
+                && button.worldBound.width > 0 && button.worldBound.height > 0
+                && button.panel.Pick(button.worldBound.center) == button;
         }
 
         private static void Finish(bool passed, string stage)

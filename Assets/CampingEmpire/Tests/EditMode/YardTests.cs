@@ -127,6 +127,49 @@ namespace CampingEmpire.Tests
         }
 
         [Test]
+        public void WorldYardUsesLocalizedFeedbackAndCannotAdvanceItsOwnClock()
+        {
+            var yard = MachineYard.Open();
+            yard.Board(MachineYard.RiderId, MachineYard.KeeperId);
+            var screen = NewScreen();
+            screen.ShowWorld(yard, GameLanguage.German, screen.Hide);
+            var root = screen.GetComponent<UIDocument>().rootVisualElement;
+            string before = yard.Save();
+
+            Assert.That(root.Q<Button>("drive"), Is.Null);
+            Assert.That(root.Q<Button>("toggle-pause"), Is.Null);
+            Assert.That(root.Q<Label>("fuel-rig.trailer").text, Is.EqualTo("–"));
+            Assert.That(root.Q<Label>("runtime-rig.plow").text, Is.EqualTo("–"));
+            Assert.That(root.Q<Label>("hold-rig.cart").text, Is.EqualTo("Frei"));
+            screen.Board();
+            Assert.That(root.Q<Label>("screen-error").text, Is.EqualTo("Das Gerät ist bereits belegt."));
+            screen.UseLanguage(GameLanguage.English);
+            screen.Board();
+            Assert.That(root.Q<Label>("screen-error").text, Is.EqualTo("This machine is taken."));
+            Assert.That(root.Q<Label>("hold-rig.cart").text, Is.EqualTo("Free"));
+            Assert.Throws<System.InvalidOperationException>(screen.TogglePause);
+            Assert.Throws<System.InvalidOperationException>(screen.Drive);
+            Assert.That(yard.Save(), Is.EqualTo(before));
+        }
+
+        [Test]
+        public void AnotherActorCannotRunThePlayersMachine()
+        {
+            var yard = MachineYard.Open();
+            var screen = NewScreen();
+            screen.Show(yard, MachineYard.CartId, GameLanguage.English);
+            screen.Board();
+            screen.Arm(MachineYard.KeeperId);
+            string before = yard.Save();
+
+            screen.Drive();
+
+            Assert.That(yard.Save(), Is.EqualTo(before));
+            var root = screen.GetComponent<UIDocument>().rootVisualElement;
+            Assert.That(root.Q<Label>("screen-error").text, Is.Not.Empty);
+        }
+
+        [Test]
         public void TheFuelBarIsLower()
         {
             MachineYard yard = MachineYard.Open();

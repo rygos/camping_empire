@@ -16,6 +16,9 @@ namespace CampingEmpire.UnityAdapters
         private bool navigating;
         private SimClock skyClock;
         private SimulationClockDriver pace;
+        private FirstPersonPresence presence;
+        private MachineYard yard;
+        private YardScreen yardScreen;
 
         private void Start()
         {
@@ -28,22 +31,31 @@ namespace CampingEmpire.UnityAdapters
 
         private void Update()
         {
-            if (!world || pace == null || !UnityEngine.Application.isPlaying)
+            if (!world || pace == null || navigating || !UnityEngine.Application.isPlaying)
                 return;
 
-            // One real second is the most one frame may pour into the existing driver.
-            double seconds = Time.deltaTime;
-            if (seconds <= 0d)
-                return;
-            if (seconds > 1d)
-                seconds = 1d;
+            if (presence != null && presence.CancelPressed)
+            {
+                if (yardScreen.IsOpen)
+                    CloseYard();
+                else
+                    SetMenu(presence.Presence.Channel == PresenceChannel.Gameplay);
+            }
 
-            pace.AddElapsed(TimeSpan.FromSeconds(seconds));
+            pace.AddFrameSeconds(Time.deltaTime);
             bool moved = false;
             for (int i = 0; i < 30 && pace.TryAdvanceMinute(); i++)
+            {
+                yard.AdvanceMinute();
                 moved = true;
+            }
             if (moved)
+            {
+                screen.ShowTime(skyClock.CalendarTime, settings.Current.Language);
+                if (yardScreen.IsOpen)
+                    yardScreen.RefreshState();
                 DaylightView.Present(SkyCalendar.Sample(skyClock.CalendarTime, SkyCalendar.DemonstrationSeed));
+            }
         }
 
         public void Navigate()
@@ -96,16 +108,21 @@ namespace CampingEmpire.UnityAdapters
                 EnsurePace();
                 screen.ShowWorld(settings.Current, Navigate);
                 var language = settings.Current.Language;
+                screen.ShowSiteActions(language, OpenYard, () => SetMenu(false));
                 screen.ShowPace(language, pace.Speed,
                     () => SetPace(language, SimulationSpeed.Paused),
-                    () => SetPace(language, SimulationSpeed.Tenfold));
+                    () => SetPace(language, SimulationSpeed.Tenfold),
+                    () => SetPace(language, SimulationSpeed.Normal));
+                screen.ShowTime(skyClock.CalendarTime, language);
+                yardScreen = GetComponent<YardScreen>() ?? gameObject.AddComponent<YardScreen>();
                 var camera = Camera.main;
                 if (camera != null)
                 {
-                    var presence = FirstPersonPresence.Ensure(camera);
+                    presence = FirstPersonPresence.Ensure(camera);
                     presence.SetLanguage(settings.Current.Language);
                     presence.SetPrompt(screen.ShowPrompt);
                 }
+                SetMenu(true);
 
                 var map = ChunkWorld.CreateGraybox();
                 map.LoadAround(ChunkWorld.StartXCentimeters, ChunkWorld.StartZCentimeters, 1);
@@ -121,6 +138,25 @@ namespace CampingEmpire.UnityAdapters
             world = isWorld;
         }
 
+        private void SetMenu(bool visible)
+        {
+            if (presence != null)
+                presence.SetChannel(visible ? PresenceChannel.Ui : PresenceChannel.Gameplay);
+            screen.SetSiteMenu(visible, !visible);
+        }
+
+        private void OpenYard()
+        {
+            screen.SetSiteMenu(false, false);
+            yardScreen.ShowWorld(yard, settings.Current.Language, CloseYard);
+        }
+
+        private void CloseYard()
+        {
+            yardScreen.Hide();
+            SetMenu(true);
+        }
+
         private void EnsurePace()
         {
             if (pace != null)
@@ -128,12 +164,19 @@ namespace CampingEmpire.UnityAdapters
 
             skyClock = new SimClock(SkyCalendar.DemonstrationEpoch);
             pace = new SimulationClockDriver(skyClock);
+            yard = MachineYard.Open();
         }
 
         private void SetPace(GameLanguage language, SimulationSpeed speed)
         {
             pace.Speed = speed;
+            if (speed == SimulationSpeed.Paused)
+                yard.Pause();
+            else
+                yard.Resume();
             screen.SetPace(language, speed);
+            if (yardScreen.IsOpen)
+                yardScreen.RefreshState();
         }
     }
 }

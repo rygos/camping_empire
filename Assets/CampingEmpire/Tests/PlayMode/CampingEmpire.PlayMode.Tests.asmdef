@@ -2,6 +2,7 @@
   "name": "CampingEmpire.PlayMode.Tests",
   "rootNamespace": "CampingEmpire.Tests",
   "references": [
+    "CampingEmpire.Core",
     "CampingEmpire.Application",
     "CampingEmpire.UnityAdapters",
     "CampingEmpire.UI"
