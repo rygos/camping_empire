@@ -127,6 +127,15 @@ namespace CampingEmpire.Tests
         }
 
         [Test]
+        public void YardPanelKeepsTheReferenceHeightOnUltrawideDisplays()
+        {
+            var settings = NewScreen().GetComponent<UIDocument>().panelSettings;
+            Assert.That(settings.scaleMode, Is.EqualTo(PanelScaleMode.ScaleWithScreenSize));
+            Assert.That(settings.referenceResolution, Is.EqualTo(new Vector2Int(1920, 1080)));
+            Assert.That(settings.screenMatchMode, Is.EqualTo(PanelScreenMatchMode.Expand));
+        }
+
+        [Test]
         public void WorldYardUsesLocalizedFeedbackAndCannotAdvanceItsOwnClock()
         {
             var yard = MachineYard.Open();

@@ -62,12 +62,21 @@ namespace CampingEmpire.Editor
             Debug.Log("Camping Empire skeleton assets ready.");
         }
 
-        [MenuItem("Camping Empire/Restore Missing UI Panels")]
+        [MenuItem("Camping Empire/Repair Offline UI Panels")]
         public static void RestoreMissingPanels()
         {
             var panel = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelPath);
             if (panel == null || panel.themeStyleSheet == null)
                 throw new InvalidOperationException("Missing offline panel or theme: " + PanelPath);
+            if (panel.screenMatchMode != PanelScreenMatchMode.Expand)
+            {
+                if (EditorUtility.IsDirty(panel))
+                    throw new InvalidOperationException("Save or revert the edited panel first: " + PanelPath);
+                panel.screenMatchMode = PanelScreenMatchMode.Expand;
+                EditorUtility.SetDirty(panel);
+                AssetDatabase.SaveAssetIfDirty(panel);
+                Debug.Log("Restored offline panel scaling: " + PanelPath);
+            }
             RestorePanel(SceneCatalog.MainMenu, panel);
             RestorePanel(SceneCatalog.World, panel);
         }
@@ -115,6 +124,7 @@ namespace CampingEmpire.Editor
             panel = ScriptableObject.CreateInstance<PanelSettings>();
             panel.themeStyleSheet = theme;
             panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            panel.screenMatchMode = PanelScreenMatchMode.Expand;
             panel.referenceResolution = new Vector2Int(1920, 1080);
             AssetDatabase.CreateAsset(panel, PanelPath);
             return panel;
