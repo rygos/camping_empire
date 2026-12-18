@@ -23,17 +23,19 @@ namespace CampingEmpire.UnityAdapters
         private InputAction lookX;
         private InputAction lookY;
         private InputAction run;
+        private InputAction cancel;
         private GameLanguage language = GameLanguage.German;
         private Action<string> promptSink;
 
         public PlayerPresence Presence => presence;
+        public bool CancelPressed => cancel != null && cancel.WasPressedThisFrame();
 
         public static FirstPersonPresence Ensure(Camera camera)
         {
             if (camera == null)
                 throw new ArgumentNullException(nameof(camera));
 
-            var existing = FindFirstObjectByType<FirstPersonPresence>();
+            var existing = FindAnyObjectByType<FirstPersonPresence>();
             if (existing != null)
             {
                 ConfigureBody(existing.gameObject);
@@ -193,6 +195,7 @@ namespace CampingEmpire.UnityAdapters
 
         private void EnableActiveMap()
         {
+            cancel = maps[presence.Channel].FindAction("UiCancel");
             foreach (var entry in maps)
             {
                 if (entry.Key == presence.Channel)
@@ -241,6 +244,7 @@ namespace CampingEmpire.UnityAdapters
             lookX = null;
             lookY = null;
             run = null;
+            cancel = null;
         }
 
         private static void ConfigureBody(GameObject player)

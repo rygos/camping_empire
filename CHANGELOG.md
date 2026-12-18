@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- P05-05 (`9e22468`, VERIFY) — Der Gerätehof ist im Platzmenü erreichbar. Die acht Geräte lassen sich auswählen, belegen und zurückgeben. Die Weltuhr steuert Verbrauch und Laufzeit auch bei geschlossenem Hof. Fehlerhafte Hofdaten und Zeitüberläufe werden abgewiesen. Fehlende Panelverweise, Zeitverlust bei hoher Bildrate und abgeschnittene Meldungen auf Ultrawide sind behoben. Der Hofzustand gilt für die aktuelle Welt. [Tests, Builds und Grenzen](docs/P05-05-EVIDENCE.md)
 - P05-04: Der Defekt ist sichtbar. Die Reparatur verbraucht ein Teil und Zeit. Das falsche Werkzeug blockiert. Auf Distanz ohne Auftrag bleibt der Defekt. Das Save-Schema bleibt 2.
 - P05-03: Schmutz sinkt messbar. Ohne Mittel bleibt der Raum schmutzig. Ein voller Eimer erzeugt einen Auftrag. Eine zweite Reinigung verbraucht nichts weiter. Das Save-Schema bleibt 2.
 - P05-02: Die gemähte Fläche ist sichtbar kürzer. Zeit und Verbrauch folgen der Fläche. Nur die bearbeitete Fläche ändert sich. Spieler und Mitarbeiter erzielen dasselbe Ergebnis. Das Save-Schema bleibt 2.

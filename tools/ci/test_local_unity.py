@@ -101,6 +101,14 @@ class LocalUnityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             publish(ROOT, SHA, "success", "5 passed")
 
+    def test_both_modes_request_a_cli_report_even_on_silent_success(self):
+        for mode in ("EditMode", "PlayMode"):
+            with self.subTest(mode=mode):
+                cmd = test_command(mode, Path("results.xml"), Path("editor.log"))
+                self.assertEqual(cmd[:4], ["unity", "--format", "json", "test"])
+                self.assertIn("--output", cmd[:cmd.index("--")])
+                self.assertIn("-logFile", cmd[cmd.index("--") + 1:])
+
     def test_editmode_is_headless(self):
         cmd = test_command("EditMode", Path("results.xml"), Path("editor.log"))
         self.assertIn("-nographics", cmd)

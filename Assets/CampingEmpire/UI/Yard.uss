@@ -1,0 +1,228 @@
+/* World controls share the existing runtime panel and scale with its reference resolution. */
+#world-hud, #yard-panel, .site-menu {
+    color: #f3f5ea;
+    font-size: 19px;
+    background-color: #132821;
+    border-radius: 12px;
+}
+
+#world-hud {
+    position: absolute;
+    top: 24px;
+    flex-direction: row;
+    align-items: center;
+    height: 66px;
+    padding: 8px 18px;
+}
+
+#world-clock, #site-hint {
+    margin: 0 12px;
+    -unity-font-style: bold;
+}
+
+#simulation-speed {
+    width: 90px;
+    color: #bbe999;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+#pace-bar, #yard-header, #yard-body, #yard-columns, #yard-panel .yard-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+#world-hud Button, #yard-panel .yard-action, .site-menu Button {
+    -unity-font-style: bold;
+    color: #f3f5ea;
+    background-color: #29453a;
+    background-image: none;
+    border-width: 2px;
+    border-color: #718e7d;
+    border-radius: 7px;
+    padding: 6px 16px;
+    margin: 4px 2px;
+    height: 48px;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+#world-hud Button {
+    width: 90px;
+    height: 40px;
+}
+
+#master-volume {
+    margin: 15px 4px 2px 4px;
+    min-height: 32px;
+    font-size: 17px;
+}
+
+#master-volume Label {
+    min-width: 175px;
+    color: #e2ebdf;
+}
+
+#yard-panel .primary-action, .site-menu .primary-action {
+    color: #14251e;
+    background-color: #bbe999;
+    border-color: #bbe999;
+}
+
+#world-hud Button:hover, #yard-panel .yard-action:hover, .site-menu Button:hover {
+    color: #132821;
+    background-color: #d7edc1;
+    border-color: #d7edc1;
+}
+
+#world-hud Button:focus, #yard-panel Button:focus, .site-menu Button:focus {
+    border-color: #ffcc72;
+}
+
+#yard-panel {
+    width: 88%;
+    max-width: 1280px;
+    height: 700px;
+    max-height: 74%;
+    padding: 22px 30px 30px 30px;
+}
+
+#yard-header {
+    justify-content: space-between;
+    margin-bottom: 16px;
+    flex-shrink: 0;
+}
+
+#point-caption {
+    font-size: 35px;
+    -unity-font-style: bold;
+}
+
+#yard-body {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-height: 0;
+    align-items: stretch;
+}
+
+#yard-table {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-right: 28px;
+}
+
+#yard-list, #yard-details {
+    flex-grow: 1;
+    min-height: 0;
+}
+
+#yard-columns, #yard-panel .yard-row {
+    padding: 0 16px;
+    border-width: 2px;
+    border-color: transparent;
+    margin: 0 0 5px 0;
+    flex-shrink: 0;
+}
+
+#yard-columns {
+    height: 38px;
+    font-size: 16px;
+    color: #b6cabc;
+    -unity-font-style: bold;
+}
+
+#yard-panel .yard-row {
+    background-image: none;
+    background-color: #1d362c;
+    color: #f3f5ea;
+    font-size: 18px;
+    height: 61px;
+    border-radius: 6px;
+    -unity-text-align: middle-left;
+}
+
+#yard-panel .yard-row:hover {
+    background-color: #2d5140;
+}
+
+#yard-panel .yard-row.is-selected {
+    background-color: #375c46;
+    border-left-color: #bbe999;
+}
+
+#yard-panel .yard-row:focus {
+    border-color: #ffcc72;
+}
+
+#yard-table Label {
+    padding: 0;
+    margin: 0;
+    -unity-text-align: middle-left;
+}
+
+.yard-kind {
+    flex-grow: 1;
+    flex-basis: 0;
+    -unity-font-style: bold;
+}
+
+.yard-fuel { width: 90px; }
+#fuel-caption { width: 110px; }
+.yard-runtime { width: 105px; }
+.yard-holder { width: 132px; }
+.yard-detail { width: 102px; }
+
+.yard-gauge {
+    height: 40px;
+    width: 7px;
+    margin-right: 13px;
+    background-color: #12231d;
+    justify-content: flex-end;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.yard-level { background-color: #bbe999; }
+.yard-level.low { background-color: #ffcc72; }
+
+#yard-details {
+    background-color: #203d32;
+    border-radius: 9px;
+    padding: 20px;
+    width: 355px;
+    flex-grow: 0;
+    flex-shrink: 0;
+}
+
+#yard-location {
+    color: #bbe999;
+    font-size: 17px;
+    -unity-font-style: bold;
+}
+
+#selected-name {
+    font-size: 27px;
+    -unity-font-style: bold;
+    margin: 6px 0 8px 0;
+    white-space: normal;
+}
+
+#yard-guidance, #yard-panel #screen-error {
+    font-size: 18px;
+    white-space: normal;
+    margin: 4px 0 14px 0;
+    color: #e2ebdf;
+}
+
+#yard-panel #screen-error {
+    color: #ffcca7;
+    -unity-font-style: bold;
+    margin-top: 16px;
+}
+
+#yard-panel .yard-action:disabled {
+    color: #adc2b8;
+    background-color: #223b31;
+    border-color: #4a665a;
+    opacity: 1;
+}

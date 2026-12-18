@@ -46,6 +46,40 @@ namespace CampingEmpire.Tests
         }
 
         [Test]
+        public void SubMillisecondFramesAdvanceTheYardAtTheSelectedSpeed()
+        {
+            var clock = new SimClock(new DateTime(2028, 1, 1));
+            var driver = new SimulationClockDriver(clock);
+            var yard = MachineYard.Open();
+            yard.Board(MachineYard.CartId, MachineYard.PlayerId);
+            foreach (var speed in new[] { SimulationSpeed.Normal, SimulationSpeed.Paused, SimulationSpeed.Tenfold })
+            {
+                driver.Speed = speed;
+                for (int i = 0; i < 2500; i++)
+                {
+                    driver.AddFrameSeconds(0.0004f);
+                    while (driver.TryAdvanceMinute())
+                        yard.AdvanceMinute();
+                }
+                Assert.That(clock.ElapsedMinutes, Is.EqualTo(speed == SimulationSpeed.Tenfold ? 11 : 1));
+                Assert.That(yard.Clock, Is.EqualTo(clock.ElapsedMinutes));
+                Assert.That(yard.Find(MachineYard.CartId).Fuel, Is.EqualTo(MachineYard.OpeningFuel - yard.Clock));
+            }
+        }
+
+        [Test]
+        public void FrameTimeRejectsInvalidValuesAndKeepsTheOneSecondLimit()
+        {
+            var driver = new SimulationClockDriver(new SimClock(new DateTime(2028, 1, 1)));
+            Assert.Throws<ArgumentOutOfRangeException>(() => driver.AddFrameSeconds(-0.1));
+            Assert.Throws<ArgumentOutOfRangeException>(() => driver.AddFrameSeconds(double.NaN));
+            Assert.Throws<ArgumentOutOfRangeException>(() => driver.AddFrameSeconds(double.PositiveInfinity));
+            driver.AddFrameSeconds(0);
+            driver.AddFrameSeconds(3);
+            Assert.That(driver.PendingMinutes, Is.EqualTo(1));
+        }
+
+        [Test]
         public void AThrottledHostCanDrainEveryAccumulatedMinuteAcrossUpdates()
         {
             var clock = new SimClock(new DateTime(2028, 1, 1));

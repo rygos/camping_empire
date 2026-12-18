@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using CampingEmpire.Application;
 using CampingEmpire.UI;
 using CampingEmpire.UnityAdapters;
@@ -10,7 +11,7 @@ using UnityEngine.UIElements;
 
 namespace CampingEmpire.Editor
 {
-    /// <summary>Creates only missing skeleton assets. Never overwrites existing scenes.</summary>
+    /// <summary>Creates missing assets and restores missing runtime panel references.</summary>
     public static class ProjectSkeletonGenerator
     {
         private const string PanelPath = "Assets/CampingEmpire/UI/OfflinePanelSettings.asset";
@@ -57,7 +58,59 @@ namespace CampingEmpire.Editor
             };
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
+            RestoreMissingPanels();
             Debug.Log("Camping Empire skeleton assets ready.");
+        }
+
+        [MenuItem("Camping Empire/Repair Offline UI Panels")]
+        public static void RestoreMissingPanels()
+        {
+            var panel = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelPath);
+            if (panel == null || panel.themeStyleSheet == null)
+                throw new InvalidOperationException("Missing offline panel or theme: " + PanelPath);
+            if (panel.screenMatchMode != PanelScreenMatchMode.Expand)
+            {
+                if (EditorUtility.IsDirty(panel))
+                    throw new InvalidOperationException("Save or revert the edited panel first: " + PanelPath);
+                panel.screenMatchMode = PanelScreenMatchMode.Expand;
+                EditorUtility.SetDirty(panel);
+                AssetDatabase.SaveAssetIfDirty(panel);
+                Debug.Log("Restored offline panel scaling: " + PanelPath);
+            }
+            RestorePanel(SceneCatalog.MainMenu, panel);
+            RestorePanel(SceneCatalog.World, panel);
+        }
+
+        private static void RestorePanel(string sceneName, PanelSettings panel)
+        {
+            string path = SceneCatalog.PathFor(sceneName);
+            Scene scene = SceneManager.GetSceneByPath(path);
+            bool opened = !scene.isLoaded;
+            if (opened)
+                scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+            try
+            {
+                if (scene.isDirty)
+                    throw new InvalidOperationException("Save or close the dirty scene first: " + path);
+                var entry = scene.GetRootGameObjects()
+                    .SelectMany(root => root.GetComponentsInChildren<OfflineEntry>(true)).Single();
+                var document = entry.GetComponent<UIDocument>();
+                if (document == null)
+                    throw new InvalidOperationException("Missing offline UI document: " + path);
+                if (document.panelSettings != null)
+                    return;
+
+                document.panelSettings = panel;
+                EditorSceneManager.MarkSceneDirty(scene);
+                if (!EditorSceneManager.SaveScene(scene, path))
+                    throw new InvalidOperationException("Could not save scene: " + path);
+                Debug.Log("Restored offline UI panel: " + path);
+            }
+            finally
+            {
+                if (opened)
+                    EditorSceneManager.CloseScene(scene, true);
+            }
         }
 
         private static PanelSettings LoadOrCreatePanel()
@@ -71,6 +124,7 @@ namespace CampingEmpire.Editor
             panel = ScriptableObject.CreateInstance<PanelSettings>();
             panel.themeStyleSheet = theme;
             panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            panel.screenMatchMode = PanelScreenMatchMode.Expand;
             panel.referenceResolution = new Vector2Int(1920, 1080);
             AssetDatabase.CreateAsset(panel, PanelPath);
             return panel;

@@ -18,3 +18,19 @@ The first Windows development build had dirty provenance because a generated dir
 ## Native Linux smoke – 13.12.2026
 Operator enabled exact Linux player command. Native x86-64 development player from clean b83be8edfd4129110a62924b5cc31e4601e06175 executed on Garuda with real RX 6800 renderer (radeonsi); engine 6000.7.0f1 ea2b73bb28cf. Command: Builds/SmokeLinux-b83be8e/CampingEmpire.x86_64 --ce-smoke -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile <absolute-private-log-path>. Exit 0; exact marker CE_NATIVE_SMOKE_PASS bootstrap-menu-world-menu. Initial PlayerPrefs missing message observed; default initialization did not prevent successful smoke. This is native functional smoke, not visual acceptance or offline network isolation proof. Executable SHA256 de3009bc2c3a8a7c25f347c0c0a098a1c49dbbb6ee6ec100562e61fb50cae261 matched the prior build. Private log TestResults/local-ci/b83be8edfd4129110a62924b5cc31e4601e06175/manual-20261213T0046/native-linux.log SHA256 efe0b5bec5894e9b6637ca38b3d7ccbe81c4be060b1471185ca1c34dee700a61. Authenticated commit status camping-empire/native-linux-smoke success, ID 61426973945; independent of EditMode status.
 Operator confirms no Windows host currently available. Windows clean-source cross-build passed previously, native Windows launch NOT RUN. Wine is not equivalent to native Windows. P00-02 stays VERIFY and issue #3 open. P00-03 and G00 remain incomplete. Operator decision required to defer Windows runtime acceptance and permit explicitly scoped downstream development, or supply an authorized Windows runtime environment. No Windows requirement removed, no false green status or binary publication.
+
+## Rückprüfung des Spielstarts am 18.12.2026
+
+Beim Anschluss des Gerätehofs in [#94](https://github.com/rygos/camping_empire/issues/94)
+zeigte sich eine Lücke der alten Prüfung. `Q<Button>` fand den Knopf
+auch in einem Dokument ohne aktives Panel. Im Linux-Player erschien
+damals nur die Hintergrundfarbe. Das alte Ergebnis belegt den Szenenwechsel,
+aber keine funktionierende Eingabe.
+
+`9657e00` stellte beide Panelverweise über den Editor wieder her.
+`1ee2d36` prüft zusätzlich die Trefferfläche und tatsächliche
+Zeigerereignisse im PlayMode. Der native Starttest kontrolliert auch die
+Erreichbarkeit des Gerätehofs. Die Korrektur für Ultrawide und die
+neuen Builds gehören zu `9e224685f442fda629030417bb1c3ccfa4ea1bcf`.
+[Nativer Linux-Lauf, Bildbelege und CI](P05-05-EVIDENCE.md).
+Windows nativ bleibt ohne passenden Host NOT RUN gemäß ADR-011.
