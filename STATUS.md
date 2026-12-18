@@ -1,13 +1,13 @@
-# Status – 15.12.2026
+# Status – 18.12.2026
 
 Konzept bestätigt. Unity-Projekt real erstellt. 51 Pakete TODO, P00-01 und P00-03 DONE, P00-02, P00-04, P01-01 bis P01-06, P02-01 bis P02-06, P03-01 bis P03-06, P04-01 bis P04-06, P05-01, P05-02, P05-03, P05-04, P05-05 VERIFY. G00–G13 offen.
 
 | Feld | Wert |
 |---|---|
-| Branch / SHA | main (protected); Nachweis-Commit siehe git log |
+| Branch / SHA | `core/p05-05-yard` · Spielcode `9e224685f442fda629030417bb1c3ccfa4ea1bcf` · [PR #95](https://github.com/rygos/camping_empire/pull/95) |
 | Editor / Pipeline | 6000.7.0f1 (ea2b73bb28cf); URP 17.7.0 nach Betreiberfreigabe in ADR-012 |
-| Aktives Paket | P05-05 Arbeitsgeräte und Fahrzeuge VERIFY (#94), Weiterentwicklung auf dem geprüften P05-04-Stand `a476634` |
-| Nächstes Paket | P05-06 Mitarbeiter und Schichten nach Abnahme von P05-05 |
+| Aktives Paket | P05-05 Arbeitsgeräte und Fahrzeuge VERIFY ([#94](https://github.com/rygos/camping_empire/issues/94)). Die Abhängigkeiten P05-02 bis P05-04 stehen auf VERIFY. |
+| Nächstes Paket | P05-06 Mitarbeiter und Schichten wurde auf Betreiberwunsch nicht begonnen. Voraussetzung P05-01 steht auf VERIFY. |
 | Blocker | G00 wartet auf Betreiber-Sichtprüfung und nativen Windows-Nachweis (ADR-011). Sporadische Unity-Exit-SIGSEGV/SIGILL dokumentiert. |
 | Letzte Abnahme | P00-03: 2b8c39e, CI 49044819538, automatisierte Status 61427711372 / 61427764564 grün; kein G00 |
 
@@ -113,3 +113,4 @@ Konzept bestätigt. Unity-Projekt real erstellt. 51 Pakete TODO, P00-01 und P00-
 - 15.12.2026 | P05-03 | VERIFY (#90, PR #91) | `d065fc3` | EditMode 302/302, PlayMode 1/1, beide Exit 0. GitHub CI 49438879296 und 49438889501, Python 52/52. Schmutz sinkt messbar. | [Vertrag](docs/adr/ADR-039-housekeeping.md), [Nachweis](docs/P05-03-EVIDENCE.md) | PR #91 hängt an #89. Save-Schema unverändert. Nächste ID P05-04.
 - 15.12.2026 | P05-04 | VERIFY (#92, PR #93) | `f495fcd` | EditMode 304/304, PlayMode 1/1, beide Exit 0. GitHub CI 49440631849 und 49440639074, Python 52/52. Der Defekt ist sichtbar. | [Vertrag](docs/adr/ADR-040-site-repair.md), [Nachweis](docs/P05-04-EVIDENCE.md) | PR #93 hängt an #91. Save-Schema unverändert. Nächste ID P05-05.
 - 15.12.2026 | P05-05 | VERIFY (#94, PR #95) | `0f28f61` | EditMode 306/306, PlayMode 1/1, beide Exit 0. GitHub CI 49442191233 und 49442198090, Python 52/52. Einsteigen verbraucht Kraftstoff. | [Vertrag](docs/adr/ADR-041-machine-yard.md), [Nachweis](docs/P05-05-EVIDENCE.md) | PR #95 hängt an #93. Save-Schema unverändert. Nächste ID P05-06.
+- 18.12.2026 | P05-05 | VERIFY (#94, PR #95) | `9e22468` | Gerätehof in DE/EN, Weltuhr, validierter Hofspielstand und Panelreparatur. `tools/ci/local_unity.py` EditMode 331/331 und PlayMode 3/3, Exit 0. `unittest` 53/53, Validator 0 Fehler. GitHub CI 50187786848 und 50187790449, Unity-Status 61939144554 und 61939306241. Beide x64-Builds verifiziert, Linux-Start 1/1 und Bedienung in drei Auflösungen geprüft. Ein Vulkan-Start ohne Text, Ursache offen. Windows nativ NOT RUN (ADR-011), Sichtabnahme offen. [Dateien, Befehle und Belege](docs/P05-05-EVIDENCE.md). Stopp vor P05-06 auf Betreiberwunsch.
